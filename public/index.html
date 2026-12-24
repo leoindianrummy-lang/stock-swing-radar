@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stock Swing Radar · 美港股板块龙头波段雷达</title>
+  <link rel="stylesheet" href="./assets/styles.css" />
+  <script
+    src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"
+    onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js';"
+  ></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">SR</div>
+        <div>
+          <h1 class="brand-title">Stock Swing Radar</h1>
+          <p class="brand-subtitle">美港股板块龙头 · 技术面回调与买卖点辅助看板</p>
+        </div>
+      </div>
+
+      <div class="market-tabs" role="tablist" aria-label="选择市场">
+        <button class="market-tab active" data-market="us" role="tab" aria-selected="true">
+          <span>美股 US</span>
+          <span class="tab-badge" id="badge-us">-</span>
+        </button>
+        <button class="market-tab" data-market="hk" role="tab" aria-selected="false">
+          <span>港股 HK</span>
+          <span class="tab-badge" id="badge-hk">-</span>
+        </button>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="meta-clock" id="meta-clock">数据加载中...</div>
+        <button class="icon-btn" id="btn-guide" title="策略与状态说明">策略说明</button>
+        <button class="icon-btn" id="btn-theme" title="切换浅色/深色主题">浅色</button>
+      </div>
+    </header>
+
+    <!-- Market Regime & Benchmarks -->
+    <section class="regime-strip" id="regime-strip">
+      <div class="regime-card" id="regime-card">
+        <div class="regime-head">
+          <span class="regime-dot" id="regime-dot"></span>
+          <span class="regime-label" id="regime-label">大盘环境加载中</span>
+        </div>
+        <p class="regime-tip" id="regime-tip">正在读取基准指数与 MA60 相对位置...</p>
+      </div>
+      <div class="benchmark-grid" id="benchmark-grid"></div>
+    </section>
+
+    <!-- Signal Summary Pills -->
+    <section class="kpi-strip" id="kpi-strip" aria-label="按信号筛选"></section>
+
+    <!-- Filter & Sort Toolbar -->
+    <section class="toolbar">
+      <div class="sector-pills" id="sector-pills" aria-label="按板块筛选"></div>
+      <div class="toolbar-controls">
+        <input
+          type="search"
+          id="search-input"
+          class="control-input"
+          placeholder="搜索代码或名称 (如 NVDA / 腾讯)"
+          autocomplete="off"
+        />
+        <select id="risk-filter" class="control-select" aria-label="风控分组筛选">
+          <option value="ALL">全部分组</option>
+          <option value="growth_cyclical">成长周期</option>
+          <option value="defensive">防守红利</option>
+        </select>
+        <select id="sort-select" class="control-select" aria-label="排序方式">
+          <option value="priority">按信号优先级</option>
+          <option value="dd60">按60日回撤最深</option>
+          <option value="rsi">按 RSI(14) 最低</option>
+          <option value="change">按当日涨跌幅</option>
+          <option value="winrate">按历史20日胜率</option>
+        </select>
+        <div class="view-toggle" role="group" aria-label="视图切换">
+          <button class="view-btn active" data-view="cards">卡片</button>
+          <button class="view-btn" data-view="table">表格</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div id="status-banner" class="status-banner hidden"></div>
+      <div id="cards-grid" class="cards-grid"></div>
+      <div id="table-wrap" class="table-wrap hidden"></div>
+    </main>
+
+    <footer class="footer">
+      <span>数据来源：Yahoo Finance 前复权日线（价格展示与港股每手门槛采用原始未复权收盘价）</span>
+      <span>仅供个人技术面辅助复盘，不构成任何投资建议</span>
+    </footer>
+  </div>
+
+  <!-- Stock Detail & Interactive K-Line Modal -->
+  <div class="modal-backdrop hidden" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title-row">
+            <h2 id="modal-title" class="modal-title">-</h2>
+            <span id="modal-state-badge" class="state-badge">-</span>
+            <span id="modal-changed-badge" class="new-badge hidden">今日新触发</span>
+          </div>
+          <div id="modal-subtitle" class="modal-subtitle">-</div>
+        </div>
+        <div class="modal-price-box">
+          <div id="modal-price" class="modal-price">-</div>
+          <div id="modal-change" class="modal-change">-</div>
+        </div>
+        <button class="close-btn" id="btn-close-detail" aria-label="关闭详情">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="flags-row" id="modal-flags"></div>
+
+        <!-- Chart Section -->
+        <div class="chart-card">
+          <div class="chart-top-bar">
+            <div class="tf-group" role="group" aria-label="K线周期切换">
+              <button class="tf-btn active" data-tf="daily">日线</button>
+              <button class="tf-btn" data-tf="weekly">周线</button>
+              <button class="tf-btn" data-tf="monthly">月线</button>
+            </div>
+            <div class="range-group" id="range-group" role="group" aria-label="快捷缩放">
+              <button class="range-btn active" data-range="180">近半年</button>
+              <button class="range-btn" data-range="360">近1.5年</button>
+              <button class="range-btn" data-range="all">全部历史</button>
+            </div>
+            <div class="chart-toggles">
+              <label class="toggle-chip"><input type="checkbox" id="chk-ma5" checked /> <span class="dot-ma5"></span>MA5</label>
+              <label class="toggle-chip"><input type="checkbox" id="chk-ma10" checked /> <span class="dot-ma10"></span>MA10</label>
+              <label class="toggle-chip"><input type="checkbox" id="chk-ma20" checked /> <span class="dot-ma20"></span>MA20</label>
+              <label class="toggle-chip"><input type="checkbox" id="chk-ma30" checked /> <span class="dot-ma30"></span>MA30</label>
+              <label class="toggle-chip"><input type="checkbox" id="chk-ma60" checked /> <span class="dot-ma60"></span>MA60</label>
+              <label class="toggle-chip"><input type="checkbox" id="chk-ma120" checked /> <span class="dot-ma120"></span>MA120</label>
+              <label class="toggle-chip"><input type="checkbox" id="chk-ma200" checked /> <span class="dot-ma200"></span>MA200</label>
+              <label class="toggle-chip"><input type="checkbox" id="chk-markers" checked /> 历史买卖点标注</label>
+            </div>
+          </div>
+          <div class="chart-legend" id="chart-legend">前复权 K 线加载中...</div>
+          <div id="chart-container" class="chart-container"></div>
+          <div id="chart-fallback" class="chart-fallback hidden"></div>
+        </div>
+
+        <!-- Reasons & Unmet Checks -->
+        <div class="detail-two-col">
+          <div class="detail-box">
+            <h3>命中条件（为什么是这个状态）</h3>
+            <ul id="modal-reasons" class="check-list"></ul>
+          </div>
+          <div class="detail-box">
+            <h3>未满足检查（距离买点 / 离场还差什么）</h3>
+            <ul id="modal-unmet" class="check-list muted-list"></ul>
+          </div>
+        </div>
+
+        <!-- Backtest Section -->
+        <div class="detail-box">
+          <div class="section-head-row">
+            <h3 id="modal-backtest-title">历史信号体检（无未来函数回溯）</h3>
+            <span class="hint-text" id="modal-backtest-bars"></span>
+          </div>
+          <div class="backtest-grid" id="modal-backtest"></div>
+        </div>
+
+        <!-- Full Metrics & Market Meta / Holding -->
+        <div class="detail-box">
+          <h3>核心技术指标与市场信息</h3>
+          <div class="metrics-grid" id="modal-metrics"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Strategy Guide Modal -->
+  <div class="modal-backdrop hidden" id="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <div class="modal-panel modal-panel-sm">
+      <div class="modal-header">
+        <div>
+          <h2 id="guide-title" class="modal-title">策略状态与使用说明</h2>
+          <div class="modal-subtitle">互斥主状态按优先级从高到低判定，所有阈值均透明可配置</div>
+        </div>
+        <button class="close-btn" id="btn-close-guide" aria-label="关闭说明">&times;</button>
+      </div>
+      <div class="modal-body guide-content">
+        <div class="guide-item">
+          <span class="state-badge state-RISK_EXIT">风控离场</span>
+          <p><strong>美/港分治确认</strong>：美股要求连续 2 日低于 MA200 × 0.97 且 MA60 &lt; MA200（过滤美股牛市短线假破位洗盘）；港股要求连续 3 日低于 MA200 × 0.97 且 MA20 &lt; MA60；或持仓触发自定义/ATR 止损。K 线图同一轮空头仅标 1 次，站回 MA200 后才重新武装。</p>
+        </div>
+        <div class="guide-item">
+          <span class="state-badge state-TAKE_PROFIT">止盈区</span>
+          <p><strong>美/港分治移动止盈</strong>：先走出主升浪远离 MA60 进入超买区（期间标为“高位强势·盯止盈线”让利润奔跑）；美股等跌破 <strong>MA20</strong> 生命线才止盈（抗洗盘），港股等跌破 <strong>MA10</strong> 即止盈（贴合港股冲高回落）。</p>
+        </div>
+        <div class="guide-item">
+          <span class="state-badge state-RIGHT_BUY">右侧买点</span>
+          <p>多头排列回调后放量企稳：美股站上 <strong>MA10</strong> 且 MA5 拐头、MA20 乖离 ≤ 4.5%；港股收紧为站上 <strong>MA20</strong> 且 MA20 走平向上、乖离 ≤ 3%、单日涨幅 ≤ 4.5%（过滤港股“拉高一日游”）。</p>
+        </div>
+        <div class="guide-item">
+          <span class="state-badge state-LEFT_BUY">左侧买点</span>
+          <p>多头上升趋势（MA60 向上且站稳 MA200）回调至 MA20 下方、位置到位且 RSI 降温（防守 ≤ 41 / 成长 ≤ 38）、无恐慌砸盘。美股额外要求守住 MA60 × 0.98 支撑底线；港股要求 MA20 ≥ MA60 多头结构。</p>
+        </div>
+        <div class="guide-item">
+          <span class="state-badge state-WATCH_PULLBACK">回调观察</span>
+          <p>股价回落至 MA20 下方，且 RSI ≤ 45 或 60 日回撤 ≤ -5%，进入重点盯盘观察区，等待进一步回调到左侧区或放量企稳出右侧买点。</p>
+        </div>
+        <div class="guide-item">
+          <span class="state-badge state-NEUTRAL">中性观望</span>
+          <p>走势平稳或暂未进入回调/破位区间，耐心等待即可；若带有 <code>高位强势·盯止盈线</code> 标签，说明处于主升浪运行中，持仓可上移止盈保护线。</p>
+        </div>
+        <div class="guide-note">
+          <strong>风险标签提醒：</strong>当出现 <code>大盘偏弱</code>（基准指数低于 MA60）或 <code>财报临近</code>（5 个交易日内发财报）时，建议降低单笔仓位或等待事件落地后再确认右侧信号。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./assets/app.js"></script>
+</body>
+</html>

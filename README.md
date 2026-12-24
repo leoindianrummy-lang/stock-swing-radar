@@ -1,0 +1,142 @@
+# Stock Swing Radar · 美港股板块龙头波段回调扫描雷达
+
+面向波段交易者的**美港股板块龙头技术面回调与买卖点辅助工具**，采用 **“同仓、分治”** 架构：
+
+- **每日自动扫描**：GitHub Actions 在港股收盘后（北京时间 16:30）与美股收盘后（自动适配冬夏令时）定时拉取数据并更新看板，零服务器成本。
+- **交互式 K 线看板**：静态单页部署在 GitHub Pages，支持美/港股切换、大盘状态灯、按信号/板块筛选、180 日 TradingView 交互式 K 线 + `MA20/60/200` + **历史买卖点/离场点标注** + **近 2 年历史信号胜率/回撤体检**。
+- **低打扰手机推送**：支持企业微信群机器人、Server酱（Turbo / Server酱³）、Bark，3 个交易日防刷屏冷却，新买点/风控离场可立即突破冷却，无信号不打扰。
+- **`core/` 零市场硬编码**：所有市场差异（交易日历、币种、时区、阈值、风控组与专属元数据）均通过 `markets/{market}/config.json` 与 `adapter.py` 注入。
+
+---
+
+## 目录结构
+
+```text
+stock-swing-radar/
+├── .github/workflows/          # GitHub Actions 定时跑批与 Pages 自动部署
+│   ├── scan-us.yml             # 美股收盘扫描（自动适配冬夏令时）
+│   ├── scan-hk.yml             # 港股收盘扫描
+│   └── deploy-pages.yml        # 自动发布 public/ 到 GitHub Pages
+├── core/                       # 市场无关核心引擎（零 US/HK 硬编码）
+│   ├── models.py               # 数据模型与 BaseMarketAdapter
+│   ├── indicators.py           # 纯 pandas/numpy 复权与技术指标
+│   ├── signals.py              # 互斥状态机、历史标注与 2 年回溯体检
+│   ├── calendar_guard.py       # exchange_calendars 交易日与收盘缓冲守卫
+│   ├── storage.py              # NaN/Inf 递归清洗与原子 JSON 写入
+│   └── notify.py               # 3 日冷却、控制台摘要与微信/Bark 推送
+├── markets/
+│   ├── us/                     # 美股 21 只板块龙头股票池、配置与适配器
+│   └── hk/                     # 港股 17 只板块龙头股票池、配置与适配器
+├── scripts/scan.py             # 唯一 CLI 扫描入口
+├── state/                      # 各市场推送去重冷却状态
+├── public/                     # 静态看板 + 数据快照（直接托管 GitHub Pages）
+│   ├── index.html
+│   ├── assets/{styles.css,app.js}
+│   └── data/{us.json,hk.json,charts/...}
+└── tests/                      # pytest 单元测试
+```
+
+---
+
+## 一、零成本上线指南（GitHub Pages + 微信推送）
+
+只需 3 步即可全自动托管，无需买服务器：
+
+### 第 1 步：把仓库推送到 GitHub
+新建一个 GitHub 仓库（公开或私有均可；免费账号若使用 GitHub Pages 建议设为 Public），将本项目推送到 `main` 分支。
+
+### 第 2 步：开启 GitHub Pages
+进入 GitHub 仓库的 **Settings → Pages → Build and deployment → Source**，选择 **`GitHub Actions`**。
+之后每次推送代码或每日定时扫描完成后，看板会自动部署上线（地址通常为 `https://<你的用户名>.github.io/<仓库名>/`）。
+
+### 第 3 步：配置手机推送（任选其一，5 分钟搞定）
+进入仓库 **Settings → Secrets and variables → Actions**：
+
+1. 在 **Secrets** 中添加以下任意一个（支持同时配多个）：
+   - **企业微信群机器人（推荐，完全免费）**：新增 Secret `WECHAT_WORK_WEBHOOK_URL`，填入企业微信群机器人的 Webhook 地址。
+   - **Server酱（微信直接收消息）**：新增 Secret `SERVERCHAN_SENDKEY`，填入 `SCT...`（Turbo）或 `sctp...`（Server酱³）的 SendKey。
+   - **Bark（iOS 推送神器）**：新增 Secret `BARK_URL`，填入 `https://api.day.app/<你的DeviceKey>`。
+2. 在 **Variables** 中添加（可选）：
+   - `DASHBOARD_URL`：填入你的 GitHub Pages 网址（如 `https://你的用户名.github.io/stock-swing-radar/`），推送消息里会自动附带一键直达 K 线看板的链接。
+   - `NOTIFY_ON_EMPTY`：默认不配置（无新增信号时不打扰）；设为 `true` 则每天收盘都发一条静默汇报。
+
+> 提示：配置完后，可在 GitHub 仓库 **Actions** 页面点击 `Scan US Market` 或 `Scan HK Market` → **Run workflow** 手动试跑一次（可勾选 `force` 跳过收盘时间检查）。
+
+---
+
+## 二、本地运行与看板预览
+
+```bash
+# 1. 创建虚拟环境并安装依赖
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1      # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+
+# 2. 运行全部单元测试
+pytest
+
+# 3. 本地核验扫描（写入 public/data/，不发外部推送、不改 state/）
+python -m scripts.scan --market us --dry-run --force
+python -m scripts.scan --market hk --dry-run --force
+
+# 4. 本地浏览器打开交互式看板
+python -m http.server 8000 --directory public
+# 访问 http://localhost:8000
+```
+
+### CLI 参数说明
+
+| 参数 | 说明 |
+| :--- | :--- |
+| `--market us\|hk` | **必选**，目标市场代码 |
+| `--dry-run` | 跳过外部微信/Bark 推送、**不修改 `state/{market}_notify_state.json`**，但仍写入 `public/data/{market}.json` 与图表供本地核验。<br>**注意**：盘中配合 `--force` 运行会写入盘中价；若只想终端预览而不动数据文件，请改用 `--no-write`。 |
+| `--no-write` | 纯终端输出预览，不写快照、图表或状态文件 |
+| `--force` | 跳过交易日与收盘后缓冲时间检查（仅本地调试用） |
+| `--offline-fixture <path>` | 从离线 JSON 文件读取测试行情，跳过网络请求 |
+
+---
+
+## 三、自定义股票池与可选本地持仓
+
+### 增删龙头标的
+直接编辑 [markets/us/watchlist.json](markets/us/watchlist.json) 或 [markets/hk/watchlist.json](markets/hk/watchlist.json)：
+- 美股标明 `ticker`、`name`、`sector`、`risk_group`（`defensive` 或 `growth_cyclical`）、`adr`。
+- 港股标明 `ticker`（4 位数字 + `.HK`，如 `0700.HK`）、`name`、`sector`、`risk_group`、`lot_size`（每手股数，正整数，或填 `null` 暂不计算一手门槛）、`lot_size_verified`。
+- 港股池当前 17 只标的的 `lot_size` 均已按港交所公开规则核查填写；如日后新增港股或公司公告修改每手股数，请同步更新该字段。
+
+### 可选本地持仓止损（`holdings.local.json`）
+如需监控持仓止损，可在 `markets/us/holdings.local.json` 或 `markets/hk/holdings.local.json` 创建本地持仓文件（已被 `.gitignore` 忽略，绝不会上传到 GitHub）：
+
+```json
+{
+  "NVDA": {
+    "avg_cost": 120.5,
+    "shares": 100,
+    "custom_stop": 105.0,
+    "dividend_adjusted": true
+  }
+}
+```
+
+> **除息/拆股成本提醒**：持仓止损采用最新实盘原始价 `price_raw` 与 `custom_stop` / `avg_cost - 2 * atr_14` 比较。高股息红利股除息或拆股后，请按除权除息后的实际成本同步更新 `avg_cost` 与 `custom_stop`。
+
+---
+
+## 四、技术指标、状态机与历史体检口径
+
+- **复权双轨**：`yfinance` 统一传 `auto_adjust=False` 批量拉取；原始收盘价保留为 `price_raw`（用于价格展示及港股 `min_lot_cost = price_raw * lot_size`），以 `adj_factor = Adj Close / Close` 计算前复权 OHLC 用于所有技术指标与 `daily_change_pct`，彻底规避除权/拆股假暴跌。
+- **纯 `pandas`/`numpy` 指标**：
+  - `MA5/10/20/60/200`（前复权简单移动平均）
+  - `rsi_14`（标准 Wilder 平滑）
+  - `atr_14`（标准 Wilder 平滑 14 日真实波幅）
+  - `dd_60_pct`：`(adj_close / rolling_60_max_high_adj - 1) * 100`
+  - `vol_ratio`：当日成交量 / 前 20 个有效非零成交日均值（严格排除当日与零成交量日）
+  - `bias_ma20_pct`：`(adj_close / ma20 - 1) * 100`
+- **互斥主状态优先级（v2.1 美/港分治参数，零 `core/` 硬编码，全部通过 `markets/{us,hk}/config.json` 注入）**：
+  1. `RISK_EXIT`（风控离场）：美股采用“连续 2 日 `< MA200 * 0.97` 且 `MA60 < MA200`”过滤牛市短线假跌破；港股采用“连续 3 日 `< MA200 * 0.97` 且 `MA20 < MA60`”；或触发持仓止损。图表标注引入“重新站回 MA200 才重新武装”机制。
+  2. `TAKE_PROFIT`（右侧移动止盈）：先走出主升浪远离 `MA60` 并进入超买区（期间挂 `OVERBOUGHT_RUN`「高位强势·盯止盈线」标签让利润奔跑）；**美股跌破 `MA20` 止盈**（扛过强势洗盘），**港股跌破 `MA10` 止盈**（贴合港股冲高回落）。
+  3. `RIGHT_BUY`（右侧买点）：多头趋势回调后放量企稳（`vol_ratio >= 1.2`、`RSI >= 54`、强势阳线）；美股站上 `MA10` 且 `bias_ma20 <= 4.5%`，港股收紧为站上 `MA20` 且 `MA20` 拐头、`bias_ma20 <= 3.0%`、单日涨幅 `<= 4.5%`（过滤港股一日游脉冲）。
+  4. `LEFT_BUY`（左侧买点）：多头趋势回调至 `MA20` 下方、位置到位（回撤区间或触及 `MA60`）、`RSI` 降温（防守 `<= 41` / 成长 `<= 38`）且无恐慌长阴砸盘；美股额外要求守住 `MA60 * 0.98` 底线，港股要求 `MA20 >= MA60`。
+  5. `WATCH_PULLBACK`（回调观察）：`< MA20` 且（`RSI <= 45` 或 `dd_60 <= -5%`）。
+  6. `NEUTRAL`（中性观望）。
+- **历史信号体检（`backtest`）**：基于近 5 年（约 1,250 个交易日）无未来函数逐日状态序列，与 K 线图（支持日/周/月线与 `MA5/10/20/30/60/120/200`）使用完全一致的 12 交易日去重 + `RISK_EXIT` 重新武装事件流。

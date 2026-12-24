@@ -1,0 +1,196 @@
+"""Tests for OHLCV MultiIndex flattening, forward adjustment, and pure pandas/numpy indicators."""
+
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from core.indicators import (
+    build_chart_series,
+    compute_indicators,
+    compute_vol_ratio,
+    flatten_ohlcv_columns,
+    prepare_adjusted_ohlcv,
+)
+from core.models import MarketConfig
+from core.signals import STATE_LEFT_BUY, STATE_NEUTRAL, STATE_RISK_EXIT, evaluate_stock_signals
+
+
+def _sample_config() -> MarketConfig:
+    return MarketConfig.from_dict(
+        {
+            "market": "TEST",
+            "currency": "USD",
+            "exchange_calendar": "XNYS",
+            "timezone": "America/New_York",
+            "close_buffer_minutes": 25,
+            "market_weak_rule": "any",
+            "lookback_period": "2y",
+            "chart_days": 180,
+            "stale_after_trading_days": 1,
+            "notify_cooldown_trading_days": 3,
+            "earnings_soon_trading_days": 5,
+            "signal_params": {
+                "ma200_exit_mult": 0.97,
+                "ma200_left_min_mult": 0.98,
+                "ma60_slope_lookback_days": 5,
+                "ma60_slope_min_pct": -0.5,
+                "left_buy_min_conditions": 2,
+                "right_buy_lookback_days": 10,
+                "right_buy_vol_ratio_min": 1.2,
+                "watch_rsi_max": 45.0,
+                "watch_dd60_max": -5.0,
+                "holding_atr_stop_mult": 2.0,
+            },
+            "risk_groups": {
+                "growth_cyclical": {
+                    "dd_60_min": -20.0,
+                    "dd_60_max": -10.0,
+                    "rsi_left_buy_max": 35.0,
+                    "rsi_take_profit": 75.0,
+                    "bias_ma20_take_profit_pct": 14.0,
+                    "ma60_touch_pct": 2.0,
+                }
+            },
+        }
+    )
+
+
+def test_flatten_multiindex_price_ticker_and_ticker_price() -> None:
+    dates = pd.bdate_range("2026-01-02", periods=5)
+    # Layout 1: (PriceField, Ticker) - default yfinance download layout
+    cols_pt = pd.MultiIndex.from_product(
+        [["Open", "High", "Low", "Close", "Adj Close", "Volume"], ["NVDA", "AMD"]],
+        names=["Price", "Ticker"],
+    )
+    data_pt = np.arange(5 * len(cols_pt), dtype=float).reshape(5, len(cols_pt)) + 100.0
+    df_pt = pd.DataFrame(data_pt, index=dates, columns=cols_pt)
+
+    flat_nvda = flatten_ohlcv_columns(df_pt, ticker="NVDA")
+    assert list(flat_nvda.columns) == ["Open", "High", "Low", "Close", "Adj Close", "Volume"]
+    assert flat_nvda["Close"].iloc[0] == df_pt[("Close", "NVDA")].iloc[0]
+
+    # Layout 2: (Ticker, PriceField) - group_by='ticker' layout
+    cols_tp = pd.MultiIndex.from_product(
+        [["NVDA", "AMD"], ["Open", "High", "Low", "Close", "Adj Close", "Volume"]],
+        names=["Ticker", "Price"],
+    )
+    data_tp = np.arange(5 * len(cols_tp), dtype=float).reshape(5, len(cols_tp)) + 200.0
+    df_tp = pd.DataFrame(data_tp, index=dates, columns=cols_tp)
+
+    flat_amd = flatten_ohlcv_columns(df_tp, ticker="AMD")
+    assert list(flat_amd.columns) == ["Open", "High", "Low", "Close", "Adj Close", "Volume"]
+    assert flat_amd["Adj Close"].iloc[-1] == df_tp[("AMD", "Adj Close")].iloc[-1]
+
+
+def test_prepare_adjusted_ohlcv_filters_invalid_rows() -> None:
+    dates = pd.bdate_range("2026-01-02", periods=5)
+    raw = pd.DataFrame(
+        {
+            "Open": [10.0, 10.0, 10.0, 10.0, 11.0],
+            "High": [11.0, 11.0, 11.0, 11.0, 12.0],
+            "Low": [9.0, 9.0, 9.0, 9.0, 10.0],
+            "Close": [10.0, 0.0, -5.0, np.nan, 11.0],
+            "Adj Close": [10.0, 10.0, 10.0, 10.0, 11.0],
+            "Volume": [1000, 1000, 1000, 1000, 1500],
+        },
+        index=dates,
+    )
+    adj = prepare_adjusted_ohlcv(raw)
+    assert len(adj) == 2
+    assert adj["close_raw"].tolist() == [10.0, 11.0]
+    assert adj["daily_change_pct"].iloc[-1] == pytest.approx(10.0)
+
+
+def test_prepare_adjusted_ohlcv_handles_trailing_nan_adj_close() -> None:
+    """Yahoo Finance can temporarily emit NaN Adj Close on the latest bar while Close is valid."""
+    dates = pd.bdate_range("2026-12-21", periods=3)
+    raw = pd.DataFrame(
+        {
+            "Open": [100.0, 101.0, 102.0],
+            "High": [102.0, 103.0, 104.0],
+            "Low": [99.0, 100.0, 101.0],
+            "Close": [100.0, 102.0, 104.04],
+            "Adj Close": [100.0, 102.0, np.nan],
+            "Volume": [1000, 1100, 1500],
+        },
+        index=dates,
+    )
+    adj = prepare_adjusted_ohlcv(raw)
+    assert len(adj) == 3
+    assert adj.index[-1].strftime("%Y-%m-%d") == "2026-12-23"
+    assert adj["adj_close"].iloc[-1] == pytest.approx(104.04)
+    assert adj["daily_change_pct"].iloc[-1] == pytest.approx(2.0)
+
+
+def test_split_and_ex_dividend_day_no_false_crash_or_signals() -> None:
+    """On a 2-for-1 split day (raw Close 200 -> 101, Adj Close 100 -> 101):
+    - price_raw reflects actual unadjusted price (101)
+    - daily_change_pct reflects adjusted return (+1.0%, NOT -49.5%)
+    - does NOT falsely trigger LEFT_BUY or RISK_EXIT
+    """
+    n = 240
+    dates = pd.bdate_range("2025-07-01", periods=n)
+    # Realistic mild oscillation around 100 (neutral RSI ~50), ending at 100.0 then 101.0.
+    adj_close = 100.0 + 0.8 * np.sin(np.arange(n) * 0.6)
+    adj_close[-2] = 100.0
+    adj_close[-1] = 101.0  # +1.0% real gain on split day!
+    adj_open = adj_close * 0.995
+    adj_high = adj_close * 1.008
+    adj_low = adj_close * 0.992
+
+    # Before split (all days except last), unadjusted prices were 2x adjusted prices.
+    raw_mult = np.full(n, 2.0)
+    raw_mult[-1] = 1.0
+
+    raw_df = pd.DataFrame(
+        {
+            "Open": adj_open * raw_mult,
+            "High": adj_high * raw_mult,
+            "Low": adj_low * raw_mult,
+            "Close": adj_close * raw_mult,
+            "Adj Close": adj_close,
+            "Volume": np.full(n, 1_000_000.0),
+        },
+        index=dates,
+    )
+
+    adj_df = prepare_adjusted_ohlcv(raw_df)
+    ind_df = compute_indicators(adj_df)
+
+    # Raw price is unadjusted 101.0 while adjusted daily return is +1.0%.
+    assert ind_df["close_raw"].iloc[-1] == pytest.approx(101.0)
+    assert ind_df["daily_change_pct"].iloc[-1] == pytest.approx(1.0, abs=1e-6)
+    assert ind_df["dd_60_pct"].iloc[-1] > -2.0
+
+    ev = evaluate_stock_signals(
+        ind_df=ind_df,
+        risk_group_name="growth_cyclical",
+        config=_sample_config(),
+    )
+    assert ev.state not in (STATE_LEFT_BUY, STATE_RISK_EXIT)
+    assert ev.state == STATE_NEUTRAL
+
+    # Chart points use forward-adjusted prices with no fake 50% cliff, including all 7 MAs.
+    chart = build_chart_series(ind_df, chart_days=180)
+    assert len(chart) == 180
+    assert chart[-2]["close"] == pytest.approx(100.0, abs=0.05)
+    assert chart[-1]["close"] == pytest.approx(101.0, abs=0.05)
+    for ma_key in ("ma5", "ma10", "ma20", "ma30", "ma60", "ma120", "ma200"):
+        assert chart[-1][ma_key] is not None
+
+
+def test_vol_ratio_excludes_current_day_and_skips_zero_volume_days() -> None:
+    # 20 valid days of volume=100, with 2 zero-volume days interspersed, then day with 300.
+    vols = [100.0] * 10 + [0.0, np.nan] + [100.0] * 10 + [300.0]
+    series = pd.Series(vols, index=pd.bdate_range("2026-01-02", periods=len(vols)))
+    vr = compute_vol_ratio(series, window=20)
+
+    # Prior 20 valid non-zero days all have 100.0; current day 300.0 MUST NOT enter denominator.
+    assert vr.iloc[-1] == pytest.approx(3.0, abs=1e-9)
+    # Zero / NaN volume days produce NaN ratio.
+    assert np.isnan(vr.iloc[10])
+    assert np.isnan(vr.iloc[11])
+    # Day 19 (only 19 prior valid days) still lacks 20 prior valid days -> NaN.
+    assert np.isnan(vr.iloc[21])

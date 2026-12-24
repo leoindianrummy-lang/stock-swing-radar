@@ -1,0 +1,636 @@
+"""Console notification preview, trading-day cooldown, and webhook delivery channels."""
+
+from __future__ import annotations
+
+from copy import deepcopy
+from dataclasses import dataclass
+import json
+import logging
+import os
+import re
+from typing import Any, Callable, Mapping
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+
+from core.calendar_guard import trading_days_between
+from core.models import MarketConfig
+from core.signals import (
+    FLAG_DATA_STALE,
+    FLAG_EARNINGS_SOON,
+    FLAG_FETCH_FAILED,
+    FLAG_MARKET_WEAK,
+    FLAG_OVERBOUGHT_RUN,
+    STATE_LEFT_BUY,
+    STATE_RIGHT_BUY,
+    STATE_RISK_EXIT,
+    STATE_TAKE_PROFIT,
+    STATE_WATCH_PULLBACK,
+)
+
+logger = logging.getLogger(__name__)
+
+_STATE_LABELS: dict[str, str] = {
+    STATE_RISK_EXIT: "风控离场",
+    STATE_RIGHT_BUY: "右侧买点",
+    STATE_LEFT_BUY: "左侧买点",
+    STATE_TAKE_PROFIT: "止盈区",
+    STATE_WATCH_PULLBACK: "回调观察",
+}
+
+_STATE_PRIORITY: dict[str, int] = {
+    STATE_RISK_EXIT: 0,
+    STATE_RIGHT_BUY: 1,
+    STATE_LEFT_BUY: 2,
+    STATE_TAKE_PROFIT: 3,
+    STATE_WATCH_PULLBACK: 4,
+}
+
+_REGIME_LABELS: dict[str, str] = {
+    "NORMAL": "正常",
+    "CAUTION": "谨慎",
+    "RISK_OFF": "偏弱",
+    "UNKNOWN": "未知",
+}
+
+_FLAG_LABELS: dict[str, str] = {
+    FLAG_OVERBOUGHT_RUN: "高位强势",
+    FLAG_MARKET_WEAK: "大盘偏弱",
+    FLAG_EARNINGS_SOON: "财报临近",
+    FLAG_DATA_STALE: "数据滞后",
+    FLAG_FETCH_FAILED: "抓取失败",
+}
+
+_SERVERCHAN3_RE = re.compile(r"^sctp(\d+)t", re.IGNORECASE)
+
+
+@dataclass(frozen=True)
+class NotificationDecision:
+    ticker: str
+    name: str
+    state: str
+    should_notify: bool
+    reason: str
+    bypassed_cooldown: bool = False
+
+
+@dataclass(frozen=True)
+class DeliveryResult:
+    channel: str
+    success: bool
+    detail: str
+
+
+HttpPostFn = Callable[[str, dict[str, Any], float], tuple[int, str]]
+
+
+def _default_http_post_json(
+    url: str,
+    payload: dict[str, Any],
+    timeout: float = 10.0,
+) -> tuple[int, str]:
+    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    req = Request(
+        url,
+        data=body,
+        headers={"Content-Type": "application/json; charset=utf-8"},
+        method="POST",
+    )
+    try:
+        with urlopen(req, timeout=timeout) as resp:
+            status = getattr(resp, "status", 200)
+            text = resp.read().decode("utf-8", errors="replace")
+            return int(status), text
+    except HTTPError as exc:
+        err_body = exc.read().decode("utf-8", errors="replace") if exc.fp else str(exc)
+        return int(exc.code), err_body
+    except URLError as exc:
+        raise RuntimeError(f"network error: {exc.reason}") from exc
+
+
+def evaluate_notifications(
+    items: list[dict[str, Any]],
+    as_of: str,
+    notify_state: dict[str, Any],
+    config: MarketConfig,
+) -> tuple[list[NotificationDecision], dict[str, Any]]:
+    """Determine which tickers should be alerted given trading-day cooldown state.
+
+    Rules:
+    - Only states listed in config.notify_states trigger alerts (skipping FETCH_FAILED).
+    - Exact same-day same-state repeats are always deduplicated.
+    - Within config.notify_cooldown_trading_days trading days:
+      * Newly entering RISK_EXIT (or switching to RISK_EXIT from another notified state)
+        breaks cooldown; sustained multi-day RISK_EXIT obeys cooldown to avoid daily spam.
+      * Newly entering LEFT_BUY or RIGHT_BUY (state_changed is True or switching from a
+        different notified state) breaks cooldown.
+    - Returns (decisions, updated_state_copy) without mutating notify_state.
+    """
+    updated_state: dict[str, Any] = deepcopy(notify_state) if notify_state else {}
+    decisions: list[NotificationDecision] = []
+    alert_states = set(config.notify_states)
+    cooldown_days = config.notify_cooldown_trading_days
+
+    for item in items:
+        ticker = str(item["ticker"])
+        name = str(item.get("name", ticker))
+        state = str(item.get("state", ""))
+        flags = set(item.get("flags") or [])
+        state_changed = bool(item.get("state_changed", False))
+
+        if FLAG_FETCH_FAILED in flags:
+            decisions.append(
+                NotificationDecision(
+                    ticker=ticker,
+                    name=name,
+                    state=state,
+                    should_notify=False,
+                    reason="fetch_failed_skipped",
+                )
+            )
+            continue
+
+        prev_record = updated_state.get(ticker, {})
+        last_notified_date = prev_record.get("last_notified_date")
+        last_notified_state = prev_record.get("last_notified_state")
+
+        if state not in alert_states:
+            updated_state[ticker] = {
+                **prev_record,
+                "last_seen_date": as_of,
+                "last_seen_state": state,
+            }
+            decisions.append(
+                NotificationDecision(
+                    ticker=ticker,
+                    name=name,
+                    state=state,
+                    should_notify=False,
+                    reason="non_alert_state",
+                )
+            )
+            continue
+
+        should_notify = False
+        bypassed = False
+        decision_reason = ""
+
+        if last_notified_date == as_of and last_notified_state == state:
+            should_notify = False
+            decision_reason = "same_day_duplicate"
+        elif last_notified_date:
+            elapsed = trading_days_between(
+                config.exchange_calendar, last_notified_date, as_of
+            )
+            if elapsed < cooldown_days:
+                if state == STATE_RISK_EXIT and (
+                    state_changed or last_notified_state != STATE_RISK_EXIT
+                ):
+                    should_notify = True
+                    bypassed = True
+                    decision_reason = "risk_exit_bypass_cooldown"
+                elif state in (STATE_LEFT_BUY, STATE_RIGHT_BUY) and (
+                    state_changed or last_notified_state != state
+                ):
+                    should_notify = True
+                    bypassed = True
+                    decision_reason = "new_buy_entry_bypass_cooldown"
+                else:
+                    should_notify = False
+                    decision_reason = (
+                        f"cooldown_active ({elapsed}/{cooldown_days} trading days)"
+                    )
+            else:
+                should_notify = True
+                decision_reason = f"cooldown_expired ({elapsed} trading days)"
+        else:
+            should_notify = True
+            decision_reason = "first_alert"
+
+        new_record = {
+            **prev_record,
+            "last_seen_date": as_of,
+            "last_seen_state": state,
+        }
+        if should_notify:
+            new_record["last_notified_date"] = as_of
+            new_record["last_notified_state"] = state
+        updated_state[ticker] = new_record
+
+        decisions.append(
+            NotificationDecision(
+                ticker=ticker,
+                name=name,
+                state=state,
+                should_notify=should_notify,
+                reason=decision_reason,
+                bypassed_cooldown=bypassed,
+            )
+        )
+
+    return decisions, updated_state
+
+
+def _build_dashboard_link(base_url: str | None, config: MarketConfig) -> str | None:
+    if not base_url or not base_url.strip():
+        return None
+    cleaned = base_url.strip()
+    sep = "&" if "?" in cleaned else "?"
+    return f"{cleaned}{sep}{urlencode({'market': config.market_slug})}"
+
+
+def format_markdown_alert(
+    snapshot: dict[str, Any],
+    decisions: list[NotificationDecision],
+    config: MarketConfig,
+    dashboard_url: str | None = None,
+) -> tuple[str, str]:
+    """Build a concise (title, markdown_body) alert suitable for WeChat Work & ServerChan."""
+    as_of = str(snapshot.get("as_of") or "N/A")
+    regime = str(snapshot.get("regime") or "UNKNOWN")
+    regime_cn = _REGIME_LABELS.get(regime, regime)
+    currency = config.currency
+    item_map = {item["ticker"]: item for item in snapshot.get("items") or []}
+
+    to_notify = sorted(
+        [d for d in decisions if d.should_notify],
+        key=lambda d: (_STATE_PRIORITY.get(d.state, 99), d.ticker),
+    )
+
+    if to_notify:
+        title = f"[{config.market}] {len(to_notify)}个波段信号 | 大盘:{regime_cn} | {as_of}"
+    else:
+        title = f"[{config.market}] 今日无新增信号 | 大盘:{regime_cn} | {as_of}"
+
+    lines: list[str] = [
+        f"### [{config.market}] 波段回调扫描提醒 ({as_of})",
+        f"- **大盘环境**: `{regime}` ({regime_cn})",
+    ]
+
+    benchmarks = snapshot.get("benchmarks") or []
+    if benchmarks:
+        b_parts: list[str] = []
+        for b in benchmarks:
+            if b.get("fetch_failed"):
+                b_parts.append(f"{b['ticker']} 抓取失败")
+            else:
+                chg = b.get("daily_change_pct")
+                chg_s = f"{chg:+.2f}%" if chg is not None else "N/A"
+                rel = "低于MA60" if b.get("below_ma60") else "站上MA60"
+                b_parts.append(f"{b['ticker']} {b.get('price_raw')} ({chg_s}, {rel})")
+        lines.append("- **基准指数**: " + " / ".join(b_parts))
+
+    lines.append("")
+    if not to_notify:
+        lines.append("今日无新触发的买卖点或风控离场信号。")
+    else:
+        for d in to_notify:
+            item = item_map.get(d.ticker, {})
+            st_cn = _STATE_LABELS.get(d.state, d.state)
+            chg = item.get("daily_change_pct")
+            chg_s = f"{chg:+.2f}%" if chg is not None else "N/A"
+            price = item.get("price_raw")
+            bypass_tag = " [突破冷却]" if d.bypassed_cooldown else ""
+
+            flags_cn = [
+                _FLAG_LABELS.get(f, f)
+                for f in (item.get("flags") or [])
+                if f != FLAG_FETCH_FAILED
+            ]
+            flag_str = f" | 风险: {', '.join(flags_cn)}" if flags_cn else ""
+
+            meta = item.get("market_meta") or {}
+            extra_parts: list[str] = []
+            if meta.get("min_lot_cost") is not None:
+                extra_parts.append(f"一手约 {currency} {meta['min_lot_cost']:,.0f}")
+            if meta.get("earnings_date"):
+                extra_parts.append(f"财报 {meta['earnings_date']}")
+            extra_str = f" | {' · '.join(extra_parts)}" if extra_parts else ""
+
+            lines.append(
+                f"**[{st_cn}] {d.ticker} {d.name}**{bypass_tag} — "
+                f"`{price} {currency}` ({chg_s}){flag_str}{extra_str}"
+            )
+            for reason in (item.get("reasons") or [])[:2]:
+                lines.append(f"> {reason}")
+
+    watch_items = [
+        item
+        for item in snapshot.get("items") or []
+        if item.get("state") == STATE_WATCH_PULLBACK
+        and FLAG_FETCH_FAILED not in (item.get("flags") or [])
+    ]
+    if watch_items:
+        watch_str = "、".join(f"{it['ticker']}({it['name']})" for it in watch_items[:6])
+        lines.append("")
+        lines.append(f"**回调观察 ({len(watch_items)})**: {watch_str}")
+
+    link = _build_dashboard_link(dashboard_url, config)
+    if link:
+        lines.append("")
+        lines.append(f"[打开交互式 K 线看板]({link})")
+
+    return title, "\n".join(lines)
+
+
+def format_plain_alert(
+    snapshot: dict[str, Any],
+    decisions: list[NotificationDecision],
+    config: MarketConfig,
+) -> tuple[str, str]:
+    """Build concise plain-text (title, body) suitable for mobile push (e.g. Bark)."""
+    as_of = str(snapshot.get("as_of") or "N/A")
+    regime = str(snapshot.get("regime") or "UNKNOWN")
+    regime_cn = _REGIME_LABELS.get(regime, regime)
+    item_map = {item["ticker"]: item for item in snapshot.get("items") or []}
+
+    to_notify = sorted(
+        [d for d in decisions if d.should_notify],
+        key=lambda d: (_STATE_PRIORITY.get(d.state, 99), d.ticker),
+    )
+
+    if to_notify:
+        title = f"[{config.market}] {len(to_notify)}个波段信号 (大盘{regime_cn})"
+    else:
+        title = f"[{config.market}] 今日无新增信号 ({as_of})"
+
+    if not to_notify:
+        return title, f"{as_of} 大盘{regime_cn}，无新触发买卖点或风控提醒。"
+
+    lines: list[str] = []
+    for d in to_notify:
+        item = item_map.get(d.ticker, {})
+        st_cn = _STATE_LABELS.get(d.state, d.state)
+        chg = item.get("daily_change_pct")
+        chg_s = f"{chg:+.2f}%" if chg is not None else "N/A"
+        lines.append(f"[{st_cn}] {d.ticker} {d.name} {item.get('price_raw')} ({chg_s})")
+    return title, "\n".join(lines)
+
+
+def send_wechat_work(
+    webhook_url: str,
+    markdown_body: str,
+    timeout: float = 10.0,
+    http_post: HttpPostFn = _default_http_post_json,
+) -> DeliveryResult:
+    payload = {
+        "msgtype": "markdown",
+        "markdown": {"content": markdown_body},
+    }
+    try:
+        status, resp_text = http_post(webhook_url, payload, timeout)
+        if status >= 400:
+            return DeliveryResult("wechat_work", False, f"HTTP {status}: {resp_text[:160]}")
+        try:
+            data = json.loads(resp_text)
+            if data.get("errcode", 0) != 0:
+                return DeliveryResult(
+                    "wechat_work",
+                    False,
+                    f"errcode={data.get('errcode')} errmsg={data.get('errmsg')}",
+                )
+        except json.JSONDecodeError:
+            pass
+        return DeliveryResult("wechat_work", True, f"HTTP {status}")
+    except Exception as exc:
+        return DeliveryResult("wechat_work", False, str(exc))
+
+
+def resolve_serverchan_endpoint(sendkey: str) -> str:
+    key = sendkey.strip()
+    m = _SERVERCHAN3_RE.match(key)
+    if m:
+        uid = m.group(1)
+        return f"https://{uid}.push.ft07.com/send/{key}.send"
+    return f"https://sctapi.ftqq.com/{key}.send"
+
+
+def send_serverchan(
+    sendkey: str,
+    title: str,
+    desp: str,
+    timeout: float = 10.0,
+    http_post: HttpPostFn = _default_http_post_json,
+) -> DeliveryResult:
+    endpoint = resolve_serverchan_endpoint(sendkey)
+    payload = {"title": title[:100], "desp": desp}
+    try:
+        status, resp_text = http_post(endpoint, payload, timeout)
+        if status >= 400:
+            return DeliveryResult("serverchan", False, f"HTTP {status}: {resp_text[:160]}")
+        try:
+            data = json.loads(resp_text)
+            if "code" in data and data["code"] != 0:
+                return DeliveryResult(
+                    "serverchan",
+                    False,
+                    f"code={data.get('code')} message={data.get('message')}",
+                )
+        except json.JSONDecodeError:
+            pass
+        return DeliveryResult("serverchan", True, f"HTTP {status}")
+    except Exception as exc:
+        return DeliveryResult("serverchan", False, str(exc))
+
+
+def send_bark(
+    bark_url: str,
+    title: str,
+    body: str,
+    click_url: str | None = None,
+    timeout: float = 10.0,
+    http_post: HttpPostFn = _default_http_post_json,
+) -> DeliveryResult:
+    endpoint = bark_url.strip().rstrip("/")
+    payload: dict[str, Any] = {
+        "title": title,
+        "body": body,
+        "group": "StockSwingRadar",
+    }
+    if click_url:
+        payload["url"] = click_url
+    try:
+        status, resp_text = http_post(endpoint, payload, timeout)
+        if status >= 400:
+            return DeliveryResult("bark", False, f"HTTP {status}: {resp_text[:160]}")
+        try:
+            data = json.loads(resp_text)
+            if "code" in data and data["code"] != 200:
+                return DeliveryResult(
+                    "bark",
+                    False,
+                    f"code={data.get('code')} message={data.get('message')}",
+                )
+        except json.JSONDecodeError:
+            pass
+        return DeliveryResult("bark", True, f"HTTP {status}")
+    except Exception as exc:
+        return DeliveryResult("bark", False, str(exc))
+
+
+def dispatch_notifications(
+    snapshot: dict[str, Any],
+    decisions: list[NotificationDecision],
+    config: MarketConfig,
+    *,
+    dry_run: bool = False,
+    env: Mapping[str, str] | None = None,
+    notify_on_empty: bool | None = None,
+    http_post: HttpPostFn = _default_http_post_json,
+) -> list[DeliveryResult]:
+    """Dispatch alerts to configured external channels (WeChat Work, ServerChan, Bark).
+
+    Never sends network requests during dry_run, and stays silent when there are no
+    actionable notifications unless notify_on_empty is enabled.
+    """
+    if dry_run:
+        return []
+
+    source_env = env if env is not None else os.environ
+    wechat_url = (source_env.get("WECHAT_WORK_WEBHOOK_URL") or "").strip()
+    serverchan_key = (source_env.get("SERVERCHAN_SENDKEY") or "").strip()
+    bark_url = (source_env.get("BARK_URL") or "").strip()
+    dashboard_url = (source_env.get("DASHBOARD_URL") or "").strip() or None
+
+    if notify_on_empty is None:
+        notify_on_empty = (source_env.get("NOTIFY_ON_EMPTY") or "").strip().lower() in (
+            "1",
+            "true",
+            "yes",
+        )
+
+    to_notify = [d for d in decisions if d.should_notify]
+    if not to_notify and not notify_on_empty:
+        return []
+
+    if not any((wechat_url, serverchan_key, bark_url)):
+        return []
+
+    title_md, body_md = format_markdown_alert(
+        snapshot=snapshot,
+        decisions=decisions,
+        config=config,
+        dashboard_url=dashboard_url,
+    )
+    title_plain, body_plain = format_plain_alert(
+        snapshot=snapshot,
+        decisions=decisions,
+        config=config,
+    )
+    click_url = _build_dashboard_link(dashboard_url, config)
+
+    results: list[DeliveryResult] = []
+    if wechat_url:
+        res = send_wechat_work(wechat_url, body_md, http_post=http_post)
+        results.append(res)
+    if serverchan_key:
+        res = send_serverchan(serverchan_key, title_md, body_md, http_post=http_post)
+        results.append(res)
+    if bark_url:
+        res = send_bark(
+            bark_url,
+            title_plain,
+            body_plain,
+            click_url=click_url,
+            http_post=http_post,
+        )
+        results.append(res)
+
+    for res in results:
+        if res.success:
+            logger.info("[%s] Notification delivered via %s (%s)", config.market, res.channel, res.detail)
+        else:
+            logger.warning("[%s] Notification failed via %s: %s", config.market, res.channel, res.detail)
+    return results
+
+
+def format_console_report(
+    snapshot: dict[str, Any],
+    decisions: list[NotificationDecision],
+    config: MarketConfig,
+    dry_run: bool = False,
+) -> str:
+    """Format a human-readable console preview report prefixed with [<market>]."""
+    mode_tag = " (DRY-RUN)" if dry_run else ""
+    as_of = snapshot.get("as_of") or "N/A"
+    regime = snapshot.get("regime") or "UNKNOWN"
+    currency = config.currency
+
+    lines: list[str] = [
+        f"[{config.market}] 波段回调扫描报告{mode_tag} | as_of={as_of} | regime={regime}",
+        "-" * 72,
+    ]
+
+    benchmarks = snapshot.get("benchmarks") or []
+    if benchmarks:
+        bench_parts: list[str] = []
+        for b in benchmarks:
+            if b.get("fetch_failed"):
+                bench_parts.append(f"{b['ticker']}: FETCH_FAILED")
+            else:
+                chg = b.get("daily_change_pct")
+                chg_s = f"{chg:+.2f}%" if chg is not None else "N/A"
+                status = "<MA60" if b.get("below_ma60") else ">=MA60"
+                bench_parts.append(f"{b['ticker']} {b.get('price_raw')} ({chg_s}, {status})")
+        lines.append("基准大盘: " + " | ".join(bench_parts))
+
+    item_map = {item["ticker"]: item for item in snapshot.get("items") or []}
+    to_notify = [d for d in decisions if d.should_notify]
+    suppressed = [
+        d
+        for d in decisions
+        if not d.should_notify and d.state in set(config.notify_states)
+    ]
+    watch_items = [
+        item
+        for item in snapshot.get("items") or []
+        if item.get("state") == STATE_WATCH_PULLBACK
+        and FLAG_FETCH_FAILED not in (item.get("flags") or [])
+    ]
+    failed_items = [
+        item
+        for item in snapshot.get("items") or []
+        if FLAG_FETCH_FAILED in (item.get("flags") or [])
+    ]
+
+    lines.append("")
+    lines.append(f"【待推送提醒】({len(to_notify)})")
+    if not to_notify:
+        lines.append("  无新增触发提醒")
+    else:
+        for d in to_notify:
+            item = item_map[d.ticker]
+            chg = item.get("daily_change_pct")
+            chg_s = f"{chg:+.2f}%" if chg is not None else "N/A"
+            flags_s = f" flags={item['flags']}" if item.get("flags") else ""
+            bypass_s = " [突破冷却]" if d.bypassed_cooldown else ""
+            lines.append(
+                f"  - {d.ticker} ({d.name}) [{d.state}]{bypass_s} "
+                f"price={item.get('price_raw')} {currency} ({chg_s}){flags_s}"
+            )
+            for reason in (item.get("reasons") or [])[:3]:
+                lines.append(f"      * {reason}")
+
+    if suppressed:
+        lines.append("")
+        lines.append(f"【冷却/去重拦截】({len(suppressed)})")
+        for d in suppressed:
+            lines.append(f"  - {d.ticker} ({d.name}) [{d.state}] -> {d.reason}")
+
+    if watch_items:
+        lines.append("")
+        lines.append(f"【回调观察池 WATCH_PULLBACK】({len(watch_items)})")
+        for item in watch_items:
+            metrics = item.get("metrics") or {}
+            lines.append(
+                f"  - {item['ticker']} ({item['name']}) price={item.get('price_raw')} {currency} "
+                f"RSI={metrics.get('rsi_14')} DD60={metrics.get('dd_60_pct')}%"
+            )
+
+    if failed_items:
+        lines.append("")
+        lines.append(f"【抓取失败 FETCH_FAILED】({len(failed_items)})")
+        for item in failed_items:
+            lines.append(f"  - {item['ticker']} ({item['name']})")
+
+    return "\n".join(lines)

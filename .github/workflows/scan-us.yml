@@ -1,0 +1,73 @@
+name: Scan US Market
+
+on:
+  schedule:
+    # Summer EDT close 16:00 -> 20:00 UTC (+35m buffer)
+    - cron: "35 20 * * 1-5"
+    # Winter EST close 16:00 -> 21:00 UTC (+35m buffer); summer duplicate alerts are deduplicated by state
+    - cron: "35 21 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "跳过交易日与收盘缓冲校验 (仅调试用)"
+        required: false
+        default: false
+        type: boolean
+      dry_run:
+        description: "演练模式 (跳过微信推送且不改状态文件)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: swing-radar-data
+  cancel-in-progress: false
+
+jobs:
+  scan-us:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run US market scan
+        env:
+          WECHAT_WORK_WEBHOOK_URL: ${{ secrets.WECHAT_WORK_WEBHOOK_URL }}
+          SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+          BARK_URL: ${{ secrets.BARK_URL }}
+          DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
+          NOTIFY_ON_EMPTY: ${{ vars.NOTIFY_ON_EMPTY }}
+        run: |
+          ARGS="--market us"
+          if [ "${{ inputs.force }}" = "true" ]; then
+            ARGS="$ARGS --force"
+          fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          python -m scripts.scan $ARGS
+
+      - name: Commit updated US data and notify state
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/us.json public/data/charts/us/ state/us_notify_state.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(us): update swing scan snapshot"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push

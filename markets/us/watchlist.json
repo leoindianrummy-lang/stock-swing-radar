@@ -1,0 +1,161 @@
+{
+  "benchmarks": [
+    {
+      "ticker": "SPY",
+      "name": "标普500 ETF"
+    },
+    {
+      "ticker": "QQQ",
+      "name": "纳斯达克100 ETF"
+    }
+  ],
+  "stocks": [
+    {
+      "ticker": "NVDA",
+      "name": "英伟达",
+      "sector": "半导体与AI硬件",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "AVGO",
+      "name": "博通",
+      "sector": "半导体与AI硬件",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "AMD",
+      "name": "超威半导体",
+      "sector": "半导体与AI硬件",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "MU",
+      "name": "美光科技",
+      "sector": "半导体与AI硬件",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "TSM",
+      "name": "台积电",
+      "sector": "半导体与AI硬件",
+      "risk_group": "growth_cyclical",
+      "adr": true
+    },
+    {
+      "ticker": "MSFT",
+      "name": "微软",
+      "sector": "云计算与AI软件",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "GOOGL",
+      "name": "谷歌",
+      "sector": "云计算与AI软件",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "AMZN",
+      "name": "亚马逊",
+      "sector": "云计算与AI软件",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "META",
+      "name": "Meta",
+      "sector": "云计算与AI软件",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "JPM",
+      "name": "摩根大通",
+      "sector": "金融与支付",
+      "risk_group": "defensive",
+      "adr": false
+    },
+    {
+      "ticker": "V",
+      "name": "Visa",
+      "sector": "金融与支付",
+      "risk_group": "defensive",
+      "adr": false
+    },
+    {
+      "ticker": "CAT",
+      "name": "卡特彼勒",
+      "sector": "工业与电力基建",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "GE",
+      "name": "GE航空航天",
+      "sector": "工业与电力基建",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "UNH",
+      "name": "联合健康",
+      "sector": "医疗保健",
+      "risk_group": "defensive",
+      "adr": false
+    },
+    {
+      "ticker": "GILD",
+      "name": "吉利德科学",
+      "sector": "医疗保健",
+      "risk_group": "defensive",
+      "adr": false
+    },
+    {
+      "ticker": "LLY",
+      "name": "礼来",
+      "sector": "医疗保健",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "WMT",
+      "name": "沃尔玛",
+      "sector": "必需消费",
+      "risk_group": "defensive",
+      "adr": false
+    },
+    {
+      "ticker": "KO",
+      "name": "可口可乐",
+      "sector": "必需消费",
+      "risk_group": "defensive",
+      "adr": false
+    },
+    {
+      "ticker": "PG",
+      "name": "宝洁",
+      "sector": "必需消费",
+      "risk_group": "defensive",
+      "adr": false
+    },
+    {
+      "ticker": "XOM",
+      "name": "埃克森美孚",
+      "sector": "能源",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "CVX",
+      "name": "雪佛龙",
+      "sector": "能源",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    }
+  ]
+}

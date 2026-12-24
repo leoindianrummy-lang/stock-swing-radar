@@ -1,0 +1,5 @@
+yfinance>=0.2,<2.0
+pandas>=2.0,<4.0
+numpy>=1.26,<3.0
+exchange_calendars>=4.5,<5.0
+pytest>=8.0,<10.0
