@@ -46,6 +46,20 @@
       "adr": true
     },
     {
+      "ticker": "ASML",
+      "name": "阿斯麦",
+      "sector": "半导体与AI硬件",
+      "risk_group": "growth_cyclical",
+      "adr": true
+    },
+    {
+      "ticker": "ANET",
+      "name": "Arista网络",
+      "sector": "半导体与AI硬件",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
       "ticker": "MSFT",
       "name": "微软",
       "sector": "云计算与AI软件",
@@ -74,6 +88,83 @@
       "adr": false
     },
     {
+      "ticker": "PLTR",
+      "name": "Palantir",
+      "sector": "云计算与AI软件",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "ORCL",
+      "name": "甲骨文",
+      "sector": "云计算与AI软件",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "CRWD",
+      "name": "CrowdStrike",
+      "sector": "云计算与AI软件",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "AAPL",
+      "name": "苹果",
+      "sector": "消费科技与智能车",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "TSLA",
+      "name": "特斯拉",
+      "sector": "消费科技与智能车",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "NFLX",
+      "name": "奈飞",
+      "sector": "消费科技与智能车",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "CAT",
+      "name": "卡特彼勒",
+      "sector": "工业与AI电力基建",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "GE",
+      "name": "GE航空航天",
+      "sector": "工业与AI电力基建",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "GEV",
+      "name": "GE Vernova",
+      "sector": "工业与AI电力基建",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "CEG",
+      "name": "星座能源",
+      "sector": "工业与AI电力基建",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "VRT",
+      "name": "维谛技术",
+      "sector": "工业与AI电力基建",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
       "ticker": "JPM",
       "name": "摩根大通",
       "sector": "金融与支付",
@@ -85,20 +176,6 @@
       "name": "Visa",
       "sector": "金融与支付",
       "risk_group": "defensive",
-      "adr": false
-    },
-    {
-      "ticker": "CAT",
-      "name": "卡特彼勒",
-      "sector": "工业与电力基建",
-      "risk_group": "growth_cyclical",
-      "adr": false
-    },
-    {
-      "ticker": "GE",
-      "name": "GE航空航天",
-      "sector": "工业与电力基建",
-      "risk_group": "growth_cyclical",
       "adr": false
     },
     {
@@ -144,6 +221,13 @@
       "adr": false
     },
     {
+      "ticker": "COST",
+      "name": "好市多",
+      "sector": "必需消费",
+      "risk_group": "defensive",
+      "adr": false
+    },
+    {
       "ticker": "XOM",
       "name": "埃克森美孚",
       "sector": "能源",
@@ -154,6 +238,20 @@
       "ticker": "CVX",
       "name": "雪佛龙",
       "sector": "能源",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "NEM",
+      "name": "纽蒙特矿业",
+      "sector": "黄金与有色资源",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "FCX",
+      "name": "自由港麦克莫兰",
+      "sector": "黄金与有色资源",
       "risk_group": "growth_cyclical",
       "adr": false
     }

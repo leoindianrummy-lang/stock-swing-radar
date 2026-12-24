@@ -2,7 +2,7 @@
   "schema_version": "0.1",
   "market": "HK",
   "currency": "HKD",
-  "generated_at_utc": "2026-12-24T14:35:26Z",
+  "generated_at_utc": "2026-12-24T15:26:49Z",
   "as_of": "2026-12-24",
   "regime": "RISK_OFF",
   "benchmarks": [
@@ -581,9 +581,1142 @@
       }
     },
     {
+      "ticker": "9999.HK",
+      "name": "网易-S",
+      "sector": "科技互联网",
+      "risk_group": "growth_cyclical",
+      "price_raw": 176.1,
+      "daily_change_pct": 0.06,
+      "state": "RISK_EXIT",
+      "state_changed": false,
+      "reasons": [
+        "连续3日收盘低于 MA200*0.97 (当日 176.10 < 阈值 180.63)，且 MA20 (167.86) < MA60 (179.63) 确认波段走弱"
+      ],
+      "unmet_checks": [],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 170.72,
+        "ma10": 170.62,
+        "ma20": 167.8574,
+        "ma30": 169.774,
+        "ma60": 179.6301,
+        "ma120": 187.2823,
+        "ma200": 186.2136,
+        "rsi_14": 56.07,
+        "atr_14": 5.7386,
+        "dd_60_pct": -14.7,
+        "vol_ratio": 0.33,
+        "bias_ma20_pct": 4.91
+      },
+      "market_meta": {
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 17610.0
+      },
+      "holding": null,
+      "chart_path": "charts/hk/9999.HK.json",
+      "chart_markers": [
+        {
+          "time": "2022-10-20",
+          "state": "RISK_EXIT",
+          "price": 98.7177
+        },
+        {
+          "time": "2023-02-06",
+          "state": "TAKE_PROFIT",
+          "price": 137.4258
+        },
+        {
+          "time": "2023-05-25",
+          "state": "LEFT_BUY",
+          "price": 128.9808
+        },
+        {
+          "time": "2023-12-28",
+          "state": "RISK_EXIT",
+          "price": 139.719
+        },
+        {
+          "time": "2024-04-15",
+          "state": "RISK_EXIT",
+          "price": 144.3575
+        },
+        {
+          "time": "2024-05-24",
+          "state": "RISK_EXIT",
+          "price": 140.8874
+        },
+        {
+          "time": "2024-11-01",
+          "state": "RISK_EXIT",
+          "price": 122.7187
+        },
+        {
+          "time": "2026-02-04",
+          "state": "RISK_EXIT",
+          "price": 191.283
+        },
+        {
+          "time": "2026-08-21",
+          "state": "RIGHT_BUY",
+          "price": 201.7547
+        },
+        {
+          "time": "2026-09-03",
+          "state": "RISK_EXIT",
+          "price": 182.8708
+        },
+        {
+          "time": "2026-10-26",
+          "state": "RISK_EXIT",
+          "price": 184.7694
+        },
+        {
+          "time": "2026-11-24",
+          "state": "RISK_EXIT",
+          "price": 155.8898
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1229,
+        "left_buy": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 100.0,
+          "avg_return_10d_pct": 12.18,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 100.0,
+          "avg_return_20d_pct": 11.64,
+          "avg_max_dd_20d_pct": -0.23
+        },
+        "right_buy": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": -6.34,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 0.0,
+          "avg_return_20d_pct": -9.06,
+          "avg_max_dd_20d_pct": -10.85
+        },
+        "all_buys": {
+          "signals_total": 2,
+          "evaluated_10d": 2,
+          "win_rate_10d_pct": 50.0,
+          "avg_return_10d_pct": 2.92,
+          "evaluated_20d": 2,
+          "win_rate_20d_pct": 50.0,
+          "avg_return_20d_pct": 1.29,
+          "avg_max_dd_20d_pct": -5.54
+        }
+      }
+    },
+    {
+      "ticker": "1024.HK",
+      "name": "快手-W",
+      "sector": "科技互联网",
+      "risk_group": "growth_cyclical",
+      "price_raw": 23.2,
+      "daily_change_pct": 1.93,
+      "state": "RISK_EXIT",
+      "state_changed": false,
+      "reasons": [
+        "连续3日收盘低于 MA200*0.97 (当日 23.20 < 阈值 36.48)，且 MA20 (21.44) < MA60 (25.10) 确认波段走弱"
+      ],
+      "unmet_checks": [],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 22.796,
+        "ma10": 22.08,
+        "ma20": 21.445,
+        "ma30": 21.6943,
+        "ma60": 25.1018,
+        "ma120": 31.4326,
+        "ma200": 37.6083,
+        "rsi_14": 54.91,
+        "atr_14": 1.1091,
+        "dd_60_pct": -25.11,
+        "vol_ratio": 1.0,
+        "bias_ma20_pct": 8.18
+      },
+      "market_meta": {
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 2320.0
+      },
+      "holding": null,
+      "chart_path": "charts/hk/1024.HK.json",
+      "chart_markers": [
+        {
+          "time": "2022-06-16",
+          "state": "TAKE_PROFIT",
+          "price": 78.4776
+        },
+        {
+          "time": "2022-10-20",
+          "state": "RISK_EXIT",
+          "price": 42.5352
+        },
+        {
+          "time": "2022-12-20",
+          "state": "TAKE_PROFIT",
+          "price": 65.3411
+        },
+        {
+          "time": "2023-02-20",
+          "state": "RISK_EXIT",
+          "price": 59.3344
+        },
+        {
+          "time": "2023-10-20",
+          "state": "RISK_EXIT",
+          "price": 55.2322
+        },
+        {
+          "time": "2023-12-06",
+          "state": "RISK_EXIT",
+          "price": 53.8649
+        },
+        {
+          "time": "2024-05-08",
+          "state": "TAKE_PROFIT",
+          "price": 55.6718
+        },
+        {
+          "time": "2024-06-24",
+          "state": "RISK_EXIT",
+          "price": 46.2466
+        },
+        {
+          "time": "2024-10-08",
+          "state": "TAKE_PROFIT",
+          "price": 51.472
+        },
+        {
+          "time": "2024-12-17",
+          "state": "RISK_EXIT",
+          "price": 44.1467
+        },
+        {
+          "time": "2025-02-25",
+          "state": "TAKE_PROFIT",
+          "price": 52.1068
+        },
+        {
+          "time": "2025-03-20",
+          "state": "TAKE_PROFIT",
+          "price": 61.1901
+        },
+        {
+          "time": "2025-07-29",
+          "state": "TAKE_PROFIT",
+          "price": 70.4199
+        },
+        {
+          "time": "2025-10-10",
+          "state": "TAKE_PROFIT",
+          "price": 82.4839
+        },
+        {
+          "time": "2026-02-13",
+          "state": "LEFT_BUY",
+          "price": 67.2947
+        },
+        {
+          "time": "2026-03-02",
+          "state": "RISK_EXIT",
+          "price": 59.7246
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1229,
+        "left_buy": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": -13.0,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 0.0,
+          "avg_return_20d_pct": -13.81,
+          "avg_max_dd_20d_pct": -15.41
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": -13.0,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 0.0,
+          "avg_return_20d_pct": -13.81,
+          "avg_max_dd_20d_pct": -15.41
+        }
+      }
+    },
+    {
+      "ticker": "0981.HK",
+      "name": "中芯国际",
+      "sector": "国产半导体",
+      "risk_group": "growth_cyclical",
+      "price_raw": 44.06,
+      "daily_change_pct": -0.94,
+      "state": "WATCH_PULLBACK",
+      "state_changed": false,
+      "reasons": [
+        "收盘 44.06 < MA20 (50.64)",
+        "RSI(14)=32.73 <= 观察阈值 45.0",
+        "60日回撤 -29.33% <= 观察阈值 -5.0%"
+      ],
+      "unmet_checks": [
+        "连续3日低于 MA200*0.97，但 MA20 (50.64) >= MA60 (50.38)，暂不触发破位离场",
+        "未触发右侧买点: 中期趋势未处于多头；低于MA60保护底线(49.88)；当日非强势收阳；未站上MA20；RSI(14)=32.7 < 54（动能偏弱）；量比 0.53 < 1.20",
+        "左侧趋势过滤未通过: MA60 趋势下行: 近5日变化 -2.56% < 0.00%；收盘 44.06 < MA200*0.98 (62.07)；MA60 (50.38) 尚未站稳 MA200*0.98 (62.07)",
+        "回调位置未到位: 60日回撤 -29.33% 超出左侧买点下限 -20.0%（防深跌接飞刀）；未触及MA60支撑: 偏离 12.55% > 2.0%"
+      ],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 46.752,
+        "ma10": 48.534,
+        "ma20": 50.642,
+        "ma30": 49.8127,
+        "ma60": 50.382,
+        "ma120": 59.4514,
+        "ma200": 63.3356,
+        "rsi_14": 32.73,
+        "atr_14": 2.6098,
+        "dd_60_pct": -29.33,
+        "vol_ratio": 0.53,
+        "bias_ma20_pct": -13.0
+      },
+      "market_meta": {
+        "lot_size": 500,
+        "lot_size_verified": true,
+        "min_lot_cost": 22030.0
+      },
+      "holding": null,
+      "chart_path": "charts/hk/0981.HK.json",
+      "chart_markers": [
+        {
+          "time": "2022-10-20",
+          "state": "RISK_EXIT",
+          "price": 15.76
+        },
+        {
+          "time": "2023-02-09",
+          "state": "RIGHT_BUY",
+          "price": 18.02
+        },
+        {
+          "time": "2023-04-21",
+          "state": "TAKE_PROFIT",
+          "price": 23.25
+        },
+        {
+          "time": "2023-08-16",
+          "state": "RISK_EXIT",
+          "price": 17.5
+        },
+        {
+          "time": "2023-11-09",
+          "state": "TAKE_PROFIT",
+          "price": 23.4
+        },
+        {
+          "time": "2024-01-04",
+          "state": "RISK_EXIT",
+          "price": 18.84
+        },
+        {
+          "time": "2024-08-06",
+          "state": "RISK_EXIT",
+          "price": 15.76
+        },
+        {
+          "time": "2024-10-16",
+          "state": "TAKE_PROFIT",
+          "price": 25.8
+        },
+        {
+          "time": "2025-01-27",
+          "state": "TAKE_PROFIT",
+          "price": 38.15
+        },
+        {
+          "time": "2025-03-03",
+          "state": "TAKE_PROFIT",
+          "price": 51.4
+        },
+        {
+          "time": "2025-08-01",
+          "state": "TAKE_PROFIT",
+          "price": 50.05
+        },
+        {
+          "time": "2025-09-04",
+          "state": "TAKE_PROFIT",
+          "price": 56.0
+        },
+        {
+          "time": "2025-10-10",
+          "state": "TAKE_PROFIT",
+          "price": 77.55
+        },
+        {
+          "time": "2026-03-23",
+          "state": "RISK_EXIT",
+          "price": 54.15
+        },
+        {
+          "time": "2026-05-14",
+          "state": "TAKE_PROFIT",
+          "price": 71.5
+        },
+        {
+          "time": "2026-06-04",
+          "state": "TAKE_PROFIT",
+          "price": 81.5
+        },
+        {
+          "time": "2026-07-30",
+          "state": "RISK_EXIT",
+          "price": 62.0
+        },
+        {
+          "time": "2026-09-10",
+          "state": "RISK_EXIT",
+          "price": 63.45
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1229,
+        "left_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "right_buy": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": -8.44,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 0.0,
+          "avg_return_20d_pct": -8.55,
+          "avg_max_dd_20d_pct": -11.43
+        },
+        "all_buys": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": -8.44,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 0.0,
+          "avg_return_20d_pct": -8.55,
+          "avg_max_dd_20d_pct": -11.43
+        }
+      }
+    },
+    {
+      "ticker": "1347.HK",
+      "name": "华虹半导体",
+      "sector": "国产半导体",
+      "risk_group": "growth_cyclical",
+      "price_raw": 67.75,
+      "daily_change_pct": 1.42,
+      "state": "RISK_EXIT",
+      "state_changed": false,
+      "reasons": [
+        "连续3日收盘低于 MA200*0.97 (当日 67.75 < 阈值 108.82)，且 MA20 (74.71) < MA60 (76.48) 确认波段走弱"
+      ],
+      "unmet_checks": [],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 69.52,
+        "ma10": 71.4,
+        "ma20": 74.705,
+        "ma30": 74.1133,
+        "ma60": 76.4833,
+        "ma120": 103.8517,
+        "ma200": 112.1868,
+        "rsi_14": 40.24,
+        "atr_14": 5.2071,
+        "dd_60_pct": -38.63,
+        "vol_ratio": 0.29,
+        "bias_ma20_pct": -9.31
+      },
+      "market_meta": {
+        "lot_size": 1000,
+        "lot_size_verified": true,
+        "min_lot_cost": 67750.0
+      },
+      "holding": null,
+      "chart_path": "charts/hk/1347.HK.json",
+      "chart_markers": [
+        {
+          "time": "2022-10-20",
+          "state": "RISK_EXIT",
+          "price": 17.4701
+        },
+        {
+          "time": "2022-11-25",
+          "state": "TAKE_PROFIT",
+          "price": 25.9276
+        },
+        {
+          "time": "2022-12-20",
+          "state": "TAKE_PROFIT",
+          "price": 26.5225
+        },
+        {
+          "time": "2023-01-31",
+          "state": "TAKE_PROFIT",
+          "price": 29.9431
+        },
+        {
+          "time": "2023-02-15",
+          "state": "RIGHT_BUY",
+          "price": 31.5791
+        },
+        {
+          "time": "2023-04-28",
+          "state": "LEFT_BUY",
+          "price": 31.7774
+        },
+        {
+          "time": "2023-05-25",
+          "state": "RISK_EXIT",
+          "price": 24.9361
+        },
+        {
+          "time": "2023-06-23",
+          "state": "RISK_EXIT",
+          "price": 24.6386
+        },
+        {
+          "time": "2023-07-21",
+          "state": "RISK_EXIT",
+          "price": 25.0848
+        },
+        {
+          "time": "2024-06-24",
+          "state": "TAKE_PROFIT",
+          "price": 23.3
+        },
+        {
+          "time": "2024-08-22",
+          "state": "RISK_EXIT",
+          "price": 16.8
+        },
+        {
+          "time": "2024-10-14",
+          "state": "TAKE_PROFIT",
+          "price": 23.15
+        },
+        {
+          "time": "2025-02-14",
+          "state": "TAKE_PROFIT",
+          "price": 25.65
+        },
+        {
+          "time": "2025-08-01",
+          "state": "TAKE_PROFIT",
+          "price": 39.45
+        },
+        {
+          "time": "2025-09-01",
+          "state": "TAKE_PROFIT",
+          "price": 52.1
+        },
+        {
+          "time": "2025-10-14",
+          "state": "TAKE_PROFIT",
+          "price": 76.75
+        },
+        {
+          "time": "2026-02-02",
+          "state": "TAKE_PROFIT",
+          "price": 103.4
+        },
+        {
+          "time": "2026-05-14",
+          "state": "TAKE_PROFIT",
+          "price": 127.0
+        },
+        {
+          "time": "2026-06-05",
+          "state": "TAKE_PROFIT",
+          "price": 145.3
+        },
+        {
+          "time": "2026-07-03",
+          "state": "TAKE_PROFIT",
+          "price": 178.0
+        },
+        {
+          "time": "2026-09-28",
+          "state": "RISK_EXIT",
+          "price": 105.3
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1229,
+        "left_buy": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": -17.32,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 0.0,
+          "avg_return_20d_pct": -19.5,
+          "avg_max_dd_20d_pct": -23.24
+        },
+        "right_buy": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 100.0,
+          "avg_return_10d_pct": 1.73,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 100.0,
+          "avg_return_20d_pct": 3.3,
+          "avg_max_dd_20d_pct": -7.38
+        },
+        "all_buys": {
+          "signals_total": 2,
+          "evaluated_10d": 2,
+          "win_rate_10d_pct": 50.0,
+          "avg_return_10d_pct": -7.79,
+          "evaluated_20d": 2,
+          "win_rate_20d_pct": 50.0,
+          "avg_return_20d_pct": -8.1,
+          "avg_max_dd_20d_pct": -15.31
+        }
+      }
+    },
+    {
+      "ticker": "0992.HK",
+      "name": "联想集团",
+      "sector": "AI硬件",
+      "risk_group": "growth_cyclical",
+      "price_raw": 18.93,
+      "daily_change_pct": 4.47,
+      "state": "RISK_EXIT",
+      "state_changed": false,
+      "reasons": [
+        "连续3日收盘低于 MA200*0.97 (当日 18.93 < 阈值 20.58)，且 MA20 (18.40) < MA60 (21.74) 确认波段走弱"
+      ],
+      "unmet_checks": [],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 18.626,
+        "ma10": 18.107,
+        "ma20": 18.3971,
+        "ma30": 17.8814,
+        "ma60": 21.7431,
+        "ma120": 25.2951,
+        "ma200": 21.2152,
+        "rsi_14": 51.11,
+        "atr_14": 1.1123,
+        "dd_60_pct": -47.89,
+        "vol_ratio": 0.34,
+        "bias_ma20_pct": 2.9
+      },
+      "market_meta": {
+        "lot_size": 2000,
+        "lot_size_verified": true,
+        "min_lot_cost": 37860.0
+      },
+      "holding": null,
+      "chart_path": "charts/hk/0992.HK.json",
+      "chart_markers": [
+        {
+          "time": "2022-10-20",
+          "state": "RISK_EXIT",
+          "price": 4.9026
+        },
+        {
+          "time": "2023-04-06",
+          "state": "TAKE_PROFIT",
+          "price": 7.3974
+        },
+        {
+          "time": "2023-05-12",
+          "state": "LEFT_BUY",
+          "price": 6.5803
+        },
+        {
+          "time": "2023-08-14",
+          "state": "LEFT_BUY",
+          "price": 7.0178
+        },
+        {
+          "time": "2024-02-02",
+          "state": "RISK_EXIT",
+          "price": 7.2395
+        },
+        {
+          "time": "2024-04-17",
+          "state": "RISK_EXIT",
+          "price": 7.5029
+        },
+        {
+          "time": "2024-05-31",
+          "state": "TAKE_PROFIT",
+          "price": 10.1916
+        },
+        {
+          "time": "2024-07-26",
+          "state": "LEFT_BUY",
+          "price": 8.9926
+        },
+        {
+          "time": "2024-09-11",
+          "state": "RISK_EXIT",
+          "price": 8.4274
+        },
+        {
+          "time": "2024-11-20",
+          "state": "RISK_EXIT",
+          "price": 8.4461
+        },
+        {
+          "time": "2025-01-14",
+          "state": "RISK_EXIT",
+          "price": 8.7716
+        },
+        {
+          "time": "2025-02-20",
+          "state": "TAKE_PROFIT",
+          "price": 11.1346
+        },
+        {
+          "time": "2025-04-08",
+          "state": "RISK_EXIT",
+          "price": 7.0891
+        },
+        {
+          "time": "2025-05-26",
+          "state": "RISK_EXIT",
+          "price": 8.781
+        },
+        {
+          "time": "2025-11-19",
+          "state": "RISK_EXIT",
+          "price": 9.3742
+        },
+        {
+          "time": "2026-05-04",
+          "state": "TAKE_PROFIT",
+          "price": 11.4201
+        },
+        {
+          "time": "2026-06-10",
+          "state": "TAKE_PROFIT",
+          "price": 22.585
+        },
+        {
+          "time": "2026-08-19",
+          "state": "TAKE_PROFIT",
+          "price": 29.978
+        },
+        {
+          "time": "2026-09-29",
+          "state": "TAKE_PROFIT",
+          "price": 35.3127
+        },
+        {
+          "time": "2026-11-10",
+          "state": "RISK_EXIT",
+          "price": 19.0199
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1229,
+        "left_buy": {
+          "signals_total": 3,
+          "evaluated_10d": 3,
+          "win_rate_10d_pct": 66.7,
+          "avg_return_10d_pct": 2.88,
+          "evaluated_20d": 3,
+          "win_rate_20d_pct": 66.7,
+          "avg_return_20d_pct": 0.68,
+          "avg_max_dd_20d_pct": -6.92
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 3,
+          "evaluated_10d": 3,
+          "win_rate_10d_pct": 66.7,
+          "avg_return_10d_pct": 2.88,
+          "evaluated_20d": 3,
+          "win_rate_20d_pct": 66.7,
+          "avg_return_20d_pct": 0.68,
+          "avg_max_dd_20d_pct": -6.92
+        }
+      }
+    },
+    {
+      "ticker": "1888.HK",
+      "name": "建滔积层板",
+      "sector": "AI硬件",
+      "risk_group": "growth_cyclical",
+      "price_raw": 20.96,
+      "daily_change_pct": 0.96,
+      "state": "RISK_EXIT",
+      "state_changed": false,
+      "reasons": [
+        "连续3日收盘低于 MA200*0.97 (当日 20.96 < 阈值 39.14)，且 MA20 (23.28) < MA60 (31.41) 确认波段走弱"
+      ],
+      "unmet_checks": [],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 21.56,
+        "ma10": 22.164,
+        "ma20": 23.2763,
+        "ma30": 23.3797,
+        "ma60": 31.4128,
+        "ma120": 37.295,
+        "ma200": 40.3506,
+        "rsi_14": 35.0,
+        "atr_14": 1.7226,
+        "dd_60_pct": -61.99,
+        "vol_ratio": 0.26,
+        "bias_ma20_pct": -9.95
+      },
+      "market_meta": {
+        "lot_size": 500,
+        "lot_size_verified": true,
+        "min_lot_cost": 10480.0
+      },
+      "holding": null,
+      "chart_path": "charts/hk/1888.HK.json",
+      "chart_markers": [
+        {
+          "time": "2022-10-20",
+          "state": "RISK_EXIT",
+          "price": 6.0142
+        },
+        {
+          "time": "2023-02-22",
+          "state": "TAKE_PROFIT",
+          "price": 8.726
+        },
+        {
+          "time": "2023-03-13",
+          "state": "RIGHT_BUY",
+          "price": 9.1046
+        },
+        {
+          "time": "2023-03-22",
+          "state": "LEFT_BUY",
+          "price": 8.0031
+        },
+        {
+          "time": "2023-04-27",
+          "state": "RISK_EXIT",
+          "price": 6.8414
+        },
+        {
+          "time": "2023-11-10",
+          "state": "TAKE_PROFIT",
+          "price": 6.4816
+        },
+        {
+          "time": "2023-12-29",
+          "state": "RISK_EXIT",
+          "price": 5.997
+        },
+        {
+          "time": "2024-03-27",
+          "state": "TAKE_PROFIT",
+          "price": 5.1314
+        },
+        {
+          "time": "2024-05-27",
+          "state": "TAKE_PROFIT",
+          "price": 7.7372
+        },
+        {
+          "time": "2024-08-29",
+          "state": "RISK_EXIT",
+          "price": 5.5321
+        },
+        {
+          "time": "2024-10-09",
+          "state": "TAKE_PROFIT",
+          "price": 6.6259
+        },
+        {
+          "time": "2025-03-03",
+          "state": "TAKE_PROFIT",
+          "price": 7.9212
+        },
+        {
+          "time": "2025-07-18",
+          "state": "TAKE_PROFIT",
+          "price": 9.5187
+        },
+        {
+          "time": "2025-07-29",
+          "state": "RIGHT_BUY",
+          "price": 10.2925
+        },
+        {
+          "time": "2025-08-25",
+          "state": "TAKE_PROFIT",
+          "price": 11.8983
+        },
+        {
+          "time": "2026-03-04",
+          "state": "TAKE_PROFIT",
+          "price": 21.7658
+        },
+        {
+          "time": "2026-06-01",
+          "state": "TAKE_PROFIT",
+          "price": 46.4702
+        },
+        {
+          "time": "2026-07-02",
+          "state": "TAKE_PROFIT",
+          "price": 82.8041
+        },
+        {
+          "time": "2026-11-02",
+          "state": "RISK_EXIT",
+          "price": 35.8488
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1229,
+        "left_buy": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": -10.22,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 0.0,
+          "avg_return_20d_pct": -11.61,
+          "avg_max_dd_20d_pct": -13.98
+        },
+        "right_buy": {
+          "signals_total": 2,
+          "evaluated_10d": 2,
+          "win_rate_10d_pct": 50.0,
+          "avg_return_10d_pct": -5.49,
+          "evaluated_20d": 2,
+          "win_rate_20d_pct": 50.0,
+          "avg_return_20d_pct": 1.77,
+          "avg_max_dd_20d_pct": -15.44
+        },
+        "all_buys": {
+          "signals_total": 2,
+          "evaluated_10d": 2,
+          "win_rate_10d_pct": 50.0,
+          "avg_return_10d_pct": -5.49,
+          "evaluated_20d": 2,
+          "win_rate_20d_pct": 50.0,
+          "avg_return_20d_pct": 1.77,
+          "avg_max_dd_20d_pct": -15.44
+        }
+      }
+    },
+    {
+      "ticker": "1688.HK",
+      "name": "领益智造",
+      "sector": "机器人",
+      "risk_group": "growth_cyclical",
+      "price_raw": 4.695,
+      "daily_change_pct": 4.8,
+      "state": "NEUTRAL",
+      "state_changed": true,
+      "reasons": [
+        "未触发风控、止盈、买卖点或回调观察条件"
+      ],
+      "unmet_checks": [
+        "未进入回调观察: 收盘 4.70 >= MA20 (4.60)",
+        "左侧趋势过滤未通过: MA60 趋势下行: 近5日变化 -1.82% < 0.00%",
+        "短期均线未呈多头排列 (MA20 4.60 < MA60*0.99 4.91)",
+        "股价未回调至MA20下方 (4.70 >= 4.60)",
+        "回调位置未到位: 60日回撤 -23.22% 超出左侧买点下限 -20.0%（防深跌接飞刀）；未触及MA60支撑: 偏离 5.32% > 2.0%",
+        "未达左侧超卖降温门槛: RSI(14)=49.71 > 38.0",
+        "未触发右侧买点: 中期趋势未处于多头；低于MA60保护底线(4.91)；单日涨幅 +4.80% > 4.5%（防拉高一日游）；RSI(14)=49.7 < 54（动能偏弱）；量比 1.14 < 1.20"
+      ],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 4.597,
+        "ma10": 4.55,
+        "ma20": 4.6012,
+        "ma30": 4.6997,
+        "ma60": 4.9586,
+        "ma120": 5.6915,
+        "ma200": null,
+        "rsi_14": 49.71,
+        "atr_14": 0.2474,
+        "dd_60_pct": -23.22,
+        "vol_ratio": 1.14,
+        "bias_ma20_pct": 2.04
+      },
+      "market_meta": {
+        "lot_size": 660,
+        "lot_size_verified": true,
+        "min_lot_cost": 3098.7
+      },
+      "holding": null,
+      "chart_path": "charts/hk/1688.HK.json",
+      "chart_markers": [],
+      "backtest": {
+        "lookback_bars": 127,
+        "left_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        }
+      }
+    },
+    {
+      "ticker": "2475.HK",
+      "name": "立讯精密",
+      "sector": "机器人",
+      "risk_group": "growth_cyclical",
+      "price_raw": 44.02,
+      "daily_change_pct": 4.76,
+      "state": "WATCH_PULLBACK",
+      "state_changed": false,
+      "reasons": [
+        "收盘 44.02 < MA20 (45.29)",
+        "60日回撤 -19.11% <= 观察阈值 -5.0%"
+      ],
+      "unmet_checks": [
+        "未触发右侧买点: 中期趋势未处于多头；低于MA60保护底线(47.05)；未站上MA20；单日涨幅 +4.76% > 4.5%（防拉高一日游）；RSI(14)=46.1 < 54（动能偏弱）；量比 0.68 < 1.20",
+        "左侧趋势过滤未通过: MA60 趋势下行: 近5日变化 -1.99% < 0.00%",
+        "短期均线未呈多头排列 (MA20 45.29 < MA60*0.99 47.05)",
+        "未达左侧超卖降温门槛: RSI(14)=46.13 > 38.0"
+      ],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 44.08,
+        "ma10": 43.604,
+        "ma20": 45.287,
+        "ma30": 45.7467,
+        "ma60": 47.524,
+        "ma120": null,
+        "ma200": null,
+        "rsi_14": 46.13,
+        "atr_14": 2.6165,
+        "dd_60_pct": -19.11,
+        "vol_ratio": 0.68,
+        "bias_ma20_pct": -2.8
+      },
+      "market_meta": {
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 4402.0
+      },
+      "holding": null,
+      "chart_path": "charts/hk/2475.HK.json",
+      "chart_markers": [],
+      "backtest": {
+        "lookback_bars": 119,
+        "left_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        }
+      }
+    },
+    {
       "ticker": "1211.HK",
       "name": "比亚迪股份",
-      "sector": "新能源与汽车",
+      "sector": "新能源与智驾",
       "risk_group": "growth_cyclical",
       "price_raw": 57.05,
       "daily_change_pct": 0.88,
@@ -719,9 +1852,2362 @@
       }
     },
     {
+      "ticker": "2015.HK",
+      "name": "理想汽车-W",
+      "sector": "新能源与智驾",
+      "risk_group": "growth_cyclical",
+      "price_raw": 48.82,
+      "daily_change_pct": 1.12,
+      "state": "NEUTRAL",
+      "state_changed": false,
+      "reasons": [
+        "未触发风控、止盈、买卖点或回调观察条件"
+      ],
+      "unmet_checks": [
+        "连续3日低于 MA200*0.97，但 MA20 (45.62) >= MA60 (45.01)，暂不触发破位离场",
+        "未进入回调观察: 收盘 48.82 >= MA20 (45.62)",
+        "左侧趋势过滤未通过: 收盘 48.82 < MA200*0.98 (52.49)；MA60 (45.01) 尚未站稳 MA200*0.98 (52.49)",
+        "股价未回调至MA20下方 (48.82 >= 45.62)",
+        "回调位置未到位: 60日回撤 -3.33% 浅于左侧上限 -10.0%；未触及MA60支撑: 偏离 8.46% > 2.0%",
+        "未达左侧超卖降温门槛: RSI(14)=60.93 > 38.0",
+        "未触发右侧买点: 近10日内出现过 RISK_EXIT 已重置回调观察窗口"
+      ],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 47.2,
+        "ma10": 46.122,
+        "ma20": 45.621,
+        "ma30": 45.116,
+        "ma60": 45.0105,
+        "ma120": 46.6863,
+        "ma200": 53.5627,
+        "rsi_14": 60.93,
+        "atr_14": 1.9327,
+        "dd_60_pct": -3.33,
+        "vol_ratio": 0.25,
+        "bias_ma20_pct": 7.01
+      },
+      "market_meta": {
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 4882.0
+      },
+      "holding": null,
+      "chart_path": "charts/hk/2015.HK.json",
+      "chart_markers": [
+        {
+          "time": "2022-06-29",
+          "state": "TAKE_PROFIT",
+          "price": 144.3
+        },
+        {
+          "time": "2022-10-20",
+          "state": "RISK_EXIT",
+          "price": 68.7
+        },
+        {
+          "time": "2023-02-10",
+          "state": "TAKE_PROFIT",
+          "price": 94.95
+        },
+        {
+          "time": "2023-03-24",
+          "state": "RISK_EXIT",
+          "price": 92.65
+        },
+        {
+          "time": "2023-04-26",
+          "state": "RISK_EXIT",
+          "price": 89.4
+        },
+        {
+          "time": "2023-05-23",
+          "state": "TAKE_PROFIT",
+          "price": 113.1
+        },
+        {
+          "time": "2023-08-09",
+          "state": "TAKE_PROFIT",
+          "price": 167.7
+        },
+        {
+          "time": "2024-01-16",
+          "state": "RISK_EXIT",
+          "price": 117.6
+        },
+        {
+          "time": "2024-03-05",
+          "state": "TAKE_PROFIT",
+          "price": 152.0
+        },
+        {
+          "time": "2024-04-12",
+          "state": "RISK_EXIT",
+          "price": 118.0
+        },
+        {
+          "time": "2024-10-08",
+          "state": "TAKE_PROFIT",
+          "price": 104.8
+        },
+        {
+          "time": "2024-11-26",
+          "state": "RISK_EXIT",
+          "price": 86.3
+        },
+        {
+          "time": "2025-01-13",
+          "state": "RISK_EXIT",
+          "price": 85.3
+        },
+        {
+          "time": "2025-03-03",
+          "state": "TAKE_PROFIT",
+          "price": 111.8
+        },
+        {
+          "time": "2025-04-10",
+          "state": "RISK_EXIT",
+          "price": 85.4
+        },
+        {
+          "time": "2025-08-12",
+          "state": "RISK_EXIT",
+          "price": 94.05
+        },
+        {
+          "time": "2025-10-09",
+          "state": "RISK_EXIT",
+          "price": 94.6
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1229,
+        "left_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        }
+      }
+    },
+    {
+      "ticker": "9868.HK",
+      "name": "小鹏汽车-W",
+      "sector": "新能源与智驾",
+      "risk_group": "growth_cyclical",
+      "price_raw": 38.48,
+      "daily_change_pct": 0.26,
+      "state": "RISK_EXIT",
+      "state_changed": false,
+      "reasons": [
+        "连续3日收盘低于 MA200*0.97 (当日 38.48 < 阈值 48.71)，且 MA20 (34.90) < MA60 (36.48) 确认波段走弱"
+      ],
+      "unmet_checks": [],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 38.096,
+        "ma10": 36.556,
+        "ma20": 34.901,
+        "ma30": 35.4013,
+        "ma60": 36.4783,
+        "ma120": 41.2964,
+        "ma200": 50.2135,
+        "rsi_14": 59.42,
+        "atr_14": 1.7799,
+        "dd_60_pct": -5.78,
+        "vol_ratio": 0.53,
+        "bias_ma20_pct": 10.25
+      },
+      "market_meta": {
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 3848.0
+      },
+      "holding": null,
+      "chart_path": "charts/hk/9868.HK.json",
+      "chart_markers": [
+        {
+          "time": "2022-07-04",
+          "state": "TAKE_PROFIT",
+          "price": 121.5
+        },
+        {
+          "time": "2022-10-20",
+          "state": "RISK_EXIT",
+          "price": 30.4
+        },
+        {
+          "time": "2023-06-23",
+          "state": "TAKE_PROFIT",
+          "price": 39.6
+        },
+        {
+          "time": "2023-07-14",
+          "state": "TAKE_PROFIT",
+          "price": 56.5
+        },
+        {
+          "time": "2023-08-07",
+          "state": "TAKE_PROFIT",
+          "price": 74.65
+        },
+        {
+          "time": "2024-01-09",
+          "state": "RISK_EXIT",
+          "price": 48.95
+        },
+        {
+          "time": "2024-10-08",
+          "state": "TAKE_PROFIT",
+          "price": 45.05
+        },
+        {
+          "time": "2024-11-14",
+          "state": "TAKE_PROFIT",
+          "price": 50.55
+        },
+        {
+          "time": "2025-02-11",
+          "state": "TAKE_PROFIT",
+          "price": 61.65
+        },
+        {
+          "time": "2025-03-19",
+          "state": "TAKE_PROFIT",
+          "price": 89.55
+        },
+        {
+          "time": "2025-08-28",
+          "state": "TAKE_PROFIT",
+          "price": 84.9
+        },
+        {
+          "time": "2025-11-17",
+          "state": "TAKE_PROFIT",
+          "price": 96.0
+        },
+        {
+          "time": "2025-12-09",
+          "state": "RISK_EXIT",
+          "price": 77.4
+        },
+        {
+          "time": "2026-01-26",
+          "state": "RISK_EXIT",
+          "price": 73.6
+        },
+        {
+          "time": "2026-03-20",
+          "state": "RISK_EXIT",
+          "price": 71.6
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1229,
+        "left_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        }
+      }
+    },
+    {
+      "ticker": "9961.HK",
+      "name": "携程集团-S",
+      "sector": "旅游与免税",
+      "risk_group": "growth_cyclical",
+      "price_raw": 338.0,
+      "daily_change_pct": -0.12,
+      "state": "NEUTRAL",
+      "state_changed": false,
+      "reasons": [
+        "未触发风控、止盈、买卖点或回调观察条件"
+      ],
+      "unmet_checks": [
+        "连续3日低于 MA200*0.97，但 MA20 (331.07) >= MA60 (323.45)，暂不触发破位离场",
+        "未进入回调观察: 收盘 338.00 >= MA20 (331.07)",
+        "左侧趋势过滤未通过: 收盘 338.00 < MA200*0.98 (346.64)；MA60 (323.45) 尚未站稳 MA200*0.98 (346.64)",
+        "股价未回调至MA20下方 (338.00 >= 331.07)",
+        "回调位置未到位: 60日回撤 -5.11% 浅于左侧上限 -10.0%；未触及MA60支撑: 偏离 4.50% > 2.0%",
+        "未达左侧超卖降温门槛: RSI(14)=55.06 > 38.0",
+        "未触发右侧买点: 近10日内未出现 WATCH_PULLBACK/LEFT_BUY"
+      ],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 335.8,
+        "ma10": 338.68,
+        "ma20": 331.07,
+        "ma30": 330.0667,
+        "ma60": 323.4467,
+        "ma120": 332.0633,
+        "ma200": 353.711,
+        "rsi_14": 55.06,
+        "atr_14": 9.6479,
+        "dd_60_pct": -5.11,
+        "vol_ratio": 0.2,
+        "bias_ma20_pct": 2.09
+      },
+      "market_meta": {
+        "lot_size": 50,
+        "lot_size_verified": true,
+        "min_lot_cost": 16900.0
+      },
+      "holding": null,
+      "chart_path": "charts/hk/9961.HK.json",
+      "chart_markers": [
+        {
+          "time": "2022-07-06",
+          "state": "TAKE_PROFIT",
+          "price": 204.8683
+        },
+        {
+          "time": "2022-10-25",
+          "state": "RISK_EXIT",
+          "price": 169.6909
+        },
+        {
+          "time": "2022-12-29",
+          "state": "TAKE_PROFIT",
+          "price": 267.4281
+        },
+        {
+          "time": "2023-03-17",
+          "state": "RIGHT_BUY",
+          "price": 299.0078
+        },
+        {
+          "time": "2023-10-05",
+          "state": "RISK_EXIT",
+          "price": 257.4345
+        },
+        {
+          "time": "2024-03-04",
+          "state": "TAKE_PROFIT",
+          "price": 347.9763
+        },
+        {
+          "time": "2024-08-06",
+          "state": "RISK_EXIT",
+          "price": 315.797
+        },
+        {
+          "time": "2024-10-09",
+          "state": "TAKE_PROFIT",
+          "price": 465.7006
+        },
+        {
+          "time": "2025-01-10",
+          "state": "LEFT_BUY",
+          "price": 497.6801
+        },
+        {
+          "time": "2025-04-09",
+          "state": "RISK_EXIT",
+          "price": 433.2
+        },
+        {
+          "time": "2025-06-26",
+          "state": "RISK_EXIT",
+          "price": 464.0
+        },
+        {
+          "time": "2026-01-22",
+          "state": "RISK_EXIT",
+          "price": 481.6
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1229,
+        "left_buy": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 100.0,
+          "avg_return_10d_pct": 8.63,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 100.0,
+          "avg_return_20d_pct": 5.22,
+          "avg_max_dd_20d_pct": -2.37
+        },
+        "right_buy": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": -1.8,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 0.0,
+          "avg_return_20d_pct": -1.74,
+          "avg_max_dd_20d_pct": -7.35
+        },
+        "all_buys": {
+          "signals_total": 2,
+          "evaluated_10d": 2,
+          "win_rate_10d_pct": 50.0,
+          "avg_return_10d_pct": 3.41,
+          "evaluated_20d": 2,
+          "win_rate_20d_pct": 50.0,
+          "avg_return_20d_pct": 1.74,
+          "avg_max_dd_20d_pct": -4.86
+        }
+      }
+    },
+    {
+      "ticker": "1179.HK",
+      "name": "华住集团-S",
+      "sector": "旅游与免税",
+      "risk_group": "growth_cyclical",
+      "price_raw": 41.88,
+      "daily_change_pct": -0.05,
+      "state": "NEUTRAL",
+      "state_changed": false,
+      "reasons": [
+        "未触发风控、止盈、买卖点或回调观察条件"
+      ],
+      "unmet_checks": [
+        "未进入回调观察: 收盘 41.88 >= MA20 (41.72)",
+        "股价未回调至MA20下方 (41.88 >= 41.72)",
+        "回调位置未到位: 60日回撤 -3.23% 浅于左侧上限 -10.0%；未触及MA60支撑: 偏离 7.78% > 2.0%",
+        "未达左侧超卖降温门槛: RSI(14)=57.01 > 38.0",
+        "未触发右侧买点: 量比 0.47 < 1.20"
+      ],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 41.468,
+        "ma10": 41.89,
+        "ma20": 41.719,
+        "ma30": 41.416,
+        "ma60": 38.8563,
+        "ma120": 36.4835,
+        "ma200": 36.8739,
+        "rsi_14": 57.01,
+        "atr_14": 0.9354,
+        "dd_60_pct": -3.23,
+        "vol_ratio": 0.47,
+        "bias_ma20_pct": 0.39
+      },
+      "market_meta": {
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 4188.0
+      },
+      "holding": null,
+      "chart_path": "charts/hk/1179.HK.json",
+      "chart_markers": [
+        {
+          "time": "2022-07-07",
+          "state": "TAKE_PROFIT",
+          "price": 29.1182
+        },
+        {
+          "time": "2022-10-20",
+          "state": "RISK_EXIT",
+          "price": 22.5875
+        },
+        {
+          "time": "2022-12-15",
+          "state": "TAKE_PROFIT",
+          "price": 32.5554
+        },
+        {
+          "time": "2023-05-29",
+          "state": "RISK_EXIT",
+          "price": 29.02
+        },
+        {
+          "time": "2023-06-26",
+          "state": "RISK_EXIT",
+          "price": 29.511
+        },
+        {
+          "time": "2023-09-12",
+          "state": "RISK_EXIT",
+          "price": 29.8547
+        },
+        {
+          "time": "2024-06-11",
+          "state": "RISK_EXIT",
+          "price": 26.5576
+        },
+        {
+          "time": "2024-10-14",
+          "state": "TAKE_PROFIT",
+          "price": 30.9806
+        },
+        {
+          "time": "2024-12-02",
+          "state": "RISK_EXIT",
+          "price": 24.6066
+        },
+        {
+          "time": "2025-03-24",
+          "state": "RIGHT_BUY",
+          "price": 29.2513
+        },
+        {
+          "time": "2025-07-04",
+          "state": "RISK_EXIT",
+          "price": 25.8788
+        },
+        {
+          "time": "2026-01-20",
+          "state": "RIGHT_BUY",
+          "price": 39.0161
+        },
+        {
+          "time": "2026-05-11",
+          "state": "LEFT_BUY",
+          "price": 37.0524
+        },
+        {
+          "time": "2026-06-18",
+          "state": "RISK_EXIT",
+          "price": 33.6205
+        },
+        {
+          "time": "2026-09-30",
+          "state": "RISK_EXIT",
+          "price": 33.7
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1229,
+        "left_buy": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": -6.73,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 0.0,
+          "avg_return_20d_pct": -7.7,
+          "avg_max_dd_20d_pct": -10.72
+        },
+        "right_buy": {
+          "signals_total": 2,
+          "evaluated_10d": 2,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": -10.19,
+          "evaluated_20d": 2,
+          "win_rate_20d_pct": 50.0,
+          "avg_return_20d_pct": -1.05,
+          "avg_max_dd_20d_pct": -13.48
+        },
+        "all_buys": {
+          "signals_total": 3,
+          "evaluated_10d": 3,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": -9.04,
+          "evaluated_20d": 3,
+          "win_rate_20d_pct": 33.3,
+          "avg_return_20d_pct": -3.27,
+          "avg_max_dd_20d_pct": -12.56
+        }
+      }
+    },
+    {
+      "ticker": "1880.HK",
+      "name": "中国中免",
+      "sector": "旅游与免税",
+      "risk_group": "growth_cyclical",
+      "price_raw": 39.08,
+      "daily_change_pct": -0.86,
+      "state": "RISK_EXIT",
+      "state_changed": false,
+      "reasons": [
+        "连续3日收盘低于 MA200*0.97 (当日 39.08 < 阈值 49.16)，且 MA20 (39.80) < MA60 (42.03) 确认波段走弱"
+      ],
+      "unmet_checks": [],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 39.7,
+        "ma10": 40.278,
+        "ma20": 39.805,
+        "ma30": 40.3347,
+        "ma60": 42.0254,
+        "ma120": 45.2937,
+        "ma200": 50.6829,
+        "rsi_14": 40.19,
+        "atr_14": 1.2653,
+        "dd_60_pct": -16.66,
+        "vol_ratio": 0.32,
+        "bias_ma20_pct": -1.82
+      },
+      "market_meta": {
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 3908.0
+      },
+      "holding": null,
+      "chart_path": "charts/hk/1880.HK.json",
+      "chart_markers": [
+        {
+          "time": "2023-01-30",
+          "state": "TAKE_PROFIT",
+          "price": 219.1489
+        },
+        {
+          "time": "2023-06-21",
+          "state": "RISK_EXIT",
+          "price": 111.6905
+        },
+        {
+          "time": "2024-10-08",
+          "state": "TAKE_PROFIT",
+          "price": 61.048
+        },
+        {
+          "time": "2024-12-04",
+          "state": "RISK_EXIT",
+          "price": 49.22
+        },
+        {
+          "time": "2025-07-31",
+          "state": "TAKE_PROFIT",
+          "price": 55.5065
+        },
+        {
+          "time": "2025-11-18",
+          "state": "TAKE_PROFIT",
+          "price": 71.2609
+        },
+        {
+          "time": "2026-01-16",
+          "state": "TAKE_PROFIT",
+          "price": 80.2398
+        },
+        {
+          "time": "2026-03-27",
+          "state": "RISK_EXIT",
+          "price": 63.7415
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1066,
+        "left_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        }
+      }
+    },
+    {
+      "ticker": "9992.HK",
+      "name": "泡泡玛特",
+      "sector": "新消费与蓝筹",
+      "risk_group": "growth_cyclical",
+      "price_raw": 141.3,
+      "daily_change_pct": -0.21,
+      "state": "RISK_EXIT",
+      "state_changed": false,
+      "reasons": [
+        "连续3日收盘低于 MA200*0.97 (当日 141.30 < 阈值 150.56)，且 MA20 (136.77) < MA60 (140.09) 确认波段走弱"
+      ],
+      "unmet_checks": [],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 140.94,
+        "ma10": 138.19,
+        "ma20": 136.77,
+        "ma30": 138.2233,
+        "ma60": 140.0867,
+        "ma120": 148.1025,
+        "ma200": 155.2201,
+        "rsi_14": 55.49,
+        "atr_14": 4.1724,
+        "dd_60_pct": -8.72,
+        "vol_ratio": 0.31,
+        "bias_ma20_pct": 3.31
+      },
+      "market_meta": {
+        "lot_size": 200,
+        "lot_size_verified": true,
+        "min_lot_cost": 28260.0
+      },
+      "holding": null,
+      "chart_path": "charts/hk/9992.HK.json",
+      "chart_markers": [
+        {
+          "time": "2022-10-20",
+          "state": "RISK_EXIT",
+          "price": 11.7686
+        },
+        {
+          "time": "2022-12-15",
+          "state": "TAKE_PROFIT",
+          "price": 18.5018
+        },
+        {
+          "time": "2023-01-30",
+          "state": "TAKE_PROFIT",
+          "price": 24.0677
+        },
+        {
+          "time": "2023-03-09",
+          "state": "RISK_EXIT",
+          "price": 19.1577
+        },
+        {
+          "time": "2023-04-25",
+          "state": "RISK_EXIT",
+          "price": 16.9391
+        },
+        {
+          "time": "2023-05-25",
+          "state": "RISK_EXIT",
+          "price": 16.275
+        },
+        {
+          "time": "2023-06-23",
+          "state": "RISK_EXIT",
+          "price": 16.4884
+        },
+        {
+          "time": "2023-09-07",
+          "state": "TAKE_PROFIT",
+          "price": 24.2962
+        },
+        {
+          "time": "2023-12-21",
+          "state": "RISK_EXIT",
+          "price": 19.3011
+        },
+        {
+          "time": "2024-04-10",
+          "state": "TAKE_PROFIT",
+          "price": 27.8363
+        },
+        {
+          "time": "2024-05-21",
+          "state": "TAKE_PROFIT",
+          "price": 34.4802
+        },
+        {
+          "time": "2024-11-05",
+          "state": "TAKE_PROFIT",
+          "price": 69.0374
+        },
+        {
+          "time": "2024-12-23",
+          "state": "TAKE_PROFIT",
+          "price": 86.994
+        },
+        {
+          "time": "2025-01-03",
+          "state": "RIGHT_BUY",
+          "price": 92.1804
+        },
+        {
+          "time": "2025-02-20",
+          "state": "TAKE_PROFIT",
+          "price": 102.3574
+        },
+        {
+          "time": "2025-03-25",
+          "state": "TAKE_PROFIT",
+          "price": 124.1793
+        },
+        {
+          "time": "2025-05-07",
+          "state": "TAKE_PROFIT",
+          "price": 180.5444
+        },
+        {
+          "time": "2025-06-17",
+          "state": "TAKE_PROFIT",
+          "price": 253.901
+        },
+        {
+          "time": "2025-09-01",
+          "state": "TAKE_PROFIT",
+          "price": 303.0305
+        },
+        {
+          "time": "2025-11-21",
+          "state": "RISK_EXIT",
+          "price": 195.83
+        },
+        {
+          "time": "2025-12-10",
+          "state": "RISK_EXIT",
+          "price": 187.085
+        },
+        {
+          "time": "2026-02-20",
+          "state": "TAKE_PROFIT",
+          "price": 240.1448
+        },
+        {
+          "time": "2026-03-23",
+          "state": "RISK_EXIT",
+          "price": 198.6795
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1229,
+        "left_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "right_buy": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": -7.01,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 100.0,
+          "avg_return_20d_pct": 7.54,
+          "avg_max_dd_20d_pct": -15.61
+        },
+        "all_buys": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": -7.01,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 100.0,
+          "avg_return_20d_pct": 7.54,
+          "avg_max_dd_20d_pct": -15.61
+        }
+      }
+    },
+    {
+      "ticker": "2020.HK",
+      "name": "安踏体育",
+      "sector": "新消费与蓝筹",
+      "risk_group": "growth_cyclical",
+      "price_raw": 79.8,
+      "daily_change_pct": 0.69,
+      "state": "WATCH_PULLBACK",
+      "state_changed": false,
+      "reasons": [
+        "收盘 79.80 < MA20 (80.93)",
+        "60日回撤 -5.51% <= 观察阈值 -5.0%"
+      ],
+      "unmet_checks": [
+        "未触发右侧买点: 未站上MA20；RSI(14)=48.8 < 54（动能偏弱）；量比 0.52 < 1.20",
+        "回调位置未到位: 60日回撤 -5.51% 浅于左侧上限 -10.0%；未触及MA60支撑: 偏离 2.31% > 2.0%",
+        "未达左侧超卖降温门槛: RSI(14)=48.81 > 38.0"
+      ],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 78.97,
+        "ma10": 80.15,
+        "ma20": 80.9325,
+        "ma30": 81.0167,
+        "ma60": 77.9967,
+        "ma120": 75.7072,
+        "ma200": 75.4698,
+        "rsi_14": 48.81,
+        "atr_14": 1.8232,
+        "dd_60_pct": -5.51,
+        "vol_ratio": 0.52,
+        "bias_ma20_pct": -1.4
+      },
+      "market_meta": {
+        "lot_size": 200,
+        "lot_size_verified": true,
+        "min_lot_cost": 15960.0
+      },
+      "holding": null,
+      "chart_path": "charts/hk/2020.HK.json",
+      "chart_markers": [
+        {
+          "time": "2022-10-20",
+          "state": "RISK_EXIT",
+          "price": 69.0154
+        },
+        {
+          "time": "2023-02-01",
+          "state": "TAKE_PROFIT",
+          "price": 106.1292
+        },
+        {
+          "time": "2023-02-16",
+          "state": "LEFT_BUY",
+          "price": 94.4468
+        },
+        {
+          "time": "2023-05-11",
+          "state": "RISK_EXIT",
+          "price": 80.6977
+        },
+        {
+          "time": "2023-11-22",
+          "state": "RISK_EXIT",
+          "price": 75.2488
+        },
+        {
+          "time": "2024-06-13",
+          "state": "LEFT_BUY",
+          "price": 75.9677
+        },
+        {
+          "time": "2024-06-28",
+          "state": "RISK_EXIT",
+          "price": 69.4403
+        },
+        {
+          "time": "2024-10-14",
+          "state": "TAKE_PROFIT",
+          "price": 85.9682
+        },
+        {
+          "time": "2025-01-06",
+          "state": "RISK_EXIT",
+          "price": 70.6839
+        },
+        {
+          "time": "2025-07-14",
+          "state": "LEFT_BUY",
+          "price": 84.4887
+        },
+        {
+          "time": "2025-10-20",
+          "state": "RISK_EXIT",
+          "price": 82.8211
+        },
+        {
+          "time": "2026-05-19",
+          "state": "RISK_EXIT",
+          "price": 74.193
+        },
+        {
+          "time": "2026-09-25",
+          "state": "RISK_EXIT",
+          "price": 71.2
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1229,
+        "left_buy": {
+          "signals_total": 3,
+          "evaluated_10d": 3,
+          "win_rate_10d_pct": 66.7,
+          "avg_return_10d_pct": -0.14,
+          "evaluated_20d": 3,
+          "win_rate_20d_pct": 33.3,
+          "avg_return_20d_pct": -2.96,
+          "avg_max_dd_20d_pct": -7.71
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 3,
+          "evaluated_10d": 3,
+          "win_rate_10d_pct": 66.7,
+          "avg_return_10d_pct": -0.14,
+          "evaluated_20d": 3,
+          "win_rate_20d_pct": 33.3,
+          "avg_return_20d_pct": -2.96,
+          "avg_max_dd_20d_pct": -7.71
+        }
+      }
+    },
+    {
+      "ticker": "0300.HK",
+      "name": "美的集团",
+      "sector": "新消费与蓝筹",
+      "risk_group": "defensive",
+      "price_raw": 105.4,
+      "daily_change_pct": 1.15,
+      "state": "NEUTRAL",
+      "state_changed": false,
+      "reasons": [
+        "未触发风控、止盈、买卖点或回调观察条件"
+      ],
+      "unmet_checks": [
+        "未进入回调观察: 收盘 105.40 >= MA20 (101.58)",
+        "股价未回调至MA20下方 (105.40 >= 101.58)",
+        "回调位置未到位: 60日回撤 -0.28% 浅于左侧上限 -6.0%；未触及MA60支撑: 偏离 7.27% > 2.0%",
+        "未达左侧超卖降温门槛: RSI(14)=68.19 > 41.0",
+        "未触发右侧买点: 近10日内未出现 WATCH_PULLBACK/LEFT_BUY"
+      ],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 103.4,
+        "ma10": 102.71,
+        "ma20": 101.58,
+        "ma30": 101.9567,
+        "ma60": 98.2565,
+        "ma120": 97.1258,
+        "ma200": 91.2978,
+        "rsi_14": 68.19,
+        "atr_14": 1.8384,
+        "dd_60_pct": -0.28,
+        "vol_ratio": 0.57,
+        "bias_ma20_pct": 3.76
+      },
+      "market_meta": {
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 10540.0
+      },
+      "holding": null,
+      "chart_path": "charts/hk/0300.HK.json",
+      "chart_markers": [
+        {
+          "time": "2025-10-13",
+          "state": "LEFT_BUY",
+          "price": 75.23
+        },
+        {
+          "time": "2025-10-30",
+          "state": "RIGHT_BUY",
+          "price": 78.6174
+        },
+        {
+          "time": "2025-12-31",
+          "state": "LEFT_BUY",
+          "price": 79.941
+        },
+        {
+          "time": "2026-03-03",
+          "state": "LEFT_BUY",
+          "price": 81.1702
+        },
+        {
+          "time": "2026-06-23",
+          "state": "LEFT_BUY",
+          "price": 81.2255
+        },
+        {
+          "time": "2026-07-02",
+          "state": "RIGHT_BUY",
+          "price": 85.5006
+        },
+        {
+          "time": "2026-08-07",
+          "state": "TAKE_PROFIT",
+          "price": 95.1442
+        },
+        {
+          "time": "2026-09-25",
+          "state": "LEFT_BUY",
+          "price": 94.7963
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 552,
+        "left_buy": {
+          "signals_total": 5,
+          "evaluated_10d": 5,
+          "win_rate_10d_pct": 60.0,
+          "avg_return_10d_pct": 2.17,
+          "evaluated_20d": 5,
+          "win_rate_20d_pct": 60.0,
+          "avg_return_20d_pct": 4.36,
+          "avg_max_dd_20d_pct": -4.5
+        },
+        "right_buy": {
+          "signals_total": 2,
+          "evaluated_10d": 2,
+          "win_rate_10d_pct": 100.0,
+          "avg_return_10d_pct": 7.25,
+          "evaluated_20d": 2,
+          "win_rate_20d_pct": 100.0,
+          "avg_return_20d_pct": 11.02,
+          "avg_max_dd_20d_pct": -1.09
+        },
+        "all_buys": {
+          "signals_total": 6,
+          "evaluated_10d": 6,
+          "win_rate_10d_pct": 66.7,
+          "avg_return_10d_pct": 3.11,
+          "evaluated_20d": 6,
+          "win_rate_20d_pct": 66.7,
+          "avg_return_20d_pct": 4.8,
+          "avg_max_dd_20d_pct": -3.94
+        }
+      }
+    },
+    {
+      "ticker": "0019.HK",
+      "name": "太古股份公司A",
+      "sector": "新消费与蓝筹",
+      "risk_group": "defensive",
+      "price_raw": 105.8,
+      "daily_change_pct": 0.67,
+      "state": "WATCH_PULLBACK",
+      "state_changed": false,
+      "reasons": [
+        "收盘 105.80 < MA20 (105.83)",
+        "60日回撤 -8.32% <= 观察阈值 -5.0%"
+      ],
+      "unmet_checks": [
+        "未触发右侧买点: 当日非强势收阳；未站上MA20；RSI(14)=49.1 < 54（动能偏弱）；量比 0.26 < 1.20",
+        "未达左侧超卖降温门槛: RSI(14)=49.06 > 41.0"
+      ],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 103.68,
+        "ma10": 103.85,
+        "ma20": 105.825,
+        "ma30": 107.6667,
+        "ma60": 106.695,
+        "ma120": 102.5143,
+        "ma200": 94.7595,
+        "rsi_14": 49.06,
+        "atr_14": 2.6207,
+        "dd_60_pct": -8.32,
+        "vol_ratio": 0.26,
+        "bias_ma20_pct": -0.02
+      },
+      "market_meta": {
+        "lot_size": 500,
+        "lot_size_verified": true,
+        "min_lot_cost": 52900.0
+      },
+      "holding": null,
+      "chart_path": "charts/hk/0019.HK.json",
+      "chart_markers": [
+        {
+          "time": "2022-08-31",
+          "state": "TAKE_PROFIT",
+          "price": 38.1365
+        },
+        {
+          "time": "2022-09-28",
+          "state": "TAKE_PROFIT",
+          "price": 41.531
+        },
+        {
+          "time": "2022-10-25",
+          "state": "LEFT_BUY",
+          "price": 39.1301
+        },
+        {
+          "time": "2023-01-03",
+          "state": "TAKE_PROFIT",
+          "price": 47.8018
+        },
+        {
+          "time": "2023-02-01",
+          "state": "TAKE_PROFIT",
+          "price": 50.8835
+        },
+        {
+          "time": "2023-02-24",
+          "state": "LEFT_BUY",
+          "price": 46.3327
+        },
+        {
+          "time": "2023-05-24",
+          "state": "RISK_EXIT",
+          "price": 39.8944
+        },
+        {
+          "time": "2023-08-02",
+          "state": "TAKE_PROFIT",
+          "price": 46.9933
+        },
+        {
+          "time": "2023-09-27",
+          "state": "LEFT_BUY",
+          "price": 45.2411
+        },
+        {
+          "time": "2023-10-24",
+          "state": "RISK_EXIT",
+          "price": 43.3417
+        },
+        {
+          "time": "2024-01-08",
+          "state": "TAKE_PROFIT",
+          "price": 56.0765
+        },
+        {
+          "time": "2024-02-27",
+          "state": "RIGHT_BUY",
+          "price": 54.8246
+        },
+        {
+          "time": "2024-07-30",
+          "state": "LEFT_BUY",
+          "price": 60.0881
+        },
+        {
+          "time": "2025-01-17",
+          "state": "RIGHT_BUY",
+          "price": 63.7751
+        },
+        {
+          "time": "2025-02-06",
+          "state": "LEFT_BUY",
+          "price": 59.7749
+        },
+        {
+          "time": "2025-02-12",
+          "state": "RISK_EXIT",
+          "price": 57.1385
+        },
+        {
+          "time": "2025-06-02",
+          "state": "LEFT_BUY",
+          "price": 61.8336
+        },
+        {
+          "time": "2025-06-20",
+          "state": "LEFT_BUY",
+          "price": 61.7396
+        },
+        {
+          "time": "2025-08-27",
+          "state": "LEFT_BUY",
+          "price": 62.8673
+        },
+        {
+          "time": "2025-12-08",
+          "state": "LEFT_BUY",
+          "price": 62.7903
+        },
+        {
+          "time": "2025-12-18",
+          "state": "RISK_EXIT",
+          "price": 60.9224
+        },
+        {
+          "time": "2026-02-02",
+          "state": "TAKE_PROFIT",
+          "price": 71.4593
+        },
+        {
+          "time": "2026-03-04",
+          "state": "TAKE_PROFIT",
+          "price": 76.153
+        },
+        {
+          "time": "2026-03-23",
+          "state": "TAKE_PROFIT",
+          "price": 81.5172
+        },
+        {
+          "time": "2026-04-17",
+          "state": "TAKE_PROFIT",
+          "price": 83.5203
+        },
+        {
+          "time": "2026-05-26",
+          "state": "LEFT_BUY",
+          "price": 82.0905
+        },
+        {
+          "time": "2026-08-05",
+          "state": "TAKE_PROFIT",
+          "price": 95.0081
+        },
+        {
+          "time": "2026-09-03",
+          "state": "TAKE_PROFIT",
+          "price": 102.8474
+        },
+        {
+          "time": "2026-11-27",
+          "state": "LEFT_BUY",
+          "price": 106.0
+        },
+        {
+          "time": "2026-12-15",
+          "state": "LEFT_BUY",
+          "price": 104.1
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1229,
+        "left_buy": {
+          "signals_total": 12,
+          "evaluated_10d": 11,
+          "win_rate_10d_pct": 54.5,
+          "avg_return_10d_pct": 0.44,
+          "evaluated_20d": 10,
+          "win_rate_20d_pct": 60.0,
+          "avg_return_20d_pct": 1.31,
+          "avg_max_dd_20d_pct": -4.76
+        },
+        "right_buy": {
+          "signals_total": 2,
+          "evaluated_10d": 2,
+          "win_rate_10d_pct": 50.0,
+          "avg_return_10d_pct": -2.71,
+          "evaluated_20d": 2,
+          "win_rate_20d_pct": 50.0,
+          "avg_return_20d_pct": -4.11,
+          "avg_max_dd_20d_pct": -8.04
+        },
+        "all_buys": {
+          "signals_total": 13,
+          "evaluated_10d": 12,
+          "win_rate_10d_pct": 58.3,
+          "avg_return_10d_pct": 0.24,
+          "evaluated_20d": 11,
+          "win_rate_20d_pct": 54.5,
+          "avg_return_20d_pct": 0.02,
+          "avg_max_dd_20d_pct": -5.31
+        }
+      }
+    },
+    {
+      "ticker": "6160.HK",
+      "name": "百济神州",
+      "sector": "创新药与CXO",
+      "risk_group": "growth_cyclical",
+      "price_raw": 273.6,
+      "daily_change_pct": 0.51,
+      "state": "NEUTRAL",
+      "state_changed": false,
+      "reasons": [
+        "未触发风控、止盈、买卖点或回调观察条件"
+      ],
+      "unmet_checks": [
+        "未进入回调观察: 收盘 273.60 >= MA20 (266.65)",
+        "股价未回调至MA20下方 (273.60 >= 266.65)",
+        "回调位置未到位: 60日回撤 -1.65% 浅于左侧上限 -10.0%；未触及MA60支撑: 偏离 12.88% > 2.0%",
+        "未达左侧超卖降温门槛: RSI(14)=67.30 > 38.0",
+        "未触发右侧买点: 近10日内未出现 WATCH_PULLBACK/LEFT_BUY"
+      ],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 272.12,
+        "ma10": 269.5,
+        "ma20": 266.65,
+        "ma30": 259.0267,
+        "ma60": 242.3767,
+        "ma120": 225.0667,
+        "ma200": 205.5295,
+        "rsi_14": 67.3,
+        "atr_14": 7.656,
+        "dd_60_pct": -1.65,
+        "vol_ratio": 0.17,
+        "bias_ma20_pct": 2.61
+      },
+      "market_meta": {
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 27360.0
+      },
+      "holding": null,
+      "chart_path": "charts/hk/6160.HK.json",
+      "chart_markers": [
+        {
+          "time": "2022-07-12",
+          "state": "TAKE_PROFIT",
+          "price": 103.8
+        },
+        {
+          "time": "2022-08-17",
+          "state": "TAKE_PROFIT",
+          "price": 113.4
+        },
+        {
+          "time": "2022-10-21",
+          "state": "RISK_EXIT",
+          "price": 98.7
+        },
+        {
+          "time": "2022-11-22",
+          "state": "TAKE_PROFIT",
+          "price": 111.9
+        },
+        {
+          "time": "2023-01-26",
+          "state": "TAKE_PROFIT",
+          "price": 160.6
+        },
+        {
+          "time": "2023-02-22",
+          "state": "LEFT_BUY",
+          "price": 137.5
+        },
+        {
+          "time": "2023-06-19",
+          "state": "RISK_EXIT",
+          "price": 118.8
+        },
+        {
+          "time": "2023-08-04",
+          "state": "RISK_EXIT",
+          "price": 125.8
+        },
+        {
+          "time": "2024-08-30",
+          "state": "TAKE_PROFIT",
+          "price": 116.9
+        },
+        {
+          "time": "2024-10-14",
+          "state": "TAKE_PROFIT",
+          "price": 138.3
+        },
+        {
+          "time": "2025-03-04",
+          "state": "TAKE_PROFIT",
+          "price": 152.1
+        },
+        {
+          "time": "2026-03-13",
+          "state": "RISK_EXIT",
+          "price": 170.7
+        },
+        {
+          "time": "2026-04-27",
+          "state": "RISK_EXIT",
+          "price": 180.4
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1229,
+        "left_buy": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 100.0,
+          "avg_return_10d_pct": 0.22,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 0.0,
+          "avg_return_20d_pct": -2.98,
+          "avg_max_dd_20d_pct": -5.96
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 100.0,
+          "avg_return_10d_pct": 0.22,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 0.0,
+          "avg_return_20d_pct": -2.98,
+          "avg_max_dd_20d_pct": -5.96
+        }
+      }
+    },
+    {
+      "ticker": "1801.HK",
+      "name": "信达生物",
+      "sector": "创新药与CXO",
+      "risk_group": "growth_cyclical",
+      "price_raw": 85.35,
+      "daily_change_pct": 0.71,
+      "state": "WATCH_PULLBACK",
+      "state_changed": false,
+      "reasons": [
+        "收盘 85.35 < MA20 (88.25)",
+        "60日回撤 -14.82% <= 观察阈值 -5.0%"
+      ],
+      "unmet_checks": [
+        "当日已低于 MA200*0.97 (85.35 < 85.50)，已连续 2/3 日，尚未确认风控退出",
+        "未触发右侧买点: 中期趋势未处于多头；低于MA60保护底线(86.35)；未站上MA20；RSI(14)=45.1 < 54（动能偏弱）；量比 0.33 < 1.20",
+        "左侧趋势过滤未通过: MA60 趋势下行: 近5日变化 -1.26% < 0.00%；收盘 85.35 < MA200*0.98 (86.38)",
+        "未达左侧超卖降温门槛: RSI(14)=45.09 > 38.0"
+      ],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 85.59,
+        "ma10": 87.08,
+        "ma20": 88.2475,
+        "ma30": 86.5,
+        "ma60": 87.2258,
+        "ma120": 91.5021,
+        "ma200": 88.1432,
+        "rsi_14": 45.09,
+        "atr_14": 2.9894,
+        "dd_60_pct": -14.82,
+        "vol_ratio": 0.33,
+        "bias_ma20_pct": -3.28
+      },
+      "market_meta": {
+        "lot_size": 500,
+        "lot_size_verified": true,
+        "min_lot_cost": 42675.0
+      },
+      "holding": null,
+      "chart_path": "charts/hk/1801.HK.json",
+      "chart_markers": [
+        {
+          "time": "2022-07-11",
+          "state": "TAKE_PROFIT",
+          "price": 36.45
+        },
+        {
+          "time": "2022-10-20",
+          "state": "RISK_EXIT",
+          "price": 28.2
+        },
+        {
+          "time": "2022-11-18",
+          "state": "TAKE_PROFIT",
+          "price": 32.45
+        },
+        {
+          "time": "2023-01-31",
+          "state": "TAKE_PROFIT",
+          "price": 42.45
+        },
+        {
+          "time": "2023-06-23",
+          "state": "RISK_EXIT",
+          "price": 30.45
+        },
+        {
+          "time": "2023-08-04",
+          "state": "RISK_EXIT",
+          "price": 32.8
+        },
+        {
+          "time": "2024-01-23",
+          "state": "RISK_EXIT",
+          "price": 35.15
+        },
+        {
+          "time": "2024-04-17",
+          "state": "RISK_EXIT",
+          "price": 34.3
+        },
+        {
+          "time": "2024-06-04",
+          "state": "RISK_EXIT",
+          "price": 36.8
+        },
+        {
+          "time": "2024-07-03",
+          "state": "RISK_EXIT",
+          "price": 38.05
+        },
+        {
+          "time": "2024-09-11",
+          "state": "RIGHT_BUY",
+          "price": 43.3
+        },
+        {
+          "time": "2024-10-14",
+          "state": "TAKE_PROFIT",
+          "price": 46.2
+        },
+        {
+          "time": "2024-11-13",
+          "state": "RISK_EXIT",
+          "price": 37.15
+        },
+        {
+          "time": "2025-04-07",
+          "state": "TAKE_PROFIT",
+          "price": 39.65
+        },
+        {
+          "time": "2025-05-07",
+          "state": "TAKE_PROFIT",
+          "price": 52.3
+        },
+        {
+          "time": "2025-06-17",
+          "state": "TAKE_PROFIT",
+          "price": 77.1
+        },
+        {
+          "time": "2025-08-04",
+          "state": "TAKE_PROFIT",
+          "price": 92.9
+        },
+        {
+          "time": "2026-02-04",
+          "state": "RISK_EXIT",
+          "price": 80.65
+        },
+        {
+          "time": "2026-03-20",
+          "state": "RISK_EXIT",
+          "price": 81.05
+        },
+        {
+          "time": "2026-06-01",
+          "state": "RISK_EXIT",
+          "price": 80.9
+        },
+        {
+          "time": "2026-09-01",
+          "state": "TAKE_PROFIT",
+          "price": 101.6
+        },
+        {
+          "time": "2026-10-26",
+          "state": "RISK_EXIT",
+          "price": 82.7
+        },
+        {
+          "time": "2026-11-24",
+          "state": "RISK_EXIT",
+          "price": 81.1
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1229,
+        "left_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "right_buy": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 100.0,
+          "avg_return_10d_pct": 3.46,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 100.0,
+          "avg_return_20d_pct": 6.7,
+          "avg_max_dd_20d_pct": -7.74
+        },
+        "all_buys": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 100.0,
+          "avg_return_10d_pct": 3.46,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 100.0,
+          "avg_return_20d_pct": 6.7,
+          "avg_max_dd_20d_pct": -7.74
+        }
+      }
+    },
+    {
+      "ticker": "2359.HK",
+      "name": "药明康德",
+      "sector": "创新药与CXO",
+      "risk_group": "growth_cyclical",
+      "price_raw": 202.6,
+      "daily_change_pct": 2.12,
+      "state": "NEUTRAL",
+      "state_changed": false,
+      "reasons": [
+        "未触发风控、止盈、买卖点或回调观察条件"
+      ],
+      "unmet_checks": [
+        "未进入回调观察: 收盘 202.60 >= MA20 (193.24)",
+        "左侧趋势过滤未通过: MA60 趋势下行: 近5日变化 -0.42% < 0.00%",
+        "股价未回调至MA20下方 (202.60 >= 193.24)",
+        "回调位置未到位: 60日回撤 -7.57% 浅于左侧上限 -10.0%；未触及MA60支撑: 偏离 3.85% > 2.0%",
+        "未达左侧超卖降温门槛: RSI(14)=59.87 > 38.0",
+        "未触发右侧买点: 中期趋势未处于多头；MA20乖离 +4.84% > 3.0%（防追高）；量比 0.42 < 1.20"
+      ],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 197.44,
+        "ma10": 191.86,
+        "ma20": 193.24,
+        "ma30": 191.5767,
+        "ma60": 195.08,
+        "ma120": 189.8538,
+        "ma200": 164.2984,
+        "rsi_14": 59.87,
+        "atr_14": 7.9592,
+        "dd_60_pct": -7.57,
+        "vol_ratio": 0.42,
+        "bias_ma20_pct": 4.84
+      },
+      "market_meta": {
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 20260.0
+      },
+      "holding": null,
+      "chart_path": "charts/hk/2359.HK.json",
+      "chart_markers": [
+        {
+          "time": "2022-10-20",
+          "state": "RISK_EXIT",
+          "price": 61.5602
+        },
+        {
+          "time": "2023-01-31",
+          "state": "TAKE_PROFIT",
+          "price": 94.3861
+        },
+        {
+          "time": "2023-02-17",
+          "state": "LEFT_BUY",
+          "price": 83.0877
+        },
+        {
+          "time": "2023-03-09",
+          "state": "RISK_EXIT",
+          "price": 75.4159
+        },
+        {
+          "time": "2023-04-21",
+          "state": "RISK_EXIT",
+          "price": 73.1841
+        },
+        {
+          "time": "2023-12-06",
+          "state": "LEFT_BUY",
+          "price": 78.3218
+        },
+        {
+          "time": "2024-01-04",
+          "state": "RISK_EXIT",
+          "price": 70.9614
+        },
+        {
+          "time": "2024-01-30",
+          "state": "RISK_EXIT",
+          "price": 53.1267
+        },
+        {
+          "time": "2024-10-10",
+          "state": "TAKE_PROFIT",
+          "price": 54.8541
+        },
+        {
+          "time": "2025-02-25",
+          "state": "TAKE_PROFIT",
+          "price": 59.2424
+        },
+        {
+          "time": "2025-03-26",
+          "state": "TAKE_PROFIT",
+          "price": 65.2398
+        },
+        {
+          "time": "2025-06-18",
+          "state": "TAKE_PROFIT",
+          "price": 73.4621
+        },
+        {
+          "time": "2025-08-04",
+          "state": "TAKE_PROFIT",
+          "price": 98.3745
+        },
+        {
+          "time": "2026-05-08",
+          "state": "TAKE_PROFIT",
+          "price": 132.9566
+        },
+        {
+          "time": "2026-08-24",
+          "state": "TAKE_PROFIT",
+          "price": 197.7
+        },
+        {
+          "time": "2026-10-23",
+          "state": "LEFT_BUY",
+          "price": 186.0
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1229,
+        "left_buy": {
+          "signals_total": 3,
+          "evaluated_10d": 3,
+          "win_rate_10d_pct": 33.3,
+          "avg_return_10d_pct": -1.96,
+          "evaluated_20d": 3,
+          "win_rate_20d_pct": 0.0,
+          "avg_return_20d_pct": -10.44,
+          "avg_max_dd_20d_pct": -13.06
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 3,
+          "evaluated_10d": 3,
+          "win_rate_10d_pct": 33.3,
+          "avg_return_10d_pct": -1.96,
+          "evaluated_20d": 3,
+          "win_rate_20d_pct": 0.0,
+          "avg_return_20d_pct": -10.44,
+          "avg_max_dd_20d_pct": -13.06
+        }
+      }
+    },
+    {
+      "ticker": "3759.HK",
+      "name": "康龙化成",
+      "sector": "创新药与CXO",
+      "risk_group": "growth_cyclical",
+      "price_raw": 37.22,
+      "daily_change_pct": 2.99,
+      "state": "NEUTRAL",
+      "state_changed": false,
+      "reasons": [
+        "高位强势运行中（MA60偏离 25.4% >= 21.0%），尚未跌破 MA10 (34.20) 移动止盈线，暂不提前卖飞"
+      ],
+      "unmet_checks": [
+        "未进入回调观察: 收盘 37.22 >= MA20 (32.39)",
+        "股价未回调至MA20下方 (37.22 >= 32.39)",
+        "回调位置未到位: 60日回撤 -1.43% 浅于左侧上限 -10.0%；未触及MA60支撑: 偏离 25.42% > 2.0%",
+        "未达左侧超卖降温门槛: RSI(14)=73.87 > 38.0",
+        "未触发右侧买点: 近10日内未出现 WATCH_PULLBACK/LEFT_BUY"
+      ],
+      "flags": [
+        "OVERBOUGHT_RUN",
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 36.292,
+        "ma10": 34.202,
+        "ma20": 32.389,
+        "ma30": 30.528,
+        "ma60": 29.6763,
+        "ma120": 28.5398,
+        "ma200": 24.5286,
+        "rsi_14": 73.87,
+        "atr_14": 1.6723,
+        "dd_60_pct": -1.43,
+        "vol_ratio": 0.98,
+        "bias_ma20_pct": 14.92
+      },
+      "market_meta": {
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 3722.0
+      },
+      "holding": null,
+      "chart_path": "charts/hk/3759.HK.json",
+      "chart_markers": [
+        {
+          "time": "2022-06-14",
+          "state": "TAKE_PROFIT",
+          "price": 41.9212
+        },
+        {
+          "time": "2022-07-11",
+          "state": "TAKE_PROFIT",
+          "price": 51.3029
+        },
+        {
+          "time": "2022-10-20",
+          "state": "RISK_EXIT",
+          "price": 20.6022
+        },
+        {
+          "time": "2023-01-30",
+          "state": "TAKE_PROFIT",
+          "price": 40.3005
+        },
+        {
+          "time": "2023-02-24",
+          "state": "RISK_EXIT",
+          "price": 27.5839
+        },
+        {
+          "time": "2023-11-16",
+          "state": "TAKE_PROFIT",
+          "price": 19.7678
+        },
+        {
+          "time": "2024-10-09",
+          "state": "TAKE_PROFIT",
+          "price": 15.6533
+        },
+        {
+          "time": "2025-02-27",
+          "state": "TAKE_PROFIT",
+          "price": 16.434
+        },
+        {
+          "time": "2025-07-22",
+          "state": "TAKE_PROFIT",
+          "price": 17.7791
+        },
+        {
+          "time": "2025-09-26",
+          "state": "TAKE_PROFIT",
+          "price": 25.4326
+        },
+        {
+          "time": "2026-03-02",
+          "state": "RISK_EXIT",
+          "price": 18.6196
+        },
+        {
+          "time": "2026-05-26",
+          "state": "RISK_EXIT",
+          "price": 17.8978
+        },
+        {
+          "time": "2026-07-24",
+          "state": "TAKE_PROFIT",
+          "price": 23.66
+        },
+        {
+          "time": "2026-08-24",
+          "state": "TAKE_PROFIT",
+          "price": 30.96
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1229,
+        "left_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        }
+      }
+    },
+    {
+      "ticker": "2899.HK",
+      "name": "紫金矿业",
+      "sector": "黄金与有色资源",
+      "risk_group": "growth_cyclical",
+      "price_raw": 24.98,
+      "daily_change_pct": 0.32,
+      "state": "RISK_EXIT",
+      "state_changed": false,
+      "reasons": [
+        "连续3日收盘低于 MA200*0.97 (当日 24.98 < 阈值 30.98)，且 MA20 (25.01) < MA60 (27.44) 确认波段走弱"
+      ],
+      "unmet_checks": [],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 24.836,
+        "ma10": 24.808,
+        "ma20": 25.01,
+        "ma30": 24.7587,
+        "ma60": 27.4433,
+        "ma120": 30.7789,
+        "ma200": 31.9374,
+        "rsi_14": 46.51,
+        "atr_14": 0.8903,
+        "dd_60_pct": -26.31,
+        "vol_ratio": 0.27,
+        "bias_ma20_pct": -0.12
+      },
+      "market_meta": {
+        "lot_size": 500,
+        "lot_size_verified": true,
+        "min_lot_cost": 12490.0
+      },
+      "holding": null,
+      "chart_path": "charts/hk/2899.HK.json",
+      "chart_markers": [
+        {
+          "time": "2022-10-20",
+          "state": "RISK_EXIT",
+          "price": 6.9539
+        },
+        {
+          "time": "2022-11-21",
+          "state": "TAKE_PROFIT",
+          "price": 8.5677
+        },
+        {
+          "time": "2023-02-03",
+          "state": "TAKE_PROFIT",
+          "price": 11.7137
+        },
+        {
+          "time": "2023-02-21",
+          "state": "RIGHT_BUY",
+          "price": 11.6231
+        },
+        {
+          "time": "2023-05-11",
+          "state": "LEFT_BUY",
+          "price": 11.2604
+        },
+        {
+          "time": "2023-08-21",
+          "state": "LEFT_BUY",
+          "price": 10.8853
+        },
+        {
+          "time": "2023-10-05",
+          "state": "RISK_EXIT",
+          "price": 10.441
+        },
+        {
+          "time": "2023-11-10",
+          "state": "RISK_EXIT",
+          "price": 10.6446
+        },
+        {
+          "time": "2024-02-07",
+          "state": "RISK_EXIT",
+          "price": 10.8624
+        },
+        {
+          "time": "2024-03-22",
+          "state": "TAKE_PROFIT",
+          "price": 14.1546
+        },
+        {
+          "time": "2024-04-22",
+          "state": "TAKE_PROFIT",
+          "price": 15.6798
+        },
+        {
+          "time": "2024-05-23",
+          "state": "TAKE_PROFIT",
+          "price": 16.4404
+        },
+        {
+          "time": "2024-09-11",
+          "state": "RISK_EXIT",
+          "price": 13.0505
+        },
+        {
+          "time": "2024-11-26",
+          "state": "RISK_EXIT",
+          "price": 14.0923
+        },
+        {
+          "time": "2025-09-18",
+          "state": "TAKE_PROFIT",
+          "price": 27.5042
+        },
+        {
+          "time": "2025-10-14",
+          "state": "TAKE_PROFIT",
+          "price": 31.1002
+        },
+        {
+          "time": "2026-02-02",
+          "state": "TAKE_PROFIT",
+          "price": 38.4476
+        },
+        {
+          "time": "2026-06-01",
+          "state": "RISK_EXIT",
+          "price": 31.8388
+        },
+        {
+          "time": "2026-10-02",
+          "state": "RISK_EXIT",
+          "price": 31.7
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1229,
+        "left_buy": {
+          "signals_total": 2,
+          "evaluated_10d": 2,
+          "win_rate_10d_pct": 50.0,
+          "avg_return_10d_pct": -1.25,
+          "evaluated_20d": 2,
+          "win_rate_20d_pct": 50.0,
+          "avg_return_20d_pct": 3.8,
+          "avg_max_dd_20d_pct": -7.59
+        },
+        "right_buy": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": -2.18,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 0.0,
+          "avg_return_20d_pct": -2.96,
+          "avg_max_dd_20d_pct": -9.05
+        },
+        "all_buys": {
+          "signals_total": 3,
+          "evaluated_10d": 3,
+          "win_rate_10d_pct": 33.3,
+          "avg_return_10d_pct": -1.56,
+          "evaluated_20d": 3,
+          "win_rate_20d_pct": 33.3,
+          "avg_return_20d_pct": 1.54,
+          "avg_max_dd_20d_pct": -8.08
+        }
+      }
+    },
+    {
+      "ticker": "1378.HK",
+      "name": "中国宏桥",
+      "sector": "黄金与有色资源",
+      "risk_group": "growth_cyclical",
+      "price_raw": 17.05,
+      "daily_change_pct": -2.4,
+      "state": "RISK_EXIT",
+      "state_changed": false,
+      "reasons": [
+        "连续3日收盘低于 MA200*0.97 (当日 17.05 < 阈值 23.85)，且 MA20 (17.10) < MA60 (18.74) 确认波段走弱"
+      ],
+      "unmet_checks": [],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 17.168,
+        "ma10": 17.078,
+        "ma20": 17.101,
+        "ma30": 17.2907,
+        "ma60": 18.7433,
+        "ma120": 20.7648,
+        "ma200": 24.587,
+        "rsi_14": 43.59,
+        "atr_14": 0.5823,
+        "dd_60_pct": -20.92,
+        "vol_ratio": 0.68,
+        "bias_ma20_pct": -0.3
+      },
+      "market_meta": {
+        "lot_size": 500,
+        "lot_size_verified": true,
+        "min_lot_cost": 8525.0
+      },
+      "holding": null,
+      "chart_path": "charts/hk/1378.HK.json",
+      "chart_markers": [
+        {
+          "time": "2022-10-20",
+          "state": "RISK_EXIT",
+          "price": 4.3161
+        },
+        {
+          "time": "2023-02-03",
+          "state": "TAKE_PROFIT",
+          "price": 6.8614
+        },
+        {
+          "time": "2023-05-16",
+          "state": "RISK_EXIT",
+          "price": 5.2774
+        },
+        {
+          "time": "2023-10-16",
+          "state": "RISK_EXIT",
+          "price": 5.1014
+        },
+        {
+          "time": "2024-04-18",
+          "state": "TAKE_PROFIT",
+          "price": 8.0408
+        },
+        {
+          "time": "2024-05-23",
+          "state": "TAKE_PROFIT",
+          "price": 9.6291
+        },
+        {
+          "time": "2024-06-11",
+          "state": "TAKE_PROFIT",
+          "price": 10.135
+        },
+        {
+          "time": "2024-10-09",
+          "state": "TAKE_PROFIT",
+          "price": 10.3711
+        },
+        {
+          "time": "2025-07-09",
+          "state": "TAKE_PROFIT",
+          "price": 16.9436
+        },
+        {
+          "time": "2025-07-31",
+          "state": "TAKE_PROFIT",
+          "price": 19.6886
+        },
+        {
+          "time": "2025-09-04",
+          "state": "TAKE_PROFIT",
+          "price": 22.4715
+        },
+        {
+          "time": "2025-11-17",
+          "state": "TAKE_PROFIT",
+          "price": 30.5741
+        },
+        {
+          "time": "2026-06-01",
+          "state": "RISK_EXIT",
+          "price": 28.56
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1229,
+        "left_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        }
+      }
+    },
+    {
       "ticker": "0388.HK",
       "name": "香港交易所",
-      "sector": "金融与交易所",
+      "sector": "金融与保险",
       "risk_group": "defensive",
       "price_raw": 358.4,
       "daily_change_pct": 0.17,
@@ -774,12 +4260,12 @@
         {
           "time": "2023-01-16",
           "state": "TAKE_PROFIT",
-          "price": 321.8497
+          "price": 321.8496
         },
         {
           "time": "2023-02-06",
           "state": "LEFT_BUY",
-          "price": 298.9996
+          "price": 298.9995
         },
         {
           "time": "2023-05-29",
@@ -809,7 +4295,7 @@
         {
           "time": "2024-10-09",
           "state": "TAKE_PROFIT",
-          "price": 303.0039
+          "price": 303.004
         },
         {
           "time": "2025-02-20",
@@ -834,7 +4320,7 @@
         {
           "time": "2025-10-16",
           "state": "LEFT_BUY",
-          "price": 410.458
+          "price": 410.4579
         },
         {
           "time": "2026-03-20",
@@ -893,6 +4379,343 @@
           "win_rate_20d_pct": 33.3,
           "avg_return_20d_pct": -2.9,
           "avg_max_dd_20d_pct": -7.14
+        }
+      }
+    },
+    {
+      "ticker": "0005.HK",
+      "name": "汇丰控股",
+      "sector": "金融与保险",
+      "risk_group": "defensive",
+      "price_raw": 123.4,
+      "daily_change_pct": 0.33,
+      "state": "RISK_EXIT",
+      "state_changed": false,
+      "reasons": [
+        "连续3日收盘低于 MA200*0.97 (当日 123.40 < 阈值 139.74)，且 MA20 (125.27) < MA60 (135.61) 确认波段走弱"
+      ],
+      "unmet_checks": [],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 121.14,
+        "ma10": 121.01,
+        "ma20": 125.275,
+        "ma30": 128.0033,
+        "ma60": 135.6075,
+        "ma120": 148.0819,
+        "ma200": 144.0659,
+        "rsi_14": 41.37,
+        "atr_14": 2.7409,
+        "dd_60_pct": -21.95,
+        "vol_ratio": 0.77,
+        "bias_ma20_pct": -1.5
+      },
+      "market_meta": {
+        "lot_size": 400,
+        "lot_size_verified": true,
+        "min_lot_cost": 49360.0
+      },
+      "holding": null,
+      "chart_path": "charts/hk/0005.HK.json",
+      "chart_markers": [
+        {
+          "time": "2022-10-20",
+          "state": "RISK_EXIT",
+          "price": 32.2013
+        },
+        {
+          "time": "2023-02-01",
+          "state": "TAKE_PROFIT",
+          "price": 43.9494
+        },
+        {
+          "time": "2023-02-21",
+          "state": "TAKE_PROFIT",
+          "price": 44.3731
+        },
+        {
+          "time": "2023-03-14",
+          "state": "LEFT_BUY",
+          "price": 42.6062
+        },
+        {
+          "time": "2023-08-16",
+          "state": "LEFT_BUY",
+          "price": 48.8451
+        },
+        {
+          "time": "2024-01-23",
+          "state": "LEFT_BUY",
+          "price": 48.8884
+        },
+        {
+          "time": "2024-02-22",
+          "state": "LEFT_BUY",
+          "price": 49.2187
+        },
+        {
+          "time": "2024-05-24",
+          "state": "TAKE_PROFIT",
+          "price": 61.0315
+        },
+        {
+          "time": "2024-07-09",
+          "state": "LEFT_BUY",
+          "price": 59.4723
+        },
+        {
+          "time": "2025-02-24",
+          "state": "TAKE_PROFIT",
+          "price": 78.2152
+        },
+        {
+          "time": "2025-10-13",
+          "state": "LEFT_BUY",
+          "price": 98.0795
+        },
+        {
+          "time": "2026-01-12",
+          "state": "TAKE_PROFIT",
+          "price": 119.4911
+        },
+        {
+          "time": "2026-02-06",
+          "state": "TAKE_PROFIT",
+          "price": 129.7938
+        },
+        {
+          "time": "2026-03-03",
+          "state": "TAKE_PROFIT",
+          "price": 130.7566
+        },
+        {
+          "time": "2026-06-17",
+          "state": "RIGHT_BUY",
+          "price": 147.198
+        },
+        {
+          "time": "2026-08-05",
+          "state": "TAKE_PROFIT",
+          "price": 161.2216
+        },
+        {
+          "time": "2026-09-24",
+          "state": "LEFT_BUY",
+          "price": 156.8115
+        },
+        {
+          "time": "2026-10-29",
+          "state": "RISK_EXIT",
+          "price": 135.4236
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1229,
+        "left_buy": {
+          "signals_total": 7,
+          "evaluated_10d": 7,
+          "win_rate_10d_pct": 42.9,
+          "avg_return_10d_pct": -0.62,
+          "evaluated_20d": 7,
+          "win_rate_20d_pct": 71.4,
+          "avg_return_20d_pct": 1.05,
+          "avg_max_dd_20d_pct": -5.13
+        },
+        "right_buy": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 100.0,
+          "avg_return_10d_pct": 2.7,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 100.0,
+          "avg_return_20d_pct": 6.01,
+          "avg_max_dd_20d_pct": -1.76
+        },
+        "all_buys": {
+          "signals_total": 8,
+          "evaluated_10d": 8,
+          "win_rate_10d_pct": 50.0,
+          "avg_return_10d_pct": -0.21,
+          "evaluated_20d": 8,
+          "win_rate_20d_pct": 75.0,
+          "avg_return_20d_pct": 1.67,
+          "avg_max_dd_20d_pct": -4.71
+        }
+      }
+    },
+    {
+      "ticker": "2318.HK",
+      "name": "中国平安",
+      "sector": "金融与保险",
+      "risk_group": "defensive",
+      "price_raw": 51.2,
+      "daily_change_pct": 0.69,
+      "state": "WATCH_PULLBACK",
+      "state_changed": false,
+      "reasons": [
+        "收盘 51.20 < MA20 (51.24)",
+        "60日回撤 -5.97% <= 观察阈值 -5.0%"
+      ],
+      "unmet_checks": [
+        "连续3日低于 MA200*0.97，但 MA20 (51.24) >= MA60 (50.98)，暂不触发破位离场",
+        "未触发右侧买点: 中期趋势未处于多头；未站上MA20；RSI(14)=52.8 < 54（动能偏弱）；量比 0.46 < 1.20",
+        "左侧趋势过滤未通过: MA60 趋势下行: 近5日变化 -0.45% < 0.00%；收盘 51.20 < MA200*0.98 (53.44)；MA60 (50.98) 尚未站稳 MA200*0.98 (53.44)",
+        "未达左侧超卖降温门槛: RSI(14)=52.84 > 41.0"
+      ],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 50.226,
+        "ma10": 50.225,
+        "ma20": 51.2375,
+        "ma30": 51.0083,
+        "ma60": 50.9827,
+        "ma120": 52.8192,
+        "ma200": 54.5326,
+        "rsi_14": 52.84,
+        "atr_14": 0.9355,
+        "dd_60_pct": -5.97,
+        "vol_ratio": 0.46,
+        "bias_ma20_pct": -0.07
+      },
+      "market_meta": {
+        "lot_size": 500,
+        "lot_size_verified": true,
+        "min_lot_cost": 25600.0
+      },
+      "holding": null,
+      "chart_path": "charts/hk/2318.HK.json",
+      "chart_markers": [
+        {
+          "time": "2022-10-20",
+          "state": "RISK_EXIT",
+          "price": 29.578
+        },
+        {
+          "time": "2022-12-15",
+          "state": "TAKE_PROFIT",
+          "price": 39.5695
+        },
+        {
+          "time": "2023-01-30",
+          "state": "TAKE_PROFIT",
+          "price": 48.2923
+        },
+        {
+          "time": "2023-05-11",
+          "state": "TAKE_PROFIT",
+          "price": 45.7151
+        },
+        {
+          "time": "2023-08-24",
+          "state": "RISK_EXIT",
+          "price": 36.1923
+        },
+        {
+          "time": "2024-05-23",
+          "state": "TAKE_PROFIT",
+          "price": 35.637
+        },
+        {
+          "time": "2024-06-18",
+          "state": "LEFT_BUY",
+          "price": 31.4778
+        },
+        {
+          "time": "2024-07-26",
+          "state": "RISK_EXIT",
+          "price": 29.1235
+        },
+        {
+          "time": "2024-10-08",
+          "state": "TAKE_PROFIT",
+          "price": 45.0709
+        },
+        {
+          "time": "2024-11-25",
+          "state": "LEFT_BUY",
+          "price": 39.7342
+        },
+        {
+          "time": "2025-03-21",
+          "state": "TAKE_PROFIT",
+          "price": 42.8286
+        },
+        {
+          "time": "2025-06-09",
+          "state": "RIGHT_BUY",
+          "price": 43.8985
+        },
+        {
+          "time": "2025-07-07",
+          "state": "TAKE_PROFIT",
+          "price": 46.2236
+        },
+        {
+          "time": "2025-07-31",
+          "state": "TAKE_PROFIT",
+          "price": 50.1764
+        },
+        {
+          "time": "2025-08-26",
+          "state": "TAKE_PROFIT",
+          "price": 53.4315
+        },
+        {
+          "time": "2025-09-22",
+          "state": "LEFT_BUY",
+          "price": 50.1587
+        },
+        {
+          "time": "2025-12-31",
+          "state": "TAKE_PROFIT",
+          "price": 61.8577
+        },
+        {
+          "time": "2026-03-02",
+          "state": "LEFT_BUY",
+          "price": 62.8997
+        },
+        {
+          "time": "2026-06-08",
+          "state": "RISK_EXIT",
+          "price": 55.7145
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1229,
+        "left_buy": {
+          "signals_total": 4,
+          "evaluated_10d": 4,
+          "win_rate_10d_pct": 50.0,
+          "avg_return_10d_pct": 1.26,
+          "evaluated_20d": 4,
+          "win_rate_20d_pct": 50.0,
+          "avg_return_20d_pct": -1.71,
+          "avg_max_dd_20d_pct": -5.91
+        },
+        "right_buy": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 100.0,
+          "avg_return_10d_pct": 0.64,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 100.0,
+          "avg_return_20d_pct": 7.42,
+          "avg_max_dd_20d_pct": -3.18
+        },
+        "all_buys": {
+          "signals_total": 5,
+          "evaluated_10d": 5,
+          "win_rate_10d_pct": 60.0,
+          "avg_return_10d_pct": 1.14,
+          "evaluated_20d": 5,
+          "win_rate_20d_pct": 60.0,
+          "avg_return_20d_pct": 0.12,
+          "avg_max_dd_20d_pct": -5.37
         }
       }
     },
@@ -978,7 +4801,7 @@
         {
           "time": "2024-09-03",
           "state": "LEFT_BUY",
-          "price": 4.6561
+          "price": 4.656
         },
         {
           "time": "2024-10-08",
@@ -1869,1003 +5692,6 @@
           "win_rate_20d_pct": 58.8,
           "avg_return_20d_pct": 1.53,
           "avg_max_dd_20d_pct": -3.13
-        }
-      }
-    },
-    {
-      "ticker": "2359.HK",
-      "name": "药明康德",
-      "sector": "医药外包CXO",
-      "risk_group": "growth_cyclical",
-      "price_raw": 202.6,
-      "daily_change_pct": 2.12,
-      "state": "NEUTRAL",
-      "state_changed": false,
-      "reasons": [
-        "未触发风控、止盈、买卖点或回调观察条件"
-      ],
-      "unmet_checks": [
-        "未进入回调观察: 收盘 202.60 >= MA20 (193.24)",
-        "左侧趋势过滤未通过: MA60 趋势下行: 近5日变化 -0.42% < 0.00%",
-        "股价未回调至MA20下方 (202.60 >= 193.24)",
-        "回调位置未到位: 60日回撤 -7.57% 浅于左侧上限 -10.0%；未触及MA60支撑: 偏离 3.85% > 2.0%",
-        "未达左侧超卖降温门槛: RSI(14)=59.87 > 38.0",
-        "未触发右侧买点: 中期趋势未处于多头；MA20乖离 +4.84% > 3.0%（防追高）；量比 0.42 < 1.20"
-      ],
-      "flags": [
-        "MARKET_WEAK"
-      ],
-      "metrics": {
-        "ma5": 197.44,
-        "ma10": 191.86,
-        "ma20": 193.24,
-        "ma30": 191.5767,
-        "ma60": 195.08,
-        "ma120": 189.8538,
-        "ma200": 164.2984,
-        "rsi_14": 59.87,
-        "atr_14": 7.9592,
-        "dd_60_pct": -7.57,
-        "vol_ratio": 0.42,
-        "bias_ma20_pct": 4.84
-      },
-      "market_meta": {
-        "lot_size": 100,
-        "lot_size_verified": true,
-        "min_lot_cost": 20260.0
-      },
-      "holding": null,
-      "chart_path": "charts/hk/2359.HK.json",
-      "chart_markers": [
-        {
-          "time": "2022-10-20",
-          "state": "RISK_EXIT",
-          "price": 61.5602
-        },
-        {
-          "time": "2023-01-31",
-          "state": "TAKE_PROFIT",
-          "price": 94.3861
-        },
-        {
-          "time": "2023-02-17",
-          "state": "LEFT_BUY",
-          "price": 83.0877
-        },
-        {
-          "time": "2023-03-09",
-          "state": "RISK_EXIT",
-          "price": 75.4159
-        },
-        {
-          "time": "2023-04-21",
-          "state": "RISK_EXIT",
-          "price": 73.1841
-        },
-        {
-          "time": "2023-12-06",
-          "state": "LEFT_BUY",
-          "price": 78.3218
-        },
-        {
-          "time": "2024-01-04",
-          "state": "RISK_EXIT",
-          "price": 70.9614
-        },
-        {
-          "time": "2024-01-30",
-          "state": "RISK_EXIT",
-          "price": 53.1267
-        },
-        {
-          "time": "2024-10-10",
-          "state": "TAKE_PROFIT",
-          "price": 54.8541
-        },
-        {
-          "time": "2025-02-25",
-          "state": "TAKE_PROFIT",
-          "price": 59.2424
-        },
-        {
-          "time": "2025-03-26",
-          "state": "TAKE_PROFIT",
-          "price": 65.2398
-        },
-        {
-          "time": "2025-06-18",
-          "state": "TAKE_PROFIT",
-          "price": 73.4621
-        },
-        {
-          "time": "2025-08-04",
-          "state": "TAKE_PROFIT",
-          "price": 98.3745
-        },
-        {
-          "time": "2026-05-08",
-          "state": "TAKE_PROFIT",
-          "price": 132.9566
-        },
-        {
-          "time": "2026-08-24",
-          "state": "TAKE_PROFIT",
-          "price": 197.7
-        },
-        {
-          "time": "2026-10-23",
-          "state": "LEFT_BUY",
-          "price": 186.0
-        }
-      ],
-      "backtest": {
-        "lookback_bars": 1229,
-        "left_buy": {
-          "signals_total": 3,
-          "evaluated_10d": 3,
-          "win_rate_10d_pct": 33.3,
-          "avg_return_10d_pct": -1.96,
-          "evaluated_20d": 3,
-          "win_rate_20d_pct": 0.0,
-          "avg_return_20d_pct": -10.44,
-          "avg_max_dd_20d_pct": -13.06
-        },
-        "right_buy": {
-          "signals_total": 0,
-          "evaluated_10d": 0,
-          "win_rate_10d_pct": null,
-          "avg_return_10d_pct": null,
-          "evaluated_20d": 0,
-          "win_rate_20d_pct": null,
-          "avg_return_20d_pct": null,
-          "avg_max_dd_20d_pct": null
-        },
-        "all_buys": {
-          "signals_total": 3,
-          "evaluated_10d": 3,
-          "win_rate_10d_pct": 33.3,
-          "avg_return_10d_pct": -1.96,
-          "evaluated_20d": 3,
-          "win_rate_20d_pct": 0.0,
-          "avg_return_20d_pct": -10.44,
-          "avg_max_dd_20d_pct": -13.06
-        }
-      }
-    },
-    {
-      "ticker": "3759.HK",
-      "name": "康龙化成",
-      "sector": "医药外包CXO",
-      "risk_group": "growth_cyclical",
-      "price_raw": 37.22,
-      "daily_change_pct": 2.99,
-      "state": "NEUTRAL",
-      "state_changed": false,
-      "reasons": [
-        "高位强势运行中（MA60偏离 25.4% >= 21.0%），尚未跌破 MA10 (34.20) 移动止盈线，暂不提前卖飞"
-      ],
-      "unmet_checks": [
-        "未进入回调观察: 收盘 37.22 >= MA20 (32.39)",
-        "股价未回调至MA20下方 (37.22 >= 32.39)",
-        "回调位置未到位: 60日回撤 -1.43% 浅于左侧上限 -10.0%；未触及MA60支撑: 偏离 25.42% > 2.0%",
-        "未达左侧超卖降温门槛: RSI(14)=73.87 > 38.0",
-        "未触发右侧买点: 近10日内未出现 WATCH_PULLBACK/LEFT_BUY"
-      ],
-      "flags": [
-        "OVERBOUGHT_RUN",
-        "MARKET_WEAK"
-      ],
-      "metrics": {
-        "ma5": 36.292,
-        "ma10": 34.202,
-        "ma20": 32.389,
-        "ma30": 30.528,
-        "ma60": 29.6763,
-        "ma120": 28.5398,
-        "ma200": 24.5286,
-        "rsi_14": 73.87,
-        "atr_14": 1.6723,
-        "dd_60_pct": -1.43,
-        "vol_ratio": 0.98,
-        "bias_ma20_pct": 14.92
-      },
-      "market_meta": {
-        "lot_size": 100,
-        "lot_size_verified": true,
-        "min_lot_cost": 3722.0
-      },
-      "holding": null,
-      "chart_path": "charts/hk/3759.HK.json",
-      "chart_markers": [
-        {
-          "time": "2022-06-14",
-          "state": "TAKE_PROFIT",
-          "price": 41.9212
-        },
-        {
-          "time": "2022-07-11",
-          "state": "TAKE_PROFIT",
-          "price": 51.3029
-        },
-        {
-          "time": "2022-10-20",
-          "state": "RISK_EXIT",
-          "price": 20.6022
-        },
-        {
-          "time": "2023-01-30",
-          "state": "TAKE_PROFIT",
-          "price": 40.3005
-        },
-        {
-          "time": "2023-02-24",
-          "state": "RISK_EXIT",
-          "price": 27.5839
-        },
-        {
-          "time": "2023-11-16",
-          "state": "TAKE_PROFIT",
-          "price": 19.7678
-        },
-        {
-          "time": "2024-10-09",
-          "state": "TAKE_PROFIT",
-          "price": 15.6533
-        },
-        {
-          "time": "2025-02-27",
-          "state": "TAKE_PROFIT",
-          "price": 16.434
-        },
-        {
-          "time": "2025-07-22",
-          "state": "TAKE_PROFIT",
-          "price": 17.7791
-        },
-        {
-          "time": "2025-09-26",
-          "state": "TAKE_PROFIT",
-          "price": 25.4326
-        },
-        {
-          "time": "2026-03-02",
-          "state": "RISK_EXIT",
-          "price": 18.6196
-        },
-        {
-          "time": "2026-05-26",
-          "state": "RISK_EXIT",
-          "price": 17.8978
-        },
-        {
-          "time": "2026-07-24",
-          "state": "TAKE_PROFIT",
-          "price": 23.66
-        },
-        {
-          "time": "2026-08-24",
-          "state": "TAKE_PROFIT",
-          "price": 30.96
-        }
-      ],
-      "backtest": {
-        "lookback_bars": 1229,
-        "left_buy": {
-          "signals_total": 0,
-          "evaluated_10d": 0,
-          "win_rate_10d_pct": null,
-          "avg_return_10d_pct": null,
-          "evaluated_20d": 0,
-          "win_rate_20d_pct": null,
-          "avg_return_20d_pct": null,
-          "avg_max_dd_20d_pct": null
-        },
-        "right_buy": {
-          "signals_total": 0,
-          "evaluated_10d": 0,
-          "win_rate_10d_pct": null,
-          "avg_return_10d_pct": null,
-          "evaluated_20d": 0,
-          "win_rate_20d_pct": null,
-          "avg_return_20d_pct": null,
-          "avg_max_dd_20d_pct": null
-        },
-        "all_buys": {
-          "signals_total": 0,
-          "evaluated_10d": 0,
-          "win_rate_10d_pct": null,
-          "avg_return_10d_pct": null,
-          "evaluated_20d": 0,
-          "win_rate_20d_pct": null,
-          "avg_return_20d_pct": null,
-          "avg_max_dd_20d_pct": null
-        }
-      }
-    },
-    {
-      "ticker": "0992.HK",
-      "name": "联想集团",
-      "sector": "AI硬件",
-      "risk_group": "growth_cyclical",
-      "price_raw": 18.93,
-      "daily_change_pct": 4.47,
-      "state": "RISK_EXIT",
-      "state_changed": false,
-      "reasons": [
-        "连续3日收盘低于 MA200*0.97 (当日 18.93 < 阈值 20.58)，且 MA20 (18.40) < MA60 (21.74) 确认波段走弱"
-      ],
-      "unmet_checks": [],
-      "flags": [
-        "MARKET_WEAK"
-      ],
-      "metrics": {
-        "ma5": 18.626,
-        "ma10": 18.107,
-        "ma20": 18.3971,
-        "ma30": 17.8814,
-        "ma60": 21.7431,
-        "ma120": 25.2951,
-        "ma200": 21.2152,
-        "rsi_14": 51.11,
-        "atr_14": 1.1123,
-        "dd_60_pct": -47.89,
-        "vol_ratio": 0.34,
-        "bias_ma20_pct": 2.9
-      },
-      "market_meta": {
-        "lot_size": 2000,
-        "lot_size_verified": true,
-        "min_lot_cost": 37860.0
-      },
-      "holding": null,
-      "chart_path": "charts/hk/0992.HK.json",
-      "chart_markers": [
-        {
-          "time": "2022-10-20",
-          "state": "RISK_EXIT",
-          "price": 4.9026
-        },
-        {
-          "time": "2023-04-06",
-          "state": "TAKE_PROFIT",
-          "price": 7.3974
-        },
-        {
-          "time": "2023-05-12",
-          "state": "LEFT_BUY",
-          "price": 6.5803
-        },
-        {
-          "time": "2023-08-14",
-          "state": "LEFT_BUY",
-          "price": 7.0178
-        },
-        {
-          "time": "2024-02-02",
-          "state": "RISK_EXIT",
-          "price": 7.2395
-        },
-        {
-          "time": "2024-04-17",
-          "state": "RISK_EXIT",
-          "price": 7.5029
-        },
-        {
-          "time": "2024-05-31",
-          "state": "TAKE_PROFIT",
-          "price": 10.1916
-        },
-        {
-          "time": "2024-07-26",
-          "state": "LEFT_BUY",
-          "price": 8.9926
-        },
-        {
-          "time": "2024-09-11",
-          "state": "RISK_EXIT",
-          "price": 8.4274
-        },
-        {
-          "time": "2024-11-20",
-          "state": "RISK_EXIT",
-          "price": 8.4461
-        },
-        {
-          "time": "2025-01-14",
-          "state": "RISK_EXIT",
-          "price": 8.7716
-        },
-        {
-          "time": "2025-02-20",
-          "state": "TAKE_PROFIT",
-          "price": 11.1346
-        },
-        {
-          "time": "2025-04-08",
-          "state": "RISK_EXIT",
-          "price": 7.0891
-        },
-        {
-          "time": "2025-05-26",
-          "state": "RISK_EXIT",
-          "price": 8.781
-        },
-        {
-          "time": "2025-11-19",
-          "state": "RISK_EXIT",
-          "price": 9.3742
-        },
-        {
-          "time": "2026-05-04",
-          "state": "TAKE_PROFIT",
-          "price": 11.4201
-        },
-        {
-          "time": "2026-06-10",
-          "state": "TAKE_PROFIT",
-          "price": 22.5849
-        },
-        {
-          "time": "2026-08-19",
-          "state": "TAKE_PROFIT",
-          "price": 29.978
-        },
-        {
-          "time": "2026-09-29",
-          "state": "TAKE_PROFIT",
-          "price": 35.3127
-        },
-        {
-          "time": "2026-11-10",
-          "state": "RISK_EXIT",
-          "price": 19.0199
-        }
-      ],
-      "backtest": {
-        "lookback_bars": 1229,
-        "left_buy": {
-          "signals_total": 3,
-          "evaluated_10d": 3,
-          "win_rate_10d_pct": 66.7,
-          "avg_return_10d_pct": 2.88,
-          "evaluated_20d": 3,
-          "win_rate_20d_pct": 66.7,
-          "avg_return_20d_pct": 0.68,
-          "avg_max_dd_20d_pct": -6.92
-        },
-        "right_buy": {
-          "signals_total": 0,
-          "evaluated_10d": 0,
-          "win_rate_10d_pct": null,
-          "avg_return_10d_pct": null,
-          "evaluated_20d": 0,
-          "win_rate_20d_pct": null,
-          "avg_return_20d_pct": null,
-          "avg_max_dd_20d_pct": null
-        },
-        "all_buys": {
-          "signals_total": 3,
-          "evaluated_10d": 3,
-          "win_rate_10d_pct": 66.7,
-          "avg_return_10d_pct": 2.88,
-          "evaluated_20d": 3,
-          "win_rate_20d_pct": 66.7,
-          "avg_return_20d_pct": 0.68,
-          "avg_max_dd_20d_pct": -6.92
-        }
-      }
-    },
-    {
-      "ticker": "1888.HK",
-      "name": "建滔积层板",
-      "sector": "AI硬件",
-      "risk_group": "growth_cyclical",
-      "price_raw": 20.96,
-      "daily_change_pct": 0.96,
-      "state": "RISK_EXIT",
-      "state_changed": false,
-      "reasons": [
-        "连续3日收盘低于 MA200*0.97 (当日 20.96 < 阈值 39.14)，且 MA20 (23.28) < MA60 (31.41) 确认波段走弱"
-      ],
-      "unmet_checks": [],
-      "flags": [
-        "MARKET_WEAK"
-      ],
-      "metrics": {
-        "ma5": 21.56,
-        "ma10": 22.164,
-        "ma20": 23.2763,
-        "ma30": 23.3797,
-        "ma60": 31.4128,
-        "ma120": 37.295,
-        "ma200": 40.3506,
-        "rsi_14": 35.0,
-        "atr_14": 1.7226,
-        "dd_60_pct": -61.99,
-        "vol_ratio": 0.26,
-        "bias_ma20_pct": -9.95
-      },
-      "market_meta": {
-        "lot_size": 500,
-        "lot_size_verified": true,
-        "min_lot_cost": 10480.0
-      },
-      "holding": null,
-      "chart_path": "charts/hk/1888.HK.json",
-      "chart_markers": [
-        {
-          "time": "2022-10-20",
-          "state": "RISK_EXIT",
-          "price": 6.0142
-        },
-        {
-          "time": "2023-02-22",
-          "state": "TAKE_PROFIT",
-          "price": 8.726
-        },
-        {
-          "time": "2023-03-13",
-          "state": "RIGHT_BUY",
-          "price": 9.1046
-        },
-        {
-          "time": "2023-03-22",
-          "state": "LEFT_BUY",
-          "price": 8.0031
-        },
-        {
-          "time": "2023-04-27",
-          "state": "RISK_EXIT",
-          "price": 6.8414
-        },
-        {
-          "time": "2023-11-10",
-          "state": "TAKE_PROFIT",
-          "price": 6.4816
-        },
-        {
-          "time": "2023-12-29",
-          "state": "RISK_EXIT",
-          "price": 5.997
-        },
-        {
-          "time": "2024-03-27",
-          "state": "TAKE_PROFIT",
-          "price": 5.1314
-        },
-        {
-          "time": "2024-05-27",
-          "state": "TAKE_PROFIT",
-          "price": 7.7372
-        },
-        {
-          "time": "2024-08-29",
-          "state": "RISK_EXIT",
-          "price": 5.5322
-        },
-        {
-          "time": "2024-10-09",
-          "state": "TAKE_PROFIT",
-          "price": 6.6259
-        },
-        {
-          "time": "2025-03-03",
-          "state": "TAKE_PROFIT",
-          "price": 7.9212
-        },
-        {
-          "time": "2025-07-18",
-          "state": "TAKE_PROFIT",
-          "price": 9.5187
-        },
-        {
-          "time": "2025-07-29",
-          "state": "RIGHT_BUY",
-          "price": 10.2925
-        },
-        {
-          "time": "2025-08-25",
-          "state": "TAKE_PROFIT",
-          "price": 11.8983
-        },
-        {
-          "time": "2026-03-04",
-          "state": "TAKE_PROFIT",
-          "price": 21.7658
-        },
-        {
-          "time": "2026-06-01",
-          "state": "TAKE_PROFIT",
-          "price": 46.4702
-        },
-        {
-          "time": "2026-07-02",
-          "state": "TAKE_PROFIT",
-          "price": 82.8041
-        },
-        {
-          "time": "2026-11-02",
-          "state": "RISK_EXIT",
-          "price": 35.8488
-        }
-      ],
-      "backtest": {
-        "lookback_bars": 1229,
-        "left_buy": {
-          "signals_total": 1,
-          "evaluated_10d": 1,
-          "win_rate_10d_pct": 0.0,
-          "avg_return_10d_pct": -10.22,
-          "evaluated_20d": 1,
-          "win_rate_20d_pct": 0.0,
-          "avg_return_20d_pct": -11.61,
-          "avg_max_dd_20d_pct": -13.98
-        },
-        "right_buy": {
-          "signals_total": 2,
-          "evaluated_10d": 2,
-          "win_rate_10d_pct": 50.0,
-          "avg_return_10d_pct": -5.49,
-          "evaluated_20d": 2,
-          "win_rate_20d_pct": 50.0,
-          "avg_return_20d_pct": 1.77,
-          "avg_max_dd_20d_pct": -15.44
-        },
-        "all_buys": {
-          "signals_total": 2,
-          "evaluated_10d": 2,
-          "win_rate_10d_pct": 50.0,
-          "avg_return_10d_pct": -5.49,
-          "evaluated_20d": 2,
-          "win_rate_20d_pct": 50.0,
-          "avg_return_20d_pct": 1.77,
-          "avg_max_dd_20d_pct": -15.44
-        }
-      }
-    },
-    {
-      "ticker": "0300.HK",
-      "name": "美的集团",
-      "sector": "消费与综合蓝筹",
-      "risk_group": "defensive",
-      "price_raw": 105.4,
-      "daily_change_pct": 1.15,
-      "state": "NEUTRAL",
-      "state_changed": false,
-      "reasons": [
-        "未触发风控、止盈、买卖点或回调观察条件"
-      ],
-      "unmet_checks": [
-        "未进入回调观察: 收盘 105.40 >= MA20 (101.58)",
-        "股价未回调至MA20下方 (105.40 >= 101.58)",
-        "回调位置未到位: 60日回撤 -0.28% 浅于左侧上限 -6.0%；未触及MA60支撑: 偏离 7.27% > 2.0%",
-        "未达左侧超卖降温门槛: RSI(14)=68.19 > 41.0",
-        "未触发右侧买点: 近10日内未出现 WATCH_PULLBACK/LEFT_BUY"
-      ],
-      "flags": [
-        "MARKET_WEAK"
-      ],
-      "metrics": {
-        "ma5": 103.4,
-        "ma10": 102.71,
-        "ma20": 101.58,
-        "ma30": 101.9567,
-        "ma60": 98.2565,
-        "ma120": 97.1258,
-        "ma200": 91.2978,
-        "rsi_14": 68.19,
-        "atr_14": 1.8384,
-        "dd_60_pct": -0.28,
-        "vol_ratio": 0.57,
-        "bias_ma20_pct": 3.76
-      },
-      "market_meta": {
-        "lot_size": 100,
-        "lot_size_verified": true,
-        "min_lot_cost": 10540.0
-      },
-      "holding": null,
-      "chart_path": "charts/hk/0300.HK.json",
-      "chart_markers": [
-        {
-          "time": "2025-10-13",
-          "state": "LEFT_BUY",
-          "price": 75.23
-        },
-        {
-          "time": "2025-10-30",
-          "state": "RIGHT_BUY",
-          "price": 78.6174
-        },
-        {
-          "time": "2025-12-31",
-          "state": "LEFT_BUY",
-          "price": 79.941
-        },
-        {
-          "time": "2026-03-03",
-          "state": "LEFT_BUY",
-          "price": 81.1702
-        },
-        {
-          "time": "2026-06-23",
-          "state": "LEFT_BUY",
-          "price": 81.2255
-        },
-        {
-          "time": "2026-07-02",
-          "state": "RIGHT_BUY",
-          "price": 85.5006
-        },
-        {
-          "time": "2026-08-07",
-          "state": "TAKE_PROFIT",
-          "price": 95.1442
-        },
-        {
-          "time": "2026-09-25",
-          "state": "LEFT_BUY",
-          "price": 94.7963
-        }
-      ],
-      "backtest": {
-        "lookback_bars": 552,
-        "left_buy": {
-          "signals_total": 5,
-          "evaluated_10d": 5,
-          "win_rate_10d_pct": 60.0,
-          "avg_return_10d_pct": 2.17,
-          "evaluated_20d": 5,
-          "win_rate_20d_pct": 60.0,
-          "avg_return_20d_pct": 4.36,
-          "avg_max_dd_20d_pct": -4.5
-        },
-        "right_buy": {
-          "signals_total": 2,
-          "evaluated_10d": 2,
-          "win_rate_10d_pct": 100.0,
-          "avg_return_10d_pct": 7.25,
-          "evaluated_20d": 2,
-          "win_rate_20d_pct": 100.0,
-          "avg_return_20d_pct": 11.02,
-          "avg_max_dd_20d_pct": -1.09
-        },
-        "all_buys": {
-          "signals_total": 6,
-          "evaluated_10d": 6,
-          "win_rate_10d_pct": 66.7,
-          "avg_return_10d_pct": 3.11,
-          "evaluated_20d": 6,
-          "win_rate_20d_pct": 66.7,
-          "avg_return_20d_pct": 4.8,
-          "avg_max_dd_20d_pct": -3.94
-        }
-      }
-    },
-    {
-      "ticker": "0019.HK",
-      "name": "太古股份公司A",
-      "sector": "消费与综合蓝筹",
-      "risk_group": "defensive",
-      "price_raw": 105.8,
-      "daily_change_pct": 0.67,
-      "state": "WATCH_PULLBACK",
-      "state_changed": false,
-      "reasons": [
-        "收盘 105.80 < MA20 (105.83)",
-        "60日回撤 -8.32% <= 观察阈值 -5.0%"
-      ],
-      "unmet_checks": [
-        "未触发右侧买点: 当日非强势收阳；未站上MA20；RSI(14)=49.1 < 54（动能偏弱）；量比 0.26 < 1.20",
-        "未达左侧超卖降温门槛: RSI(14)=49.06 > 41.0"
-      ],
-      "flags": [
-        "MARKET_WEAK"
-      ],
-      "metrics": {
-        "ma5": 103.68,
-        "ma10": 103.85,
-        "ma20": 105.825,
-        "ma30": 107.6667,
-        "ma60": 106.695,
-        "ma120": 102.5143,
-        "ma200": 94.7595,
-        "rsi_14": 49.06,
-        "atr_14": 2.6207,
-        "dd_60_pct": -8.32,
-        "vol_ratio": 0.26,
-        "bias_ma20_pct": -0.02
-      },
-      "market_meta": {
-        "lot_size": 500,
-        "lot_size_verified": true,
-        "min_lot_cost": 52900.0
-      },
-      "holding": null,
-      "chart_path": "charts/hk/0019.HK.json",
-      "chart_markers": [
-        {
-          "time": "2022-08-31",
-          "state": "TAKE_PROFIT",
-          "price": 38.1365
-        },
-        {
-          "time": "2022-09-28",
-          "state": "TAKE_PROFIT",
-          "price": 41.531
-        },
-        {
-          "time": "2022-10-25",
-          "state": "LEFT_BUY",
-          "price": 39.1301
-        },
-        {
-          "time": "2023-01-03",
-          "state": "TAKE_PROFIT",
-          "price": 47.8018
-        },
-        {
-          "time": "2023-02-01",
-          "state": "TAKE_PROFIT",
-          "price": 50.8835
-        },
-        {
-          "time": "2023-02-24",
-          "state": "LEFT_BUY",
-          "price": 46.3327
-        },
-        {
-          "time": "2023-05-24",
-          "state": "RISK_EXIT",
-          "price": 39.8944
-        },
-        {
-          "time": "2023-08-02",
-          "state": "TAKE_PROFIT",
-          "price": 46.9933
-        },
-        {
-          "time": "2023-09-27",
-          "state": "LEFT_BUY",
-          "price": 45.2411
-        },
-        {
-          "time": "2023-10-24",
-          "state": "RISK_EXIT",
-          "price": 43.3417
-        },
-        {
-          "time": "2024-01-08",
-          "state": "TAKE_PROFIT",
-          "price": 56.0765
-        },
-        {
-          "time": "2024-02-27",
-          "state": "RIGHT_BUY",
-          "price": 54.8246
-        },
-        {
-          "time": "2024-07-30",
-          "state": "LEFT_BUY",
-          "price": 60.0881
-        },
-        {
-          "time": "2025-01-17",
-          "state": "RIGHT_BUY",
-          "price": 63.7751
-        },
-        {
-          "time": "2025-02-06",
-          "state": "LEFT_BUY",
-          "price": 59.7749
-        },
-        {
-          "time": "2025-02-12",
-          "state": "RISK_EXIT",
-          "price": 57.1385
-        },
-        {
-          "time": "2025-06-02",
-          "state": "LEFT_BUY",
-          "price": 61.8336
-        },
-        {
-          "time": "2025-06-20",
-          "state": "LEFT_BUY",
-          "price": 61.7396
-        },
-        {
-          "time": "2025-08-27",
-          "state": "LEFT_BUY",
-          "price": 62.8673
-        },
-        {
-          "time": "2025-12-08",
-          "state": "LEFT_BUY",
-          "price": 62.7903
-        },
-        {
-          "time": "2025-12-18",
-          "state": "RISK_EXIT",
-          "price": 60.9224
-        },
-        {
-          "time": "2026-02-02",
-          "state": "TAKE_PROFIT",
-          "price": 71.4593
-        },
-        {
-          "time": "2026-03-04",
-          "state": "TAKE_PROFIT",
-          "price": 76.153
-        },
-        {
-          "time": "2026-03-23",
-          "state": "TAKE_PROFIT",
-          "price": 81.5172
-        },
-        {
-          "time": "2026-04-17",
-          "state": "TAKE_PROFIT",
-          "price": 83.5203
-        },
-        {
-          "time": "2026-05-26",
-          "state": "LEFT_BUY",
-          "price": 82.0905
-        },
-        {
-          "time": "2026-08-05",
-          "state": "TAKE_PROFIT",
-          "price": 95.0081
-        },
-        {
-          "time": "2026-09-03",
-          "state": "TAKE_PROFIT",
-          "price": 102.8474
-        },
-        {
-          "time": "2026-11-27",
-          "state": "LEFT_BUY",
-          "price": 106.0
-        },
-        {
-          "time": "2026-12-15",
-          "state": "LEFT_BUY",
-          "price": 104.1
-        }
-      ],
-      "backtest": {
-        "lookback_bars": 1229,
-        "left_buy": {
-          "signals_total": 12,
-          "evaluated_10d": 11,
-          "win_rate_10d_pct": 54.5,
-          "avg_return_10d_pct": 0.44,
-          "evaluated_20d": 10,
-          "win_rate_20d_pct": 60.0,
-          "avg_return_20d_pct": 1.31,
-          "avg_max_dd_20d_pct": -4.76
-        },
-        "right_buy": {
-          "signals_total": 2,
-          "evaluated_10d": 2,
-          "win_rate_10d_pct": 50.0,
-          "avg_return_10d_pct": -2.71,
-          "evaluated_20d": 2,
-          "win_rate_20d_pct": 50.0,
-          "avg_return_20d_pct": -4.11,
-          "avg_max_dd_20d_pct": -8.04
-        },
-        "all_buys": {
-          "signals_total": 13,
-          "evaluated_10d": 12,
-          "win_rate_10d_pct": 58.3,
-          "avg_return_10d_pct": 0.24,
-          "evaluated_20d": 11,
-          "win_rate_20d_pct": 54.5,
-          "avg_return_20d_pct": 0.02,
-          "avg_max_dd_20d_pct": -5.31
         }
       }
     }

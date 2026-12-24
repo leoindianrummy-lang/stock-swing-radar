@@ -28,8 +28,8 @@ stock-swing-radar/
 │   └── MAKER_CHECKER_REVIEW.md # Maker-Checker 协作规范与项目定制 Review 检查清单
 ├── AGENTS.md                   # 项目级工程约束与独立 Review 自动触发规则
 ├── markets/
-│   ├── us/                     # 美股 21 只板块龙头股票池、配置与适配器
-│   └── hk/                     # 港股 17 只板块龙头股票池、配置与适配器
+│   ├── us/                     # 美股 35 只板块龙头股票池、配置与适配器
+│   └── hk/                     # 港股 36 只板块龙头股票池、配置与适配器
 ├── scripts/scan.py             # 唯一 CLI 扫描入口
 ├── state/                      # 各市场推送去重冷却状态
 ├── public/                     # 静态看板 + 数据快照（直接托管 GitHub Pages）
@@ -107,7 +107,7 @@ python -m http.server 8000 --directory public
 直接编辑 [markets/us/watchlist.json](markets/us/watchlist.json) 或 [markets/hk/watchlist.json](markets/hk/watchlist.json)：
 - 美股标明 `ticker`、`name`、`sector`、`risk_group`（`defensive` 或 `growth_cyclical`）、`adr`。
 - 港股标明 `ticker`（4 位数字 + `.HK`，如 `0700.HK`）、`name`、`sector`、`risk_group`、`lot_size`（每手股数，正整数，或填 `null` 暂不计算一手门槛）、`lot_size_verified`。
-- 港股池当前 17 只标的的 `lot_size` 均已按港交所公开规则核查填写；如日后新增港股或公司公告修改每手股数，请同步更新该字段。
+- 港股池当前 36 只标的的 `lot_size` 均已按港交所公开规则核查填写；如日后新增港股或公司公告修改每手股数，请同步更新该字段。
 
 ### 可选本地持仓止损（`holdings.local.json`）
 如需监控持仓止损，可在 `markets/us/holdings.local.json` 或 `markets/hk/holdings.local.json` 创建本地持仓文件（已被 `.gitignore` 忽略，绝不会上传到 GitHub）：
