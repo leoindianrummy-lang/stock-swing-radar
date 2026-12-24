@@ -76,6 +76,7 @@ const appState = {
   activeChart: null,
   activeChartSeries: {},
   activeChartData: [],
+  detailRequestSeq: 0,
   chartTimeframe: "daily",
   chartRange: "180",
 };
@@ -149,7 +150,10 @@ function setTheme(theme) {
   localStorage.setItem("ssr_theme", theme);
   $("btn-theme").textContent = theme === "dark" ? "浅色" : "深色";
   if (appState.activeItem && appState.activeChartData.length) {
-    renderDetailChart(appState.activeItem, appState.activeChartData);
+    const prevRange = appState.activeChart?.timeScale().getVisibleLogicalRange() || null;
+    renderDetailChart(appState.activeItem, appState.activeChartData, {
+      preserveLogicalRange: prevRange,
+    });
   }
 }
 
@@ -322,9 +326,15 @@ function formatMarketMetaSummary(item, currency) {
   const meta = item.market_meta || {};
   const parts = [];
   if (meta.min_lot_cost !== null && meta.min_lot_cost !== undefined) {
-    parts.push(`一手 ${fmtMoney(meta.min_lot_cost, currency)} (${meta.lot_size}股)`);
+    const unverifiedTag = meta.lot_size_verified === false ? "·未核验" : "";
+    parts.push(`一手 ${fmtMoney(meta.min_lot_cost, currency)} (${meta.lot_size}股${unverifiedTag})`);
   } else if ("lot_size" in meta) {
-    parts.push("每手股数待核验");
+    if (meta.lot_size) {
+      const unverifiedTag = meta.lot_size_verified === false ? "·未核验" : "";
+      parts.push(`每手 ${meta.lot_size}股${unverifiedTag}`);
+    } else {
+      parts.push("每手股数待核验");
+    }
   }
   if (meta.earnings_date) {
     parts.push(`财报 ${meta.earnings_date}`);
@@ -403,8 +413,11 @@ function renderItems(snapshot) {
           </ul>
 
           <div class="card-footer">
-            <div class="flags-inline">${renderFlagChips(item.flags)}</div>
-            <span class="bt-chip">${escapeHtml(metaLine || formatBacktestChip(item))}</span>
+            <div class="card-footer-top">
+              <div class="flags-inline">${renderFlagChips(item.flags)}</div>
+              ${metaLine ? `<span class="meta-chip">${escapeHtml(metaLine)}</span>` : ""}
+            </div>
+            <div class="bt-chip">${escapeHtml(formatBacktestChip(item))}</div>
           </div>
         </article>`;
       })
@@ -433,7 +446,10 @@ function renderItems(snapshot) {
           .map((item) => {
             const st = STATE_META[item.state] || STATE_META.NEUTRAL;
             const m = item.metrics || {};
-            const wr = item.backtest?.all_buys?.win_rate_20d_pct;
+            const btAll = item.backtest?.all_buys;
+            const wr = btAll?.win_rate_20d_pct;
+            const n20 = btAll?.evaluated_20d;
+            const wrText = wr !== null && wr !== undefined && n20 ? `${fmtNum(wr, 0)}% (${n20})` : "-";
             return `<tr data-ticker="${escapeHtml(item.ticker)}">
               <td><strong>${escapeHtml(item.ticker)}</strong> <span class="card-name">${escapeHtml(item.name)}</span></td>
               <td>${escapeHtml(item.sector)}</td>
@@ -444,7 +460,7 @@ function renderItems(snapshot) {
               <td>${fmtNum(m.rsi_14, 1)}</td>
               <td>${fmtNum(m.vol_ratio, 2)}</td>
               <td>${fmtPct(m.bias_ma20_pct)}</td>
-              <td>${wr !== null && wr !== undefined ? `${fmtNum(wr, 0)}%` : "-"}</td>
+              <td>${wrText}</td>
               <td style="color:var(--text-muted)">${escapeHtml(formatMarketMetaSummary(item, currency))}</td>
             </tr>`;
           })
@@ -466,10 +482,14 @@ function renderAll() {
 async function openDetailModal(ticker) {
   const snapshot = appState.snapshots[appState.market];
   if (!snapshot) return;
-  const item = (snapshot.items || []).find((it) => it.ticker === ticker);
+  const target = String(ticker || "").trim().toUpperCase();
+  const item = (snapshot.items || []).find((it) => String(it.ticker || "").toUpperCase() === target);
   if (!item) return;
 
+  const reqSeq = ++appState.detailRequestSeq;
   appState.activeItem = item;
+  appState.activeChartData = [];
+  destroyActiveChart();
   const st = STATE_META[item.state] || STATE_META.NEUTRAL;
   const currency = snapshot.currency || "";
 
@@ -505,6 +525,9 @@ async function openDetailModal(ticker) {
   renderMetricsPanel(item, currency);
 
   // Open modal then load chart
+  $("chart-fallback").classList.add("hidden");
+  $("chart-container").classList.remove("hidden");
+  $("chart-legend").textContent = "前复权 K 线加载中...";
   $("detail-modal").classList.remove("hidden");
   document.body.style.overflow = "hidden";
 
@@ -514,17 +537,35 @@ async function openDetailModal(ticker) {
     return;
   }
 
+  const version = snapshot.generated_at_utc || snapshot.as_of || "";
+  const cacheKey = `${chartPath}@${version}`;
+
   try {
-    let data = appState.chartCache.get(chartPath);
+    let data = appState.chartCache.get(cacheKey);
     if (!data) {
-      const res = await fetch(`./data/${chartPath}?t=${Date.now()}`, { cache: "no-store" });
+      const query = version ? `?v=${encodeURIComponent(version)}` : "";
+      const res = await fetch(`./data/${chartPath}${query}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       data = await res.json();
-      appState.chartCache.set(chartPath, data);
+      appState.chartCache.set(cacheKey, data);
+    }
+    if (
+      reqSeq !== appState.detailRequestSeq ||
+      appState.activeItem?.ticker !== item.ticker ||
+      $("detail-modal").classList.contains("hidden")
+    ) {
+      return;
     }
     appState.activeChartData = data;
     renderDetailChart(item, data);
   } catch (err) {
+    if (
+      reqSeq !== appState.detailRequestSeq ||
+      appState.activeItem?.ticker !== item.ticker ||
+      $("detail-modal").classList.contains("hidden")
+    ) {
+      return;
+    }
     showChartFallback(`K 线数据加载失败：${err.message}`);
   }
 }
@@ -583,7 +624,10 @@ function renderMetricsPanel(item, currency) {
   ];
 
   if ("lot_size" in meta) {
-    cells.push(["每手股数", meta.lot_size ? `${meta.lot_size} 股` : "待核验"]);
+    const lotLabel = meta.lot_size
+      ? `${meta.lot_size} 股${meta.lot_size_verified === false ? " (未核验)" : ""}`
+      : "待核验";
+    cells.push(["每手股数", lotLabel]);
     cells.push(["一手门槛", fmtMoney(meta.min_lot_cost, currency)]);
   }
   if ("earnings_date" in meta) {
@@ -730,7 +774,7 @@ function applyChartVisibleRange(chart, barCount) {
   }
 }
 
-function renderDetailChart(item, dailyBars) {
+function renderDetailChart(item, dailyBars, options = {}) {
   destroyActiveChart();
   const container = $("chart-container");
   const fallback = $("chart-fallback");
@@ -872,7 +916,7 @@ function renderDetailChart(item, dailyBars) {
         bar.high != null && bar.low != null ? ((bar.high - bar.low) / refClose) * 100 : null;
       const cls = chgClass(pct);
       const ampStr = amp !== null ? ` 振幅 ${amp.toFixed(2)}%` : "";
-      chgHtml = ` <span class="legend-chg ${cls}">${fmtSignedNum(diff, 2)} (${fmtPct(pct)})</span><span class="legend-sep">${ampStr}</span>`;
+      chgHtml = ` <span class="legend-chg ${cls}">${fmtSignedNum(diff, 2)} (${fmtPct(pct)})</span>${ampStr}`;
     }
     const volHtml = bar.volume != null ? ` · 量 ${fmtVolume(bar.volume)}` : "";
     const activeMas = MA_CONFIGS.filter((ma) => $(ma.chkId).checked).map(
@@ -895,7 +939,11 @@ function renderDetailChart(item, dailyBars) {
     if (entry) updateLegend(entry);
   });
 
-  applyChartVisibleRange(chart, candleData.length);
+  if (options.preserveLogicalRange) {
+    chart.timeScale().setVisibleLogicalRange(options.preserveLogicalRange);
+  } else {
+    applyChartVisibleRange(chart, candleData.length);
+  }
   appState.activeChart = chart;
   appState.activeChartSeries = {
     candleSeries,
@@ -907,10 +955,12 @@ function renderDetailChart(item, dailyBars) {
 }
 
 function closeDetailModal() {
+  appState.detailRequestSeq += 1;
   $("detail-modal").classList.add("hidden");
   document.body.style.overflow = "";
   destroyActiveChart();
   appState.activeItem = null;
+  appState.activeChartData = [];
 }
 
 function bindEvents() {
@@ -1111,6 +1161,11 @@ async function init() {
     const fallbackMarket = appState.market === "us" ? "hk" : "us";
     if (appState.snapshots[fallbackMarket]) {
       appState.market = fallbackMarket;
+      document.querySelectorAll(".market-tab").forEach((b) => {
+        const isAct = b.dataset.market === fallbackMarket;
+        b.classList.toggle("active", isAct);
+        b.setAttribute("aria-selected", String(isAct));
+      });
     } else {
       const banner = $("status-banner");
       banner.textContent = "未能加载快照数据（public/data/us.json 与 hk.json）。请先运行扫描脚本生成数据，并通过 HTTP 服务器打开本页。";

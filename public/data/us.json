@@ -2,7 +2,7 @@
   "schema_version": "0.1",
   "market": "US",
   "currency": "USD",
-  "generated_at_utc": "2026-12-24T08:20:27Z",
+  "generated_at_utc": "2026-12-24T14:40:12Z",
   "as_of": "2026-12-23",
   "regime": "RISK_OFF",
   "benchmarks": [
@@ -88,7 +88,7 @@
         {
           "time": "2024-02-21",
           "state": "TAKE_PROFIT",
-          "price": 67.1696
+          "price": 67.1697
         },
         {
           "time": "2024-04-02",
@@ -113,7 +113,7 @@
         {
           "time": "2025-09-05",
           "state": "LEFT_BUY",
-          "price": 166.3455
+          "price": 166.3456
         },
         {
           "time": "2026-06-01",
@@ -222,7 +222,7 @@
         {
           "time": "2023-03-02",
           "state": "RIGHT_BUY",
-          "price": 56.8191
+          "price": 56.8192
         },
         {
           "time": "2023-06-26",
@@ -680,7 +680,7 @@
         {
           "time": "2025-04-17",
           "state": "RISK_EXIT",
-          "price": 148.6703
+          "price": 148.6704
         },
         {
           "time": "2025-09-05",
@@ -784,7 +784,7 @@
         {
           "time": "2023-03-14",
           "state": "RIGHT_BUY",
-          "price": 253.2395
+          "price": 253.2394
         },
         {
           "time": "2024-07-26",
@@ -794,7 +794,7 @@
         {
           "time": "2024-11-14",
           "state": "RIGHT_BUY",
-          "price": 419.441
+          "price": 419.4411
         },
         {
           "time": "2025-01-02",
@@ -1041,7 +1041,7 @@
       },
       "market_meta": {
         "adr": false,
-        "earnings_date": null
+        "earnings_date": "2027-02-04"
       },
       "holding": null,
       "chart_path": "charts/us/AMZN.json",
@@ -1223,7 +1223,7 @@
         {
           "time": "2025-03-04",
           "state": "LEFT_BUY",
-          "price": 635.8639
+          "price": 635.864
         },
         {
           "time": "2026-01-08",
@@ -1343,22 +1343,22 @@
         {
           "time": "2022-12-05",
           "state": "TAKE_PROFIT",
-          "price": 119.7039
+          "price": 119.704
         },
         {
           "time": "2023-08-17",
           "state": "LEFT_BUY",
-          "price": 138.4466
+          "price": 138.4467
         },
         {
           "time": "2023-09-14",
           "state": "RIGHT_BUY",
-          "price": 139.0242
+          "price": 139.0241
         },
         {
           "time": "2024-01-19",
           "state": "RIGHT_BUY",
-          "price": 160.7973
+          "price": 160.7972
         },
         {
           "time": "2024-04-15",
@@ -1388,7 +1388,7 @@
         {
           "time": "2025-01-14",
           "state": "RIGHT_BUY",
-          "price": 238.9887
+          "price": 238.9886
         },
         {
           "time": "2025-02-25",
@@ -1403,7 +1403,7 @@
         {
           "time": "2025-12-04",
           "state": "RIGHT_BUY",
-          "price": 310.1271
+          "price": 310.127
         },
         {
           "time": "2026-01-14",
@@ -1496,7 +1496,7 @@
         {
           "time": "2022-10-12",
           "state": "RISK_EXIT",
-          "price": 172.5109
+          "price": 172.5108
         },
         {
           "time": "2022-11-04",
@@ -1521,12 +1521,12 @@
         {
           "time": "2023-05-24",
           "state": "LEFT_BUY",
-          "price": 216.4305
+          "price": 216.4304
         },
         {
           "time": "2023-06-16",
           "state": "RIGHT_BUY",
-          "price": 222.9161
+          "price": 222.916
         },
         {
           "time": "2024-04-04",
@@ -1546,12 +1546,12 @@
         {
           "time": "2024-10-16",
           "state": "RIGHT_BUY",
-          "price": 282.7263
+          "price": 282.7262
         },
         {
           "time": "2025-01-13",
           "state": "LEFT_BUY",
-          "price": 302.3767
+          "price": 302.3766
         },
         {
           "time": "2025-03-12",
@@ -1566,7 +1566,7 @@
         {
           "time": "2025-06-23",
           "state": "LEFT_BUY",
-          "price": 339.7946
+          "price": 339.7947
         },
         {
           "time": "2025-11-17",
@@ -1655,7 +1655,7 @@
         "ma20": 564.3415,
         "ma30": 564.3153,
         "ma60": 639.7381,
-        "ma120": 739.9379,
+        "ma120": 739.9378,
         "ma200": 781.6915,
         "rsi_14": 53.11,
         "atr_14": 21.5776,
@@ -1708,7 +1708,7 @@
         {
           "time": "2025-03-21",
           "state": "RISK_EXIT",
-          "price": 329.1981
+          "price": 329.198
         },
         {
           "time": "2025-08-20",
@@ -1723,7 +1723,7 @@
         {
           "time": "2025-11-24",
           "state": "RIGHT_BUY",
-          "price": 554.8813
+          "price": 554.8814
         },
         {
           "time": "2026-03-03",
@@ -1935,16 +1935,6 @@
       "chart_path": "charts/us/UNH.json",
       "chart_markers": [
         {
-          "time": "2022-05-02",
-          "state": "LEFT_BUY",
-          "price": 457.75
-        },
-        {
-          "time": "2022-08-31",
-          "state": "LEFT_BUY",
-          "price": 476.0473
-        },
-        {
           "time": "2022-11-30",
           "state": "RIGHT_BUY",
           "price": 503.6833
@@ -1957,7 +1947,7 @@
         {
           "time": "2023-04-20",
           "state": "RISK_EXIT",
-          "price": 451.2187
+          "price": 451.2186
         },
         {
           "time": "2023-09-01",
@@ -1967,7 +1957,7 @@
         {
           "time": "2023-09-20",
           "state": "RIGHT_BUY",
-          "price": 459.192
+          "price": 459.1921
         },
         {
           "time": "2023-12-18",
@@ -1987,7 +1977,7 @@
         {
           "time": "2024-07-05",
           "state": "RISK_EXIT",
-          "price": 460.6483
+          "price": 460.6484
         },
         {
           "time": "2024-08-09",
@@ -2028,14 +2018,14 @@
       "backtest": {
         "lookback_bars": 1254,
         "left_buy": {
-          "signals_total": 3,
-          "evaluated_10d": 3,
-          "win_rate_10d_pct": 66.7,
-          "avg_return_10d_pct": 0.52,
-          "evaluated_20d": 3,
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 100.0,
+          "avg_return_10d_pct": 2.94,
+          "evaluated_20d": 1,
           "win_rate_20d_pct": 0.0,
-          "avg_return_20d_pct": -1.51,
-          "avg_max_dd_20d_pct": -5.56
+          "avg_return_20d_pct": -1.94,
+          "avg_max_dd_20d_pct": -5.52
         },
         "right_buy": {
           "signals_total": 3,
@@ -2048,14 +2038,14 @@
           "avg_max_dd_20d_pct": -8.84
         },
         "all_buys": {
-          "signals_total": 6,
-          "evaluated_10d": 6,
+          "signals_total": 4,
+          "evaluated_10d": 4,
           "win_rate_10d_pct": 50.0,
-          "avg_return_10d_pct": -0.41,
-          "evaluated_20d": 6,
-          "win_rate_20d_pct": 16.7,
-          "avg_return_20d_pct": -2.45,
-          "avg_max_dd_20d_pct": -7.2
+          "avg_return_10d_pct": -0.27,
+          "evaluated_20d": 4,
+          "win_rate_20d_pct": 25.0,
+          "avg_return_20d_pct": -3.03,
+          "avg_max_dd_20d_pct": -8.01
         }
       }
     },
@@ -2100,26 +2090,6 @@
       "holding": null,
       "chart_path": "charts/us/GILD.json",
       "chart_markers": [
-        {
-          "time": "2022-06-09",
-          "state": "LEFT_BUY",
-          "price": 52.1102
-        },
-        {
-          "time": "2022-08-10",
-          "state": "RIGHT_BUY",
-          "price": 54.4516
-        },
-        {
-          "time": "2022-09-07",
-          "state": "RIGHT_BUY",
-          "price": 55.8746
-        },
-        {
-          "time": "2022-10-04",
-          "state": "RIGHT_BUY",
-          "price": 56.9618
-        },
         {
           "time": "2022-12-19",
           "state": "TAKE_PROFIT",
@@ -2203,7 +2173,7 @@
         {
           "time": "2025-07-25",
           "state": "RIGHT_BUY",
-          "price": 112.0369
+          "price": 112.037
         },
         {
           "time": "2025-09-08",
@@ -2228,7 +2198,7 @@
         {
           "time": "2026-02-24",
           "state": "TAKE_PROFIT",
-          "price": 144.2859
+          "price": 144.2858
         },
         {
           "time": "2026-03-23",
@@ -2249,34 +2219,34 @@
       "backtest": {
         "lookback_bars": 1254,
         "left_buy": {
-          "signals_total": 7,
-          "evaluated_10d": 7,
-          "win_rate_10d_pct": 71.4,
-          "avg_return_10d_pct": 1.54,
-          "evaluated_20d": 7,
-          "win_rate_20d_pct": 57.1,
-          "avg_return_20d_pct": -0.34,
-          "avg_max_dd_20d_pct": -5.0
+          "signals_total": 6,
+          "evaluated_10d": 6,
+          "win_rate_10d_pct": 66.7,
+          "avg_return_10d_pct": 1.06,
+          "evaluated_20d": 6,
+          "win_rate_20d_pct": 50.0,
+          "avg_return_20d_pct": -1.02,
+          "avg_max_dd_20d_pct": -4.93
         },
         "right_buy": {
-          "signals_total": 11,
-          "evaluated_10d": 11,
-          "win_rate_10d_pct": 54.5,
-          "avg_return_10d_pct": 1.66,
-          "evaluated_20d": 11,
-          "win_rate_20d_pct": 72.7,
-          "avg_return_20d_pct": 7.04,
-          "avg_max_dd_20d_pct": -3.7
+          "signals_total": 8,
+          "evaluated_10d": 8,
+          "win_rate_10d_pct": 50.0,
+          "avg_return_10d_pct": 2.0,
+          "evaluated_20d": 8,
+          "win_rate_20d_pct": 62.5,
+          "avg_return_20d_pct": 6.34,
+          "avg_max_dd_20d_pct": -3.99
         },
         "all_buys": {
-          "signals_total": 16,
-          "evaluated_10d": 16,
-          "win_rate_10d_pct": 62.5,
+          "signals_total": 12,
+          "evaluated_10d": 12,
+          "win_rate_10d_pct": 58.3,
           "avg_return_10d_pct": 1.65,
-          "evaluated_20d": 16,
-          "win_rate_20d_pct": 62.5,
-          "avg_return_20d_pct": 3.53,
-          "avg_max_dd_20d_pct": -4.25
+          "evaluated_20d": 12,
+          "win_rate_20d_pct": 50.0,
+          "avg_return_20d_pct": 2.17,
+          "avg_max_dd_20d_pct": -4.49
         }
       }
     },
@@ -2323,21 +2293,6 @@
       "chart_path": "charts/us/LLY.json",
       "chart_markers": [
         {
-          "time": "2022-04-28",
-          "state": "RIGHT_BUY",
-          "price": 285.8443
-        },
-        {
-          "time": "2022-06-22",
-          "state": "RIGHT_BUY",
-          "price": 295.896
-        },
-        {
-          "time": "2022-08-19",
-          "state": "RIGHT_BUY",
-          "price": 312.4268
-        },
-        {
           "time": "2022-11-30",
           "state": "RIGHT_BUY",
           "price": 360.1906
@@ -2345,12 +2300,12 @@
         {
           "time": "2023-10-03",
           "state": "LEFT_BUY",
-          "price": 513.8571
+          "price": 513.8569
         },
         {
           "time": "2023-10-06",
           "state": "RIGHT_BUY",
-          "price": 553.0234
+          "price": 553.0233
         },
         {
           "time": "2024-03-08",
@@ -2370,7 +2325,7 @@
         {
           "time": "2025-03-12",
           "state": "RISK_EXIT",
-          "price": 812.2665
+          "price": 812.2664
         },
         {
           "time": "2025-05-07",
@@ -2390,7 +2345,7 @@
         {
           "time": "2026-01-21",
           "state": "RIGHT_BUY",
-          "price": 1072.0336
+          "price": 1072.0334
         },
         {
           "time": "2026-10-14",
@@ -2416,24 +2371,24 @@
           "avg_max_dd_20d_pct": -0.3
         },
         "right_buy": {
-          "signals_total": 8,
-          "evaluated_10d": 8,
-          "win_rate_10d_pct": 62.5,
-          "avg_return_10d_pct": 1.43,
-          "evaluated_20d": 8,
-          "win_rate_20d_pct": 62.5,
-          "avg_return_20d_pct": 3.63,
-          "avg_max_dd_20d_pct": -3.52
+          "signals_total": 5,
+          "evaluated_10d": 5,
+          "win_rate_10d_pct": 80.0,
+          "avg_return_10d_pct": 2.59,
+          "evaluated_20d": 5,
+          "win_rate_20d_pct": 60.0,
+          "avg_return_20d_pct": 4.42,
+          "avg_max_dd_20d_pct": -3.14
         },
         "all_buys": {
-          "signals_total": 9,
-          "evaluated_10d": 8,
-          "win_rate_10d_pct": 62.5,
-          "avg_return_10d_pct": 2.97,
-          "evaluated_20d": 8,
-          "win_rate_20d_pct": 62.5,
-          "avg_return_20d_pct": 4.25,
-          "avg_max_dd_20d_pct": -3.17
+          "signals_total": 6,
+          "evaluated_10d": 5,
+          "win_rate_10d_pct": 80.0,
+          "avg_return_10d_pct": 5.07,
+          "evaluated_20d": 5,
+          "win_rate_20d_pct": 60.0,
+          "avg_return_20d_pct": 5.42,
+          "avg_max_dd_20d_pct": -2.58
         }
       }
     },
@@ -2478,11 +2433,6 @@
       "holding": null,
       "chart_path": "charts/us/WMT.json",
       "chart_markers": [
-        {
-          "time": "2022-05-11",
-          "state": "LEFT_BUY",
-          "price": 46.6653
-        },
         {
           "time": "2022-10-17",
           "state": "RISK_EXIT",
@@ -2592,14 +2542,14 @@
       "backtest": {
         "lookback_bars": 1254,
         "left_buy": {
-          "signals_total": 10,
-          "evaluated_10d": 10,
-          "win_rate_10d_pct": 80.0,
-          "avg_return_10d_pct": 0.87,
-          "evaluated_20d": 10,
-          "win_rate_20d_pct": 70.0,
-          "avg_return_20d_pct": 2.22,
-          "avg_max_dd_20d_pct": -4.46
+          "signals_total": 9,
+          "evaluated_10d": 9,
+          "win_rate_10d_pct": 88.9,
+          "avg_return_10d_pct": 2.79,
+          "evaluated_20d": 9,
+          "win_rate_20d_pct": 77.8,
+          "avg_return_20d_pct": 4.47,
+          "avg_max_dd_20d_pct": -2.67
         },
         "right_buy": {
           "signals_total": 7,
@@ -2612,14 +2562,14 @@
           "avg_max_dd_20d_pct": -2.68
         },
         "all_buys": {
-          "signals_total": 15,
-          "evaluated_10d": 15,
-          "win_rate_10d_pct": 80.0,
-          "avg_return_10d_pct": 1.47,
-          "evaluated_20d": 15,
-          "win_rate_20d_pct": 66.7,
-          "avg_return_20d_pct": 2.86,
-          "avg_max_dd_20d_pct": -3.97
+          "signals_total": 14,
+          "evaluated_10d": 14,
+          "win_rate_10d_pct": 85.7,
+          "avg_return_10d_pct": 2.75,
+          "evaluated_20d": 14,
+          "win_rate_20d_pct": 71.4,
+          "avg_return_20d_pct": 4.35,
+          "avg_max_dd_20d_pct": -2.78
         }
       }
     },
@@ -2664,11 +2614,6 @@
       "holding": null,
       "chart_path": "charts/us/KO.json",
       "chart_markers": [
-        {
-          "time": "2022-08-30",
-          "state": "LEFT_BUY",
-          "price": 54.6101
-        },
         {
           "time": "2022-10-12",
           "state": "RISK_EXIT",
@@ -2717,7 +2662,7 @@
         {
           "time": "2025-03-31",
           "state": "RIGHT_BUY",
-          "price": 68.3659
+          "price": 68.3658
         },
         {
           "time": "2025-05-12",
@@ -2778,14 +2723,14 @@
       "backtest": {
         "lookback_bars": 1254,
         "left_buy": {
-          "signals_total": 14,
-          "evaluated_10d": 13,
-          "win_rate_10d_pct": 61.5,
-          "avg_return_10d_pct": 0.92,
-          "evaluated_20d": 13,
-          "win_rate_20d_pct": 69.2,
-          "avg_return_20d_pct": 1.44,
-          "avg_max_dd_20d_pct": -3.0
+          "signals_total": 13,
+          "evaluated_10d": 12,
+          "win_rate_10d_pct": 66.7,
+          "avg_return_10d_pct": 1.18,
+          "evaluated_20d": 12,
+          "win_rate_20d_pct": 75.0,
+          "avg_return_20d_pct": 2.19,
+          "avg_max_dd_20d_pct": -2.46
         },
         "right_buy": {
           "signals_total": 5,
@@ -2798,14 +2743,14 @@
           "avg_max_dd_20d_pct": -2.8
         },
         "all_buys": {
-          "signals_total": 17,
-          "evaluated_10d": 16,
-          "win_rate_10d_pct": 68.8,
-          "avg_return_10d_pct": 1.12,
-          "evaluated_20d": 16,
-          "win_rate_20d_pct": 75.0,
-          "avg_return_20d_pct": 1.56,
-          "avg_max_dd_20d_pct": -3.08
+          "signals_total": 16,
+          "evaluated_10d": 15,
+          "win_rate_10d_pct": 73.3,
+          "avg_return_10d_pct": 1.34,
+          "evaluated_20d": 15,
+          "win_rate_20d_pct": 80.0,
+          "avg_return_20d_pct": 2.18,
+          "avg_max_dd_20d_pct": -2.66
         }
       }
     },
@@ -2853,11 +2798,6 @@
       "chart_path": "charts/us/PG.json",
       "chart_markers": [
         {
-          "time": "2022-08-26",
-          "state": "LEFT_BUY",
-          "price": 127.2872
-        },
-        {
           "time": "2022-10-12",
           "state": "RISK_EXIT",
           "price": 111.3103
@@ -2870,7 +2810,7 @@
         {
           "time": "2023-05-23",
           "state": "LEFT_BUY",
-          "price": 134.6009
+          "price": 134.601
         },
         {
           "time": "2023-09-25",
@@ -2905,7 +2845,7 @@
         {
           "time": "2024-07-01",
           "state": "LEFT_BUY",
-          "price": 152.2438
+          "price": 152.2437
         },
         {
           "time": "2024-07-17",
@@ -2966,14 +2906,14 @@
       "backtest": {
         "lookback_bars": 1254,
         "left_buy": {
-          "signals_total": 10,
-          "evaluated_10d": 10,
-          "win_rate_10d_pct": 40.0,
-          "avg_return_10d_pct": -0.53,
-          "evaluated_20d": 10,
-          "win_rate_20d_pct": 40.0,
-          "avg_return_20d_pct": 0.51,
-          "avg_max_dd_20d_pct": -3.64
+          "signals_total": 9,
+          "evaluated_10d": 9,
+          "win_rate_10d_pct": 44.4,
+          "avg_return_10d_pct": -0.5,
+          "evaluated_20d": 9,
+          "win_rate_20d_pct": 44.4,
+          "avg_return_20d_pct": 1.08,
+          "avg_max_dd_20d_pct": -3.39
         },
         "right_buy": {
           "signals_total": 5,
@@ -2986,14 +2926,14 @@
           "avg_max_dd_20d_pct": -2.22
         },
         "all_buys": {
-          "signals_total": 13,
-          "evaluated_10d": 13,
-          "win_rate_10d_pct": 46.2,
-          "avg_return_10d_pct": 0.45,
-          "evaluated_20d": 13,
-          "win_rate_20d_pct": 53.8,
-          "avg_return_20d_pct": 1.91,
-          "avg_max_dd_20d_pct": -3.14
+          "signals_total": 12,
+          "evaluated_10d": 12,
+          "win_rate_10d_pct": 50.0,
+          "avg_return_10d_pct": 0.56,
+          "evaluated_20d": 12,
+          "win_rate_20d_pct": 58.3,
+          "avg_return_20d_pct": 2.46,
+          "avg_max_dd_20d_pct": -2.91
         }
       }
     },
@@ -3041,16 +2981,6 @@
       "holding": null,
       "chart_path": "charts/us/XOM.json",
       "chart_markers": [
-        {
-          "time": "2022-04-28",
-          "state": "RIGHT_BUY",
-          "price": 74.5159
-        },
-        {
-          "time": "2022-09-14",
-          "state": "RIGHT_BUY",
-          "price": 85.1372
-        },
         {
           "time": "2022-12-07",
           "state": "LEFT_BUY",
@@ -3110,24 +3040,24 @@
           "avg_max_dd_20d_pct": -3.52
         },
         "right_buy": {
-          "signals_total": 3,
-          "evaluated_10d": 3,
-          "win_rate_10d_pct": 33.3,
-          "avg_return_10d_pct": -0.43,
-          "evaluated_20d": 3,
-          "win_rate_20d_pct": 66.7,
-          "avg_return_20d_pct": 4.02,
-          "avg_max_dd_20d_pct": -6.66
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 100.0,
+          "avg_return_10d_pct": 7.75,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 0.0,
+          "avg_return_20d_pct": -0.66,
+          "avg_max_dd_20d_pct": -1.66
         },
         "all_buys": {
-          "signals_total": 7,
-          "evaluated_10d": 7,
-          "win_rate_10d_pct": 57.1,
-          "avg_return_10d_pct": 1.04,
-          "evaluated_20d": 7,
-          "win_rate_20d_pct": 85.7,
-          "avg_return_20d_pct": 2.94,
-          "avg_max_dd_20d_pct": -4.87
+          "signals_total": 5,
+          "evaluated_10d": 5,
+          "win_rate_10d_pct": 80.0,
+          "avg_return_10d_pct": 3.26,
+          "evaluated_20d": 5,
+          "win_rate_20d_pct": 80.0,
+          "avg_return_20d_pct": 1.57,
+          "avg_max_dd_20d_pct": -3.15
         }
       }
     },
@@ -3174,11 +3104,6 @@
       "chart_path": "charts/us/CVX.json",
       "chart_markers": [
         {
-          "time": "2022-09-14",
-          "state": "RIGHT_BUY",
-          "price": 137.8073
-        },
-        {
           "time": "2023-01-17",
           "state": "RIGHT_BUY",
           "price": 153.5201
@@ -3186,7 +3111,7 @@
         {
           "time": "2023-05-04",
           "state": "RISK_EXIT",
-          "price": 134.0514
+          "price": 134.0513
         },
         {
           "time": "2023-11-29",
@@ -3196,7 +3121,7 @@
         {
           "time": "2024-05-31",
           "state": "RIGHT_BUY",
-          "price": 146.5023
+          "price": 146.5024
         },
         {
           "time": "2024-09-10",
@@ -3237,24 +3162,24 @@
           "avg_max_dd_20d_pct": -3.88
         },
         "right_buy": {
-          "signals_total": 5,
-          "evaluated_10d": 5,
-          "win_rate_10d_pct": 20.0,
-          "avg_return_10d_pct": -3.05,
-          "evaluated_20d": 5,
-          "win_rate_20d_pct": 20.0,
-          "avg_return_20d_pct": -1.03,
-          "avg_max_dd_20d_pct": -6.76
+          "signals_total": 4,
+          "evaluated_10d": 4,
+          "win_rate_10d_pct": 25.0,
+          "avg_return_10d_pct": -1.13,
+          "evaluated_20d": 4,
+          "win_rate_20d_pct": 25.0,
+          "avg_return_20d_pct": -0.43,
+          "avg_max_dd_20d_pct": -4.96
         },
         "all_buys": {
-          "signals_total": 6,
-          "evaluated_10d": 6,
-          "win_rate_10d_pct": 33.3,
-          "avg_return_10d_pct": -1.88,
-          "evaluated_20d": 6,
-          "win_rate_20d_pct": 33.3,
-          "avg_return_20d_pct": -0.76,
-          "avg_max_dd_20d_pct": -6.28
+          "signals_total": 5,
+          "evaluated_10d": 5,
+          "win_rate_10d_pct": 40.0,
+          "avg_return_10d_pct": -0.12,
+          "evaluated_20d": 5,
+          "win_rate_20d_pct": 40.0,
+          "avg_return_20d_pct": -0.22,
+          "avg_max_dd_20d_pct": -4.74
         }
       }
     }

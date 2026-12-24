@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
 from datetime import date, datetime, timezone
 import logging
+import threading
 from typing import Any
 
 import pandas as pd
@@ -81,9 +81,12 @@ class USMarketAdapter(BaseMarketAdapter):
         config: MarketConfig,
         download_timeout: float = 20.0,
         earnings_timeout: float = 6.0,
+        max_consecutive_earnings_timeouts: int = 3,
     ) -> None:
         super().__init__(config=config, download_timeout=download_timeout)
         self.earnings_timeout = earnings_timeout
+        self.max_consecutive_earnings_timeouts = max(1, int(max_consecutive_earnings_timeouts))
+        self._consecutive_earnings_timeouts = 0
 
     def _fetch_earnings_date_sync(self, ticker: str) -> str | None:
         import yfinance as yf
@@ -94,19 +97,42 @@ class USMarketAdapter(BaseMarketAdapter):
         return _extract_earnings_from_calendar(cal, today_utc=today_utc)
 
     def fetch_earnings_date(self, ticker: str) -> str | None:
-        """Best-effort earnings_date lookup; never raises or stalls the scan."""
-        executor = ThreadPoolExecutor(max_workers=1)
-        future = executor.submit(self._fetch_earnings_date_sync, ticker)
-        try:
-            return future.result(timeout=self.earnings_timeout)
-        except FuturesTimeoutError:
+        """Best-effort earnings_date lookup using a daemon thread so timeouts never stall exit."""
+        if self._consecutive_earnings_timeouts >= self.max_consecutive_earnings_timeouts:
+            logger.debug(
+                "Skipping earnings lookup for %s after %d consecutive timeouts",
+                ticker,
+                self._consecutive_earnings_timeouts,
+            )
+            return None
+
+        result_box: list[str | None] = []
+        error_box: list[Exception] = []
+
+        def _worker() -> None:
+            try:
+                result_box.append(self._fetch_earnings_date_sync(ticker))
+            except Exception as exc:
+                error_box.append(exc)
+
+        worker = threading.Thread(
+            target=_worker,
+            name=f"earnings-{ticker}",
+            daemon=True,
+        )
+        worker.start()
+        worker.join(timeout=self.earnings_timeout)
+
+        if worker.is_alive():
+            self._consecutive_earnings_timeouts += 1
             logger.warning("Earnings lookup timed out for %s; falling back to null", ticker)
             return None
-        except Exception as exc:
-            logger.debug("Earnings lookup failed for %s (%s); falling back to null", ticker, exc)
+
+        self._consecutive_earnings_timeouts = 0
+        if error_box:
+            logger.debug("Earnings lookup failed for %s (%s); falling back to null", ticker, error_box[0])
             return None
-        finally:
-            executor.shutdown(wait=False, cancel_futures=True)
+        return result_box[0] if result_box else None
 
     def build_market_meta(
         self,

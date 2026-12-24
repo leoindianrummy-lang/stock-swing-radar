@@ -35,7 +35,6 @@ def _cfg(market: str, currency: str, cal: str, tz: str) -> MarketConfig:
                 "ma200_left_min_mult": 0.98,
                 "ma60_slope_lookback_days": 5,
                 "ma60_slope_min_pct": -0.5,
-                "left_buy_min_conditions": 2,
                 "right_buy_lookback_days": 10,
                 "right_buy_vol_ratio_min": 1.2,
                 "watch_rsi_max": 45.0,

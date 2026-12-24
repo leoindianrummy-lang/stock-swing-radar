@@ -58,6 +58,20 @@ def _round_opt(val: float | None, ndigits: int) -> float | None:
     return round(val, ndigits)
 
 
+def scale_atr_to_raw(atr_14: float | None, adj_factor: float | None) -> float | None:
+    """Convert forward-adjusted ATR(14) to raw-price scale when adj_factor deviates from 1.0."""
+    if atr_14 is None or not math.isfinite(atr_14):
+        return None
+    if (
+        adj_factor is not None
+        and math.isfinite(adj_factor)
+        and adj_factor > 0.0
+        and abs(adj_factor - 1.0) > 0.01
+    ):
+        return atr_14 / adj_factor
+    return atr_14
+
+
 def evaluate_benchmarks(
     benchmark_frames: dict[str, pd.DataFrame | None],
     benchmarks: list[BenchmarkSpec],
@@ -137,6 +151,7 @@ def _evaluate_single_day(
     rg: RiskGroupParams,
     config: MarketConfig,
     holding: HoldingInfo | None = None,
+    allow_ma200_fallback: bool = True,
 ) -> tuple[str, list[str], list[str], bool]:
     """Evaluate a single trading day strictly without lookahead (v2 structural swing rules).
 
@@ -246,35 +261,33 @@ def _evaluate_single_day(
                 f"连续{req_days}日低于 MA200*{params.ma200_exit_mult:.2f}，但 MA20 ({ma20:.2f}) >= MA60 ({ma60:.2f})，暂不触发破位离场"
             )
 
-    if holding is not None:
-        ref_price = price_raw
-        price_label = "原始价"
+    if holding is not None and price_raw is not None:
+        atr_14_raw = scale_atr_to_raw(atr_14, adj_factor)
         if (
-            adj_factor is not None
+            atr_14 is not None
+            and atr_14_raw is not None
+            and adj_factor is not None
+            and adj_factor > 0.0
             and abs(adj_factor - 1.0) > 0.01
-            and adj_close is not None
         ):
-            ref_price = adj_close
-            price_label = "前复权价(因最新日复权系数偏离1.0)"
             warning_msg = (
                 f"最新日复权系数 adj_factor={adj_factor:.4f} 偏离 1.0，"
-                "持仓止损改用前复权价对齐 ATR 量纲"
+                f"持仓 ATR 止损已按原始价量纲换算 (ATR14_raw={atr_14_raw:.2f})"
             )
             logger.warning(warning_msg)
             scale_notes.append(warning_msg)
 
-        if ref_price is not None:
-            if holding.custom_stop is not None and ref_price <= holding.custom_stop:
+        if holding.custom_stop is not None and price_raw <= holding.custom_stop:
+            risk_reasons.append(
+                f"持仓触发自定义止损: 原始价 {price_raw:.2f} <= custom_stop {holding.custom_stop:.2f}"
+            )
+        if atr_14_raw is not None:
+            atr_stop = holding.avg_cost - params.holding_atr_stop_mult * atr_14_raw
+            if price_raw <= atr_stop:
                 risk_reasons.append(
-                    f"持仓触发自定义止损: {price_label} {ref_price:.2f} <= custom_stop {holding.custom_stop:.2f}"
+                    f"持仓触发 ATR 止损: 原始价 {price_raw:.2f} <= "
+                    f"avg_cost({holding.avg_cost:.2f}) - {params.holding_atr_stop_mult:.1f}*ATR14_raw({atr_14_raw:.2f}) = {atr_stop:.2f}"
                 )
-            if atr_14 is not None:
-                atr_stop = holding.avg_cost - params.holding_atr_stop_mult * atr_14
-                if ref_price <= atr_stop:
-                    risk_reasons.append(
-                        f"持仓触发 ATR 止损: {price_label} {ref_price:.2f} <= "
-                        f"avg_cost({holding.avg_cost:.2f}) - {params.holding_atr_stop_mult:.1f}*ATR14({atr_14:.2f}) = {atr_stop:.2f}"
-                    )
 
     if risk_reasons:
         return STATE_RISK_EXIT, risk_reasons + scale_notes, risk_unmet, False
@@ -347,10 +360,13 @@ def _evaluate_single_day(
                         f"MA60 ({ma60:.2f}) 尚未站稳 MA200*{params.ma200_left_min_mult:.2f} ({min_ma200:.2f})"
                     )
             stage2_ok = ma60_rising and close_above_200 and ma60_above_200
-        else:
+        elif allow_ma200_fallback:
             stage2_ok = ma60_rising
             if stage2_ok:
                 stage2_reasons.append("MA200 缺失，按 MA60 上行斜率确认中期趋势")
+        else:
+            stage2_ok = False
+            stage2_unmet.append("MA200 预热期数据不足（仅次新股允许 MA60 斜率兜底）")
 
     # --- 3. RIGHT_BUY (v2: Stage-2 uptrend pullback reversal confirmation, no chasing) ---
     lookback = params.right_buy_lookback_days
@@ -580,7 +596,7 @@ def _evaluate_single_day(
         )
     if not left_ma20_struct_ok and ma20 is not None and ma60 is not None:
         left_unmet_parts.append(
-            f"短期均线未呈多头排列 (MA20 {ma20:.2f} < MA60 {ma60:.2f})"
+            f"短期均线未呈多头排列 (MA20 {ma20:.2f} < MA60*0.99 {ma60 * 0.99:.2f})"
         )
     if not below_ma20 and adj_close is not None and ma20 is not None:
         left_unmet_parts.append(f"股价未回调至MA20下方 ({adj_close:.2f} >= {ma20:.2f})")
@@ -833,6 +849,10 @@ def evaluate_stock_signals(
     last_unmet: list[str] = []
     last_is_overbought = False
 
+    # Only truly short-history listings (where MA200 never becomes available) may fall back to MA60 slope.
+    # Mature stocks must wait until MA200 finishes warming up instead of emitting cold-start buy signals.
+    allow_ma200_fallback = not bool(ind_df["ma200"].notna().any())
+
     for i in range(start_idx, n):
         day_holding = holding if i == n - 1 else None
         st, reasons, unmet, is_ob = _evaluate_single_day(
@@ -843,6 +863,7 @@ def evaluate_stock_signals(
             rg=rg,
             config=config,
             holding=day_holding,
+            allow_ma200_fallback=allow_ma200_fallback,
         )
         dt_str = pd.Timestamp(ind_df.index[i]).strftime("%Y-%m-%d")
         state_history.append((dt_str, st))

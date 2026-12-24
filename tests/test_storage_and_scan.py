@@ -7,12 +7,14 @@ import json
 import math
 from pathlib import Path
 import shutil
+import time
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from core.models import MarketConfig, StockSpec
+from core.models import BaseMarketAdapter, FetchedHistory, MarketConfig, StockSpec
+from core.notify import DeliveryResult
 from core.signals import FLAG_FETCH_FAILED
 from core.storage import (
     BatchFetchFailedError,
@@ -22,7 +24,7 @@ from core.storage import (
 )
 from markets.hk.adapter import HKMarketAdapter
 from markets.us.adapter import USMarketAdapter
-from scripts.scan import run_scan
+from scripts.scan import EXIT_CODE_NOTIFY_FAILED, run_scan
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -243,3 +245,325 @@ def test_us_and_hk_adapters_meta_contracts(monkeypatch: pytest.MonkeyPatch) -> N
         "lot_size_verified": True,
         "min_lot_cost": 6250.0,
     }
+
+
+def _build_risk_exit_bars(n: int = 215) -> list[dict[str, object]]:
+    """Build bars whose last 2 closes trigger RISK_EXIT (below MA200*0.97 with MA60<MA200)."""
+    dates = pd.bdate_range("2026-02-02", periods=n)
+    prices = [110.0] * 140 + [98.0] * 73 + [90.0, 89.0]
+    bars: list[dict[str, object]] = []
+    for ts, price in zip(dates, prices):
+        bars.append(
+            {
+                "date": ts.strftime("%Y-%m-%d"),
+                "open": round(price * 1.002, 4),
+                "high": round(price * 1.006, 4),
+                "low": round(price * 0.994, 4),
+                "close": round(price, 4),
+                "adj_close": round(price, 4),
+                "volume": 1_000_000,
+            }
+        )
+    return bars
+
+
+def test_unconfigured_channels_preserve_cooldown_and_failed_delivery_returns_exit_3(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repo = _prepare_temp_repo(tmp_path)
+    watchlist = json.loads((repo / "markets/us/watchlist.json").read_text(encoding="utf-8"))
+    tickers_payload: dict[str, object] = {
+        b["ticker"]: {"bars": _build_fixture_bars(215, 500.0)} for b in watchlist["benchmarks"]
+    }
+    for s in watchlist["stocks"]:
+        tickers_payload[s["ticker"]] = {"bars": _build_risk_exit_bars(215)}
+
+    fixture = tmp_path / "risk_exit_us.json"
+    fixture.write_text(
+        json.dumps({"as_of_utc": "2026-12-23T22:00:00Z", "tickers": tickers_payload}),
+        encoding="utf-8",
+    )
+
+    for var in ("WECHAT_WORK_WEBHOOK_URL", "SERVERCHAN_SENDKEY", "BARK_URL", "NOTIFY_ON_EMPTY"):
+        monkeypatch.delenv(var, raising=False)
+
+    # 1) No channels configured -> exit 0, snapshot written, cooldown NOT consumed.
+    rc_unconf = run_scan(
+        market="us", dry_run=False, force=True, offline_fixture=fixture, repo_root=repo
+    )
+    assert rc_unconf == 0
+    state_after_unconf = json.loads((repo / "state/us_notify_state.json").read_text(encoding="utf-8"))
+    assert state_after_unconf["NVDA"]["last_seen_state"] == "RISK_EXIT"
+    assert "last_notified_date" not in state_after_unconf["NVDA"]
+
+    # 2) Channel configured but all deliveries fail -> exit 3, snapshot still written, cooldown preserved.
+    monkeypatch.setenv("WECHAT_WORK_WEBHOOK_URL", "https://example.com/webhook")
+    monkeypatch.setattr(
+        "scripts.scan.dispatch_notifications",
+        lambda **_kwargs: [DeliveryResult("wechat_work", False, "simulated 500")],
+    )
+    rc_fail = run_scan(
+        market="us", dry_run=False, force=True, offline_fixture=fixture, repo_root=repo
+    )
+    assert rc_fail == EXIT_CODE_NOTIFY_FAILED
+    assert (repo / "public/data/us.json").exists()
+    state_after_fail = json.loads((repo / "state/us_notify_state.json").read_text(encoding="utf-8"))
+    assert "last_notified_date" not in state_after_fail["NVDA"]
+
+    # 3) Channel delivery succeeds -> exit 0 and last_notified_date recorded.
+    monkeypatch.setattr(
+        "scripts.scan.dispatch_notifications",
+        lambda **_kwargs: [DeliveryResult("wechat_work", True, "HTTP 200")],
+    )
+    rc_ok = run_scan(
+        market="us", dry_run=False, force=True, offline_fixture=fixture, repo_root=repo
+    )
+    assert rc_ok == 0
+    state_after_ok = json.loads((repo / "state/us_notify_state.json").read_text(encoding="utf-8"))
+    assert state_after_ok["NVDA"]["last_notified_date"] is not None
+    assert state_after_ok["NVDA"]["last_notified_state"] == "RISK_EXIT"
+
+
+def test_idempotent_skip_for_complete_official_snapshot(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repo = _prepare_temp_repo(tmp_path)
+    us_cfg = MarketConfig.from_dict(
+        json.loads((repo / "markets/us/config.json").read_text(encoding="utf-8"))
+    )
+
+    for var in ("WECHAT_WORK_WEBHOOK_URL", "SERVERCHAN_SENDKEY", "BARK_URL"):
+        monkeypatch.delenv(var, raising=False)
+
+    # Build a synthetic series ending exactly on 2026-07-15 (summer EDT trading day).
+    dates = pd.bdate_range(end="2026-07-15", periods=215)
+    base_df = pd.DataFrame(
+        {
+            "Open": np.linspace(99.5, 119.5, len(dates)),
+            "High": np.linspace(100.5, 120.5, len(dates)),
+            "Low": np.linspace(99.0, 119.0, len(dates)),
+            "Close": np.linspace(100.0, 120.0, len(dates)),
+            "Adj Close": np.linspace(100.0, 120.0, len(dates)),
+            "Volume": np.full(len(dates), 1_000_000.0),
+        },
+        index=dates,
+    )
+
+    class _CountingAdapter(BaseMarketAdapter):
+        def __init__(self, cfg: MarketConfig) -> None:
+            super().__init__(cfg)
+            self.fetch_calls = 0
+
+        def fetch_histories(self, tickers: list[str]) -> dict[str, FetchedHistory]:
+            self.fetch_calls += 1
+            return {tk: FetchedHistory(ticker=tk, df=base_df.copy()) for tk in tickers}
+
+        def build_market_meta(
+            self,
+            stock: StockSpec,
+            price_raw: float | None,
+            extra_meta: dict[str, object] | None = None,
+            offline: bool = False,
+        ) -> dict[str, object]:
+            return {"adr": False, "earnings_date": None}
+
+    adapter = _CountingAdapter(us_cfg)
+
+    # Cron #1 at 20:35 UTC (EDT 16:35, after 16:00 close + 25m buffer).
+    rc1 = run_scan(
+        market="us",
+        dry_run=False,
+        force=False,
+        repo_root=repo,
+        now_utc=datetime(2026, 7, 15, 20, 35, tzinfo=timezone.utc),
+        adapter_override=adapter,
+    )
+    assert rc1 == 0
+    assert adapter.fetch_calls == 1
+    snap_first = (repo / "public/data/us.json").read_text(encoding="utf-8")
+
+    # Cron #2 at 21:35 UTC (1 hour later, same expected_session 2026-07-15) -> idempotently skipped!
+    rc2 = run_scan(
+        market="us",
+        dry_run=False,
+        force=False,
+        repo_root=repo,
+        now_utc=datetime(2026, 7, 15, 21, 35, tzinfo=timezone.utc),
+        adapter_override=adapter,
+    )
+    assert rc2 == 0
+    assert adapter.fetch_calls == 1
+    assert (repo / "public/data/us.json").read_text(encoding="utf-8") == snap_first
+
+    # --force bypasses idempotent skip and refreshes snapshot.
+    rc3 = run_scan(
+        market="us",
+        dry_run=False,
+        force=True,
+        repo_root=repo,
+        now_utc=datetime(2026, 7, 15, 21, 35, tzinfo=timezone.utc),
+        adapter_override=adapter,
+    )
+    assert rc3 == 0
+    assert adapter.fetch_calls == 2
+
+    # Pre-close intraday snapshot with matching as_of MUST NOT trigger idempotent skip after close.
+    intraday_snap = json.loads((repo / "public/data/us.json").read_text(encoding="utf-8"))
+    intraday_snap["generated_at_utc"] = "2026-07-15T15:00:00Z"  # 11:00 EDT (intraday < 20:25Z)
+    (repo / "public/data/us.json").write_text(json.dumps(intraday_snap), encoding="utf-8")
+    rc4 = run_scan(
+        market="us",
+        dry_run=False,
+        force=False,
+        repo_root=repo,
+        now_utc=datetime(2026, 7, 15, 20, 35, tzinfo=timezone.utc),
+        adapter_override=adapter,
+    )
+    assert rc4 == 0
+    assert adapter.fetch_calls == 3
+
+
+def test_idempotent_run_retries_pending_notification_failure(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """When cron #1 writes a complete snapshot but push fails (exit 3), cron #2 must retry push."""
+    repo = _prepare_temp_repo(tmp_path)
+    us_cfg = MarketConfig.from_dict(
+        json.loads((repo / "markets/us/config.json").read_text(encoding="utf-8"))
+    )
+
+    dates = pd.bdate_range(end="2026-07-15", periods=215)
+    prices = [110.0] * 140 + [98.0] * 73 + [90.0, 89.0]
+    exit_df = pd.DataFrame(
+        {
+            "Open": [p * 1.002 for p in prices],
+            "High": [p * 1.006 for p in prices],
+            "Low": [p * 0.994 for p in prices],
+            "Close": prices,
+            "Adj Close": prices,
+            "Volume": np.full(len(dates), 1_000_000.0),
+        },
+        index=dates,
+    )
+
+    class _RiskExitAdapter(BaseMarketAdapter):
+        def __init__(self, cfg: MarketConfig) -> None:
+            super().__init__(cfg)
+            self.fetch_calls = 0
+
+        def fetch_histories(self, tickers: list[str]) -> dict[str, FetchedHistory]:
+            self.fetch_calls += 1
+            return {tk: FetchedHistory(ticker=tk, df=exit_df.copy()) for tk in tickers}
+
+        def build_market_meta(
+            self,
+            stock: StockSpec,
+            price_raw: float | None,
+            extra_meta: dict[str, object] | None = None,
+            offline: bool = False,
+        ) -> dict[str, object]:
+            return {"adr": False, "earnings_date": None}
+
+    adapter = _RiskExitAdapter(us_cfg)
+    for var in ("SERVERCHAN_SENDKEY", "BARK_URL", "NOTIFY_ON_EMPTY"):
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setenv("WECHAT_WORK_WEBHOOK_URL", "https://example.com/webhook")
+
+    dispatch_calls: list[bool] = []
+    should_succeed = {"ok": False}
+
+    def _fake_dispatch(**_kwargs: object) -> list[DeliveryResult]:
+        dispatch_calls.append(should_succeed["ok"])
+        return [DeliveryResult("wechat_work", should_succeed["ok"], "simulated")]
+
+    monkeypatch.setattr("scripts.scan.dispatch_notifications", _fake_dispatch)
+
+    # Cron #1 (20:35 UTC): fetches data, writes snapshot, push fails -> exit 3 with pending retry flag.
+    rc1 = run_scan(
+        market="us",
+        dry_run=False,
+        force=False,
+        repo_root=repo,
+        now_utc=datetime(2026, 7, 15, 20, 35, tzinfo=timezone.utc),
+        adapter_override=adapter,
+    )
+    assert rc1 == EXIT_CODE_NOTIFY_FAILED
+    assert adapter.fetch_calls == 1
+    assert dispatch_calls == [False]
+    st1 = json.loads((repo / "state/us_notify_state.json").read_text(encoding="utf-8"))
+    assert st1["_meta"]["pending_retry_as_of"] == "2026-07-15"
+    assert "last_notified_date" not in st1["NVDA"]
+
+    # Cron #2 (21:35 UTC) while webhook is STILL down -> reuses complete snapshot, retries push, still returns 3!
+    rc2 = run_scan(
+        market="us",
+        dry_run=False,
+        force=False,
+        repo_root=repo,
+        now_utc=datetime(2026, 7, 15, 21, 35, tzinfo=timezone.utc),
+        adapter_override=adapter,
+    )
+    assert rc2 == EXIT_CODE_NOTIFY_FAILED
+    assert adapter.fetch_calls == 1
+    assert dispatch_calls == [False, False]
+
+    # Re-run once webhook recovers -> reuses snapshot, delivers push, clears pending flag, returns 0!
+    should_succeed["ok"] = True
+    rc3 = run_scan(
+        market="us",
+        dry_run=False,
+        force=False,
+        repo_root=repo,
+        now_utc=datetime(2026, 7, 15, 21, 45, tzinfo=timezone.utc),
+        adapter_override=adapter,
+    )
+    assert rc3 == 0
+    assert adapter.fetch_calls == 1
+    assert dispatch_calls == [False, False, True]
+    st3 = json.loads((repo / "state/us_notify_state.json").read_text(encoding="utf-8"))
+    assert "_meta" not in st3
+    assert st3["NVDA"]["last_notified_date"] == "2026-07-15"
+
+    # Subsequent duplicate run after recovery -> cleanly idempotent skip (no fetch, no push).
+    rc4 = run_scan(
+        market="us",
+        dry_run=False,
+        force=False,
+        repo_root=repo,
+        now_utc=datetime(2026, 7, 15, 22, 0, tzinfo=timezone.utc),
+        adapter_override=adapter,
+    )
+    assert rc4 == 0
+    assert adapter.fetch_calls == 1
+    assert len(dispatch_calls) == 3
+
+
+def test_us_adapter_earnings_timeout_daemon_and_circuit_breaker(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    us_cfg = MarketConfig.from_dict(
+        json.loads((REPO_ROOT / "markets/us/config.json").read_text(encoding="utf-8"))
+    )
+    adapter = USMarketAdapter(
+        us_cfg, earnings_timeout=0.05, max_consecutive_earnings_timeouts=2
+    )
+    calls: list[str] = []
+
+    def _hang(ticker: str) -> str | None:
+        calls.append(ticker)
+        time.sleep(0.5)
+        return "2027-01-01"
+
+    monkeypatch.setattr(adapter, "_fetch_earnings_date_sync", _hang)
+
+    assert adapter.fetch_earnings_date("NVDA") is None
+    assert adapter.fetch_earnings_date("AMD") is None
+    # 3rd ticker must trip circuit breaker immediately without invoking _hang again.
+    t0 = time.monotonic()
+    assert adapter.fetch_earnings_date("AVGO") is None
+    elapsed = time.monotonic() - t0
+    assert calls == ["NVDA", "AMD"]
+    assert elapsed < 0.04

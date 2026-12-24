@@ -24,7 +24,6 @@
     "ma200_left_min_mult": 0.98,
     "ma60_slope_lookback_days": 5,
     "ma60_slope_min_pct": 0.0,
-    "left_buy_min_conditions": 2,
     "left_buy_ma60_floor_mult": 0.98,
     "left_buy_require_ma20_ge_ma60": false,
     "left_buy_anti_waterfall_drop_pct": -2.5,

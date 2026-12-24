@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from copy import deepcopy
 from datetime import date, datetime, timezone
 import importlib
 import json
@@ -33,6 +34,7 @@ from core.notify import (
     dispatch_notifications,
     evaluate_notifications,
     format_console_report,
+    has_configured_channels,
 )
 from core.signals import (
     FLAG_FETCH_FAILED,
@@ -40,6 +42,7 @@ from core.signals import (
     STATE_NEUTRAL,
     evaluate_benchmarks,
     evaluate_stock_signals,
+    scale_atr_to_raw,
 )
 from core.storage import (
     BatchFetchFailedError,
@@ -52,6 +55,11 @@ logger = logging.getLogger(__name__)
 
 SCHEMA_VERSION = "0.1"
 SUPPORTED_MARKETS = ("us", "hk")
+EXIT_CODE_OK = 0
+EXIT_CODE_BATCH_FAILED = 2
+EXIT_CODE_NOTIFY_FAILED = 3
+NOTIFY_META_KEY = "_meta"
+PENDING_RETRY_KEY = "pending_retry_as_of"
 
 
 def _load_json(path: Path) -> Any:
@@ -162,13 +170,15 @@ def _build_holding_output(
     price_raw: float | None,
     atr_14: float | None,
     config: MarketConfig,
+    adj_factor: float | None = None,
 ) -> dict[str, Any] | None:
     if base_holding is None:
         return None
 
+    atr_14_raw = scale_atr_to_raw(atr_14, adj_factor)
     atr_stop: float | None = None
-    if atr_14 is not None:
-        atr_stop = base_holding.avg_cost - config.signal_params.holding_atr_stop_mult * atr_14
+    if atr_14_raw is not None:
+        atr_stop = base_holding.avg_cost - config.signal_params.holding_atr_stop_mult * atr_14_raw
 
     pnl_pct: float | None = None
     if price_raw is not None and base_holding.avg_cost > 0:
@@ -183,6 +193,162 @@ def _build_holding_output(
         unrealized_pnl_pct=pnl_pct,
     )
     return enriched.to_dict()
+
+
+def _parse_utc_iso(raw: Any) -> datetime | None:
+    if not isinstance(raw, str) or not raw.strip():
+        return None
+    try:
+        parsed = datetime.fromisoformat(raw.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        return parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def _clear_pending_retry(state: dict[str, Any]) -> dict[str, Any]:
+    cleaned = deepcopy(state) if state else {}
+    meta = cleaned.get(NOTIFY_META_KEY)
+    if isinstance(meta, dict):
+        meta = dict(meta)
+        meta.pop(PENDING_RETRY_KEY, None)
+        if meta:
+            cleaned[NOTIFY_META_KEY] = meta
+        else:
+            cleaned.pop(NOTIFY_META_KEY, None)
+    return cleaned
+
+
+def _mark_pending_retry(state: dict[str, Any], as_of_str: str) -> dict[str, Any]:
+    marked = deepcopy(state) if state else {}
+    meta = dict(marked.get(NOTIFY_META_KEY) or {})
+    meta[PENDING_RETRY_KEY] = as_of_str
+    marked[NOTIFY_META_KEY] = meta
+    return marked
+
+
+def _has_pending_notify_retry(notify_state: dict[str, Any], expected_session: date) -> bool:
+    if not isinstance(notify_state, dict):
+        return False
+    meta = notify_state.get(NOTIFY_META_KEY)
+    if not isinstance(meta, dict):
+        return False
+    return meta.get(PENDING_RETRY_KEY) == expected_session.isoformat()
+
+
+def _build_seen_only_state(
+    base_state: dict[str, Any],
+    items: list[dict[str, Any]],
+    as_of_str: str,
+    *,
+    pending_retry_as_of: str | None = None,
+) -> dict[str, Any]:
+    """Update last_seen_* fields while preserving previous last_notified_* timestamps."""
+    safe_state: dict[str, Any] = _clear_pending_retry(base_state)
+    for item in items:
+        if FLAG_FETCH_FAILED in (item.get("flags") or []):
+            continue
+        tk = str(item["ticker"])
+        prev_rec = dict(safe_state.get(tk) or {})
+        prev_rec["last_seen_date"] = as_of_str
+        prev_rec["last_seen_state"] = item.get("state")
+        safe_state[tk] = prev_rec
+    if pending_retry_as_of:
+        safe_state = _mark_pending_retry(safe_state, pending_retry_as_of)
+    return safe_state
+
+
+def _is_existing_snapshot_complete(
+    prev_snapshot: dict[str, Any],
+    expected_session: date,
+    watchlist: Watchlist,
+    allowed_after_utc: datetime | None = None,
+) -> bool:
+    """Return True if prev_snapshot already cleanly covers expected_session post-close for all tickers."""
+    if not isinstance(prev_snapshot, dict):
+        return False
+    if prev_snapshot.get("as_of") != expected_session.isoformat():
+        return False
+
+    if allowed_after_utc is not None:
+        gen_dt = _parse_utc_iso(prev_snapshot.get("generated_at_utc"))
+        if gen_dt is None or gen_dt < allowed_after_utc.astimezone(timezone.utc):
+            return False
+
+    prev_items = prev_snapshot.get("items")
+    if not isinstance(prev_items, list) or len(prev_items) != len(watchlist.stocks):
+        return False
+    expected_tickers = {s.ticker for s in watchlist.stocks}
+    prev_tickers = {str(it.get("ticker")) for it in prev_items if isinstance(it, dict)}
+    if prev_tickers != expected_tickers:
+        return False
+    if any(FLAG_FETCH_FAILED in (it.get("flags") or []) for it in prev_items):
+        return False
+
+    prev_benches = prev_snapshot.get("benchmarks")
+    if not isinstance(prev_benches, list) or len(prev_benches) != len(watchlist.benchmarks):
+        return False
+    expected_benches = {b.ticker for b in watchlist.benchmarks}
+    prev_bench_tickers = {str(b.get("ticker")) for b in prev_benches if isinstance(b, dict)}
+    if prev_bench_tickers != expected_benches:
+        return False
+    if any(b.get("fetch_failed") for b in prev_benches):
+        return False
+
+    return True
+
+
+def _dispatch_and_persist_notify_state(
+    *,
+    snapshot: dict[str, Any],
+    items: list[dict[str, Any]],
+    as_of_str: str,
+    decisions: list[Any],
+    notify_state: dict[str, Any],
+    updated_notify_state: dict[str, Any],
+    state_path: Path,
+    config: MarketConfig,
+) -> int:
+    """Dispatch external notifications (if configured) and persist cooldown/retry state."""
+    to_notify = [d for d in decisions if d.should_notify]
+    if not has_configured_channels():
+        logger.info(
+            "[%s] No external notification channels configured; updating last_seen_* only without consuming cooldown",
+            config.market,
+        )
+        atomic_write_json(state_path, _build_seen_only_state(notify_state, items, as_of_str))
+        return EXIT_CODE_OK
+
+    deliveries = dispatch_notifications(
+        snapshot=snapshot,
+        decisions=decisions,
+        config=config,
+        dry_run=False,
+    )
+    if deliveries and not any(d.success for d in deliveries):
+        logger.error(
+            "[%s] All external notification channels failed; marking pending retry and preserving cooldown",
+            config.market,
+        )
+        atomic_write_json(
+            state_path,
+            _build_seen_only_state(
+                notify_state,
+                items,
+                as_of_str,
+                pending_retry_as_of=as_of_str,
+            ),
+        )
+        return EXIT_CODE_NOTIFY_FAILED
+
+    if to_notify and not deliveries:
+        atomic_write_json(state_path, _build_seen_only_state(notify_state, items, as_of_str))
+        return EXIT_CODE_OK
+
+    atomic_write_json(state_path, _clear_pending_retry(updated_notify_state))
+    logger.info("[%s] Updated notify state at %s", config.market, state_path)
+    return EXIT_CODE_OK
 
 
 def _build_failed_item(
@@ -306,7 +472,74 @@ def run_scan(
     if not guard.allowed:
         logger.info("[%s] Guard blocked run: %s", config.market, guard.reason)
         print(f"[{config.market}] 未到收盘后可落盘窗口，安全退出：{guard.reason}")
-        return 0
+        return EXIT_CODE_OK
+
+    data_dir = root / "public" / "data"
+    snapshot_path = data_dir / f"{market_slug}.json"
+    prev_snapshot = load_json_if_exists(snapshot_path, default={}) or {}
+    state_path = root / "state" / f"{market_slug}_notify_state.json"
+    notify_state = load_json_if_exists(state_path, default={}) or {}
+
+    # 1b. Idempotent skip for official scheduled runs when today's clean post-close snapshot already
+    # exists (prevents redundant Yahoo fetches and duplicate commits during DST dual-cron overlap).
+    # If a previous run for this session failed external push delivery (pending retry), reuse the
+    # complete snapshot to retry notifications instead of skipping with exit 0.
+    if (
+        not force
+        and not dry_run
+        and not no_write
+        and offline_fixture is None
+        and guard.expected_session is not None
+        and _is_existing_snapshot_complete(
+            prev_snapshot,
+            guard.expected_session,
+            watchlist,
+            allowed_after_utc=guard.allowed_after_utc,
+        )
+    ):
+        if _has_pending_notify_retry(notify_state, guard.expected_session):
+            logger.info(
+                "[%s] Clean snapshot for %s exists with pending notification retry; retrying push",
+                config.market,
+                guard.expected_session.isoformat(),
+            )
+            prev_items = prev_snapshot.get("items") or []
+            prev_as_of = str(prev_snapshot.get("as_of") or guard.expected_session.isoformat())
+            retry_decisions, retry_updated_state = evaluate_notifications(
+                items=prev_items,
+                as_of=prev_as_of,
+                notify_state=notify_state,
+                config=config,
+            )
+            print(
+                format_console_report(
+                    snapshot=prev_snapshot,
+                    decisions=retry_decisions,
+                    config=config,
+                    dry_run=False,
+                )
+            )
+            return _dispatch_and_persist_notify_state(
+                snapshot=prev_snapshot,
+                items=prev_items,
+                as_of_str=prev_as_of,
+                decisions=retry_decisions,
+                notify_state=notify_state,
+                updated_notify_state=retry_updated_state,
+                state_path=state_path,
+                config=config,
+            )
+
+        logger.info(
+            "[%s] Clean snapshot for %s already exists; skipping duplicate scheduled run",
+            config.market,
+            guard.expected_session.isoformat(),
+        )
+        print(
+            f"[{config.market}] 交易日 {guard.expected_session.isoformat()} "
+            "正式快照已存在且无失败标的，幂等跳过重复扫描。"
+        )
+        return EXIT_CODE_OK
 
     adapter = adapter_override or _load_adapter(market_slug, config)
 
@@ -379,7 +612,7 @@ def run_scan(
             f"[{config.market}] 错误：全部 {len(watchlist.stocks)} 只标的抓取失败，"
             "禁止覆写原有快照。"
         )
-        return 2
+        return EXIT_CODE_BATCH_FAILED
 
     as_of_date = max(latest_dates)
     as_of_str = as_of_date.isoformat()
@@ -391,10 +624,7 @@ def run_scan(
     else:
         expected_session = as_of_date
 
-    # 5. Load previous snapshot for single-ticker failure carry-forward.
-    data_dir = root / "public" / "data"
-    snapshot_path = data_dir / f"{market_slug}.json"
-    prev_snapshot = load_json_if_exists(snapshot_path, default={}) or {}
+    # 5. Prepare previous items map for single-ticker failure carry-forward.
     prev_items_map: dict[str, dict[str, Any]] = {
         str(item["ticker"]): item
         for item in (prev_snapshot.get("items") or [])
@@ -425,6 +655,7 @@ def run_scan(
 
         last = ind_df.iloc[-1]
         price_raw = _opt_float(last.get("close_raw"))
+        adj_factor = _opt_float(last.get("adj_factor"))
         daily_change_pct = _opt_float(last.get("daily_change_pct"))
         atr_14 = _opt_float(last.get("atr_14"))
 
@@ -480,7 +711,9 @@ def run_scan(
                 "flags": evaluation.flags,
                 "metrics": metrics.to_dict(),
                 "market_meta": market_meta,
-                "holding": _build_holding_output(base_holding, price_raw, atr_14, config),
+                "holding": _build_holding_output(
+                    base_holding, price_raw, atr_14, config, adj_factor=adj_factor
+                ),
                 "chart_path": f"charts/{market_slug}/{stock.ticker}.json",
                 "chart_markers": evaluation.chart_markers,
                 "backtest": evaluation.backtest,
@@ -499,8 +732,6 @@ def run_scan(
     }
 
     # 7. Evaluate notification cooldown and render console preview.
-    state_path = root / "state" / f"{market_slug}_notify_state.json"
-    notify_state = load_json_if_exists(state_path, default={}) or {}
     decisions, updated_notify_state = evaluate_notifications(
         items=items,
         as_of=as_of_str,
@@ -531,41 +762,28 @@ def run_scan(
         )
     except BatchFetchFailedError as exc:
         logger.error("[%s] %s", config.market, exc)
-        return 2
+        return EXIT_CODE_BATCH_FAILED
 
     logger.info("[%s] Wrote snapshot to %s (%d charts)", config.market, written_path, len(charts))
 
     if not dry_run:
-        deliveries = dispatch_notifications(
+        return _dispatch_and_persist_notify_state(
             snapshot=snapshot,
+            items=items,
+            as_of_str=as_of_str,
             decisions=decisions,
+            notify_state=notify_state,
+            updated_notify_state=updated_notify_state,
+            state_path=state_path,
             config=config,
-            dry_run=False,
-        )
-        if deliveries and not any(d.success for d in deliveries):
-            logger.warning(
-                "[%s] All external notification channels failed; preserving previous notify timestamps for retry",
-                config.market,
-            )
-            safe_state = dict(notify_state)
-            for item in items:
-                tk = str(item["ticker"])
-                prev_rec = dict(safe_state.get(tk) or {})
-                prev_rec["last_seen_date"] = as_of_str
-                prev_rec["last_seen_state"] = item.get("state")
-                safe_state[tk] = prev_rec
-            atomic_write_json(state_path, safe_state)
-        else:
-            atomic_write_json(state_path, updated_notify_state)
-            logger.info("[%s] Updated notify state at %s", config.market, state_path)
-    else:
-        logger.info(
-            "[%s] --dry-run active; state file %s was NOT modified",
-            config.market,
-            state_path,
         )
 
-    return 0
+    logger.info(
+        "[%s] --dry-run active; state file %s was NOT modified",
+        config.market,
+        state_path,
+    )
+    return EXIT_CODE_OK
 
 
 def build_parser() -> argparse.ArgumentParser:

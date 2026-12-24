@@ -6,8 +6,8 @@
   <title>Stock Swing Radar · 美港股板块龙头波段雷达</title>
   <link rel="stylesheet" href="./assets/styles.css" />
   <script
-    src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"
-    onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js';"
+    src="./assets/lightweight-charts.standalone.production.js"
+    onerror="this.onerror=null;this.src='https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js';"
   ></script>
 </head>
 <body>
@@ -200,11 +200,11 @@
         </div>
         <div class="guide-item">
           <span class="state-badge state-RIGHT_BUY">右侧买点</span>
-          <p>多头排列回调后放量企稳：美股站上 <strong>MA10</strong> 且 MA5 拐头、MA20 乖离 ≤ 4.5%；港股收紧为站上 <strong>MA20</strong> 且 MA20 走平向上、乖离 ≤ 3%、单日涨幅 ≤ 4.5%（过滤港股“拉高一日游”）。</p>
+          <p>多头排列回调后放量企稳（量比 ≥ 1.2、RSI ≥ 54、强势阳线）：美股站上 <strong>MA10</strong>（或 MA5 金叉 MA10）且 MA5 拐头、MA20 乖离 ≤ 4.5%；港股收紧为站上 <strong>MA20</strong> 且 MA5/MA20 均走平向上、乖离 ≤ 3%、单日涨幅 ≤ 4.5%（过滤港股“拉高一日游”）。</p>
         </div>
         <div class="guide-item">
           <span class="state-badge state-LEFT_BUY">左侧买点</span>
-          <p>多头上升趋势（MA60 向上且站稳 MA200）回调至 MA20 下方、位置到位且 RSI 降温（防守 ≤ 41 / 成长 ≤ 38）、无恐慌砸盘。美股额外要求守住 MA60 × 0.98 支撑底线；港股要求 MA20 ≥ MA60 多头结构。</p>
+          <p>多头上升趋势（MA60 向上且站稳 MA200）回调至 MA20 下方、位置到位且 RSI 降温（防守 ≤ 41 / 成长 ≤ 38）、无恐慌砸盘。美股额外要求守住 MA60 × 0.98 支撑底线；港股要求 MA20 ≥ MA60 × 0.99（允许 1% 容差）的多头结构。</p>
         </div>
         <div class="guide-item">
           <span class="state-badge state-WATCH_PULLBACK">回调观察</span>

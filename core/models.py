@@ -40,7 +40,6 @@ class SignalParams:
     ma200_left_min_mult: float
     ma60_slope_lookback_days: int
     ma60_slope_min_pct: float
-    left_buy_min_conditions: int
     right_buy_lookback_days: int
     right_buy_vol_ratio_min: float
     watch_rsi_max: float
@@ -76,7 +75,6 @@ class SignalParams:
             ma200_left_min_mult=float(data["ma200_left_min_mult"]),
             ma60_slope_lookback_days=int(data.get("ma60_slope_lookback_days", 5)),
             ma60_slope_min_pct=float(data.get("ma60_slope_min_pct", 0.0)),
-            left_buy_min_conditions=int(data["left_buy_min_conditions"]),
             right_buy_lookback_days=int(data["right_buy_lookback_days"]),
             right_buy_vol_ratio_min=float(data["right_buy_vol_ratio_min"]),
             watch_rsi_max=float(data["watch_rsi_max"]),

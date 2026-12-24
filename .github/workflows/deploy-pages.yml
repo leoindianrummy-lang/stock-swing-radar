@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure' }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -31,15 +31,45 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_branch || github.ref_name }}
+          fetch-depth: 0
+
+      - name: Check whether public/ changed
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          WORKFLOW_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [ "${EVENT_NAME}" != "workflow_run" ]; then
+            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          CURRENT_SHA="$(git rev-parse HEAD)"
+          if [ -z "${WORKFLOW_HEAD_SHA}" ] || [ "${CURRENT_SHA}" = "${WORKFLOW_HEAD_SHA}" ]; then
+            echo "No new commit produced by scan workflow; skipping Pages deploy."
+            echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if git cat-file -e "${WORKFLOW_HEAD_SHA}^{commit}" 2>/dev/null; then
+            if git diff --quiet "${WORKFLOW_HEAD_SHA}" "${CURRENT_SHA}" -- public/; then
+              echo "New commit did not modify public/; skipping Pages deploy."
+              echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "Detected public/ updates between ${WORKFLOW_HEAD_SHA} and ${CURRENT_SHA}; proceeding with deploy."
+          echo "should_deploy=true" >> "$GITHUB_OUTPUT"
 
       - name: Setup Pages
+        if: ${{ steps.changes.outputs.should_deploy == 'true' }}
         uses: actions/configure-pages@v5
 
       - name: Upload static dashboard artifact
+        if: ${{ steps.changes.outputs.should_deploy == 'true' }}
         uses: actions/upload-pages-artifact@v3
         with:
           path: public
 
       - name: Deploy to GitHub Pages
         id: deployment
+        if: ${{ steps.changes.outputs.should_deploy == 'true' }}
         uses: actions/deploy-pages@v4

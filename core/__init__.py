@@ -36,6 +36,8 @@ from core.notify import (
     format_console_report,
     format_markdown_alert,
     format_plain_alert,
+    has_configured_channels,
+    split_wechat_work_markdown,
 )
 from core.signals import (
     FLAG_DATA_STALE,
@@ -56,6 +58,7 @@ from core.signals import (
     compute_signal_backtest,
     evaluate_benchmarks,
     evaluate_stock_signals,
+    scale_atr_to_raw,
 )
 from core.storage import (
     BatchFetchFailedError,
@@ -114,10 +117,13 @@ __all__ = [
     "format_console_report",
     "format_markdown_alert",
     "format_plain_alert",
+    "has_configured_channels",
     "latest_completed_session",
     "load_json_if_exists",
     "prepare_adjusted_ohlcv",
     "sanitize_for_json",
+    "scale_atr_to_raw",
+    "split_wechat_work_markdown",
     "trading_days_between",
     "write_market_snapshot",
 ]

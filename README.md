@@ -3,7 +3,7 @@
 面向波段交易者的**美港股板块龙头技术面回调与买卖点辅助工具**，采用 **“同仓、分治”** 架构：
 
 - **每日自动扫描**：GitHub Actions 在港股收盘后（北京时间 16:30）与美股收盘后（自动适配冬夏令时）定时拉取数据并更新看板，零服务器成本。
-- **交互式 K 线看板**：静态单页部署在 GitHub Pages，支持美/港股切换、大盘状态灯、按信号/板块筛选、180 日 TradingView 交互式 K 线 + `MA20/60/200` + **历史买卖点/离场点标注** + **近 2 年历史信号胜率/回撤体检**。
+- **交互式 K 线看板**：静态单页部署在 GitHub Pages（内置本地 TradingView Lightweight Charts，支持离线/内网服务器直接部署），支持美/港股切换、大盘状态灯、按信号/板块筛选、**近 5 年日/周/月交互式 K 线** + **`MA5/10/20/30/60/120/200`** + **历史买卖点/离场点标注** + **近 5 年历史信号胜率/回撤体检**。
 - **低打扰手机推送**：支持企业微信群机器人、Server酱（Turbo / Server酱³）、Bark，3 个交易日防刷屏冷却，新买点/风控离场可立即突破冷却，无信号不打扰。
 - **`core/` 零市场硬编码**：所有市场差异（交易日历、币种、时区、阈值、风控组与专属元数据）均通过 `markets/{market}/config.json` 与 `adapter.py` 注入。
 
@@ -20,10 +20,13 @@ stock-swing-radar/
 ├── core/                       # 市场无关核心引擎（零 US/HK 硬编码）
 │   ├── models.py               # 数据模型与 BaseMarketAdapter
 │   ├── indicators.py           # 纯 pandas/numpy 复权与技术指标
-│   ├── signals.py              # 互斥状态机、历史标注与 2 年回溯体检
+│   ├── signals.py              # 互斥状态机、历史标注与 5 年回溯体检
 │   ├── calendar_guard.py       # exchange_calendars 交易日与收盘缓冲守卫
 │   ├── storage.py              # NaN/Inf 递归清洗与原子 JSON 写入
 │   └── notify.py               # 3 日冷却、控制台摘要与微信/Bark 推送
+├── docs/
+│   └── MAKER_CHECKER_REVIEW.md # Maker-Checker 协作规范与项目定制 Review 检查清单
+├── AGENTS.md                   # 项目级工程约束与独立 Review 自动触发规则
 ├── markets/
 │   ├── us/                     # 美股 21 只板块龙头股票池、配置与适配器
 │   └── hk/                     # 港股 17 只板块龙头股票池、配置与适配器
@@ -31,7 +34,7 @@ stock-swing-radar/
 ├── state/                      # 各市场推送去重冷却状态
 ├── public/                     # 静态看板 + 数据快照（直接托管 GitHub Pages）
 │   ├── index.html
-│   ├── assets/{styles.css,app.js}
+│   ├── assets/{styles.css,app.js,lightweight-charts.standalone.production.js}
 │   └── data/{us.json,hk.json,charts/...}
 └── tests/                      # pytest 单元测试
 ```
@@ -94,6 +97,8 @@ python -m http.server 8000 --directory public
 | `--force` | 跳过交易日与收盘后缓冲时间检查（仅本地调试用） |
 | `--offline-fixture <path>` | 从离线 JSON 文件读取测试行情，跳过网络请求 |
 
+> **CLI 退出码约定**：`0` = 正常完成 / 未到收盘窗口安全跳过 / 当日正式快照已存在且无失败标的时幂等跳过；`2` = 全池标的抓取失败（保留旧快照不覆写）；`3` = 行情快照已落盘，但所有已配置外部推送渠道均发送失败（保留上次冷却时间戳以便重试，CI 先提交快照再标红告警）。
+
 ---
 
 ## 三、自定义股票池与可选本地持仓
@@ -118,7 +123,7 @@ python -m http.server 8000 --directory public
 }
 ```
 
-> **除息/拆股成本提醒**：持仓止损采用最新实盘原始价 `price_raw` 与 `custom_stop` / `avg_cost - 2 * atr_14` 比较。高股息红利股除息或拆股后，请按除权除息后的实际成本同步更新 `avg_cost` 与 `custom_stop`。
+> **除息/拆股成本提醒**：持仓止损统一采用最新实盘原始价 `price_raw` 与 `custom_stop` / `avg_cost - 2 * ATR14_raw` 比较（若最新日 `adj_factor` 偏离 `1.0`，系统自动将前复权 `ATR14` 换算为原始价量纲 `ATR14_raw = ATR14 / adj_factor`）。高股息红利股除息或拆股后，请按除权除息后的实际成本同步更新 `avg_cost` 与 `custom_stop`。
 
 ---
 
@@ -126,7 +131,7 @@ python -m http.server 8000 --directory public
 
 - **复权双轨**：`yfinance` 统一传 `auto_adjust=False` 批量拉取；原始收盘价保留为 `price_raw`（用于价格展示及港股 `min_lot_cost = price_raw * lot_size`），以 `adj_factor = Adj Close / Close` 计算前复权 OHLC 用于所有技术指标与 `daily_change_pct`，彻底规避除权/拆股假暴跌。
 - **纯 `pandas`/`numpy` 指标**：
-  - `MA5/10/20/60/200`（前复权简单移动平均）
+  - `MA5/10/20/30/60/120/200`（前复权简单移动平均）
   - `rsi_14`（标准 Wilder 平滑）
   - `atr_14`（标准 Wilder 平滑 14 日真实波幅）
   - `dd_60_pct`：`(adj_close / rolling_60_max_high_adj - 1) * 100`
@@ -136,7 +141,15 @@ python -m http.server 8000 --directory public
   1. `RISK_EXIT`（风控离场）：美股采用“连续 2 日 `< MA200 * 0.97` 且 `MA60 < MA200`”过滤牛市短线假跌破；港股采用“连续 3 日 `< MA200 * 0.97` 且 `MA20 < MA60`”；或触发持仓止损。图表标注引入“重新站回 MA200 才重新武装”机制。
   2. `TAKE_PROFIT`（右侧移动止盈）：先走出主升浪远离 `MA60` 并进入超买区（期间挂 `OVERBOUGHT_RUN`「高位强势·盯止盈线」标签让利润奔跑）；**美股跌破 `MA20` 止盈**（扛过强势洗盘），**港股跌破 `MA10` 止盈**（贴合港股冲高回落）。
   3. `RIGHT_BUY`（右侧买点）：多头趋势回调后放量企稳（`vol_ratio >= 1.2`、`RSI >= 54`、强势阳线）；美股站上 `MA10` 且 `bias_ma20 <= 4.5%`，港股收紧为站上 `MA20` 且 `MA20` 拐头、`bias_ma20 <= 3.0%`、单日涨幅 `<= 4.5%`（过滤港股一日游脉冲）。
-  4. `LEFT_BUY`（左侧买点）：多头趋势回调至 `MA20` 下方、位置到位（回撤区间或触及 `MA60`）、`RSI` 降温（防守 `<= 41` / 成长 `<= 38`）且无恐慌长阴砸盘；美股额外要求守住 `MA60 * 0.98` 底线，港股要求 `MA20 >= MA60`。
+  4. `LEFT_BUY`（左侧买点）：多头趋势回调至 `MA20` 下方、位置到位（回撤区间或触及 `MA60`）、`RSI` 降温（防守 `<= 41` / 成长 `<= 38`）且无恐慌长阴砸盘；美股额外要求守住 `MA60 * 0.98` 底线，港股要求 `MA20 >= MA60 * 0.99`（允许 1% 容差）。成熟标的（历史 `>= 200` 日）在 `MA200` 预热期内不会绕过趋势保护，仅真正次新股（`< 200` 日）允许按 `MA60` 斜率兜底。
   5. `WATCH_PULLBACK`（回调观察）：`< MA20` 且（`RSI <= 45` 或 `dd_60 <= -5%`）。
   6. `NEUTRAL`（中性观望）。
 - **历史信号体检（`backtest`）**：基于近 5 年（约 1,250 个交易日）无未来函数逐日状态序列，与 K 线图（支持日/周/月线与 `MA5/10/20/30/60/120/200`）使用完全一致的 12 交易日去重 + `RISK_EXIT` 重新武装事件流。
+
+---
+
+## 五、工程协作与独立 Review 规范
+
+本项目采用 **Maker-Checker（编写 / 独立复核）** 开发流程：主开发完成方案设计与自测后，直接启动独立只读子 Agent（`Gemini Helium (XHigh)`）对照定制清单执行审查。详见：
+- 完整流程与六大维度检查清单：[docs/MAKER_CHECKER_REVIEW.md](docs/MAKER_CHECKER_REVIEW.md)
+- 仓库级自动加载工作区规则：[AGENTS.md](AGENTS.md)

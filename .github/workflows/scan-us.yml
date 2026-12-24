@@ -4,7 +4,7 @@ on:
   schedule:
     # Summer EDT close 16:00 -> 20:00 UTC (+35m buffer)
     - cron: "35 20 * * 1-5"
-    # Winter EST close 16:00 -> 21:00 UTC (+35m buffer); summer duplicate alerts are deduplicated by state
+    # Winter EST close 16:00 -> 21:00 UTC (+35m buffer); summer duplicate run is idempotently skipped by scan.py
     - cron: "35 21 * * 1-5"
   workflow_dispatch:
     inputs:
@@ -14,7 +14,7 @@ on:
         default: false
         type: boolean
       dry_run:
-        description: "演练模式 (跳过微信推送且不改状态文件)"
+        description: "演练模式 (跳过微信推送、不改状态文件且不提交仓库)"
         required: false
         default: false
         type: boolean
@@ -32,6 +32,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -43,23 +45,34 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Run US market scan
+        id: scan
         env:
           WECHAT_WORK_WEBHOOK_URL: ${{ secrets.WECHAT_WORK_WEBHOOK_URL }}
           SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
           BARK_URL: ${{ secrets.BARK_URL }}
           DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
           NOTIFY_ON_EMPTY: ${{ vars.NOTIFY_ON_EMPTY }}
+          INPUT_FORCE: ${{ inputs.force }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
         run: |
           ARGS="--market us"
-          if [ "${{ inputs.force }}" = "true" ]; then
+          if [ "${INPUT_FORCE}" = "true" ]; then
             ARGS="$ARGS --force"
           fi
-          if [ "${{ inputs.dry_run }}" = "true" ]; then
+          if [ "${INPUT_DRY_RUN}" = "true" ]; then
             ARGS="$ARGS --dry-run"
           fi
+          set +e
           python -m scripts.scan $ARGS
+          SCAN_RC=$?
+          set -e
+          echo "scan_rc=${SCAN_RC}" >> "$GITHUB_OUTPUT"
+          if [ "${SCAN_RC}" -ne 0 ] && [ "${SCAN_RC}" -ne 3 ]; then
+            exit "${SCAN_RC}"
+          fi
 
       - name: Commit updated US data and notify state
+        if: ${{ inputs.dry_run != true && (steps.scan.outputs.scan_rc == '0' || steps.scan.outputs.scan_rc == '3') }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -71,3 +84,9 @@ jobs:
           git commit -m "chore(us): update swing scan snapshot"
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push
+
+      - name: Fail job if external notification delivery failed
+        if: ${{ steps.scan.outputs.scan_rc == '3' }}
+        run: |
+          echo "::error::US snapshot was saved and committed, but all external notification channels failed."
+          exit 1

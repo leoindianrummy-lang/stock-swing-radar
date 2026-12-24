@@ -54,7 +54,7 @@ _REGIME_LABELS: dict[str, str] = {
 }
 
 _FLAG_LABELS: dict[str, str] = {
-    FLAG_OVERBOUGHT_RUN: "高位强势",
+    FLAG_OVERBOUGHT_RUN: "高位强势·盯止盈线",
     FLAG_MARKET_WEAK: "大盘偏弱",
     FLAG_EARNINGS_SOON: "财报临近",
     FLAG_DATA_STALE: "数据滞后",
@@ -62,6 +62,8 @@ _FLAG_LABELS: dict[str, str] = {
 }
 
 _SERVERCHAN3_RE = re.compile(r"^sctp(\d+)t", re.IGNORECASE)
+_WECHAT_WORK_MAX_BYTES = 4096
+_WECHAT_WORK_SAFE_CHUNK_BYTES = 3950
 
 
 @dataclass(frozen=True)
@@ -367,31 +369,164 @@ def format_plain_alert(
     return title, "\n".join(lines)
 
 
+def _truncate_utf8(text: str, max_bytes: int) -> str:
+    if max_bytes <= 0:
+        return ""
+    encoded = text.encode("utf-8")
+    if len(encoded) <= max_bytes:
+        return text
+    suffix = "…"
+    suffix_bytes = suffix.encode("utf-8")
+    if max_bytes < len(suffix_bytes):
+        return encoded[:max_bytes].decode("utf-8", errors="ignore")
+    budget = max_bytes - len(suffix_bytes)
+    cut = encoded[:budget].decode("utf-8", errors="ignore")
+    return cut + suffix
+
+
+def split_wechat_work_markdown(
+    markdown_body: str,
+    max_bytes: int = _WECHAT_WORK_MAX_BYTES,
+) -> list[str]:
+    """Split markdown into UTF-8 byte-bounded chunks strictly within max_bytes (4096B for WeChat Work)."""
+    if max_bytes <= 0:
+        return [""]
+    if len(markdown_body.encode("utf-8")) <= max_bytes:
+        return [markdown_body]
+
+    lines = markdown_body.splitlines()
+    title_line = lines[0] if lines and lines[0].startswith("### ") else ""
+    body_lines = lines[1:] if title_line else lines
+
+    # Group each alert line with its immediately following "> reason" lines.
+    blocks: list[str] = []
+    for line in body_lines:
+        if line.startswith("> ") and blocks:
+            blocks[-1] = blocks[-1] + "\n" + line
+        else:
+            blocks.append(line)
+
+    # Reserve room for a continuation header like "### ... (99/99)\n"
+    safe_limit = min(max_bytes, _WECHAT_WORK_SAFE_CHUNK_BYTES)
+    header_reserve = len(f"{title_line} (99/99)\n".encode("utf-8")) if title_line else len("(99/99)\n".encode("utf-8"))
+    if header_reserve >= safe_limit:
+        # Extremely small max_bytes: drop repeating title prefix so body content still fits cleanly.
+        title_line = ""
+        body_lines = lines
+        blocks = list(lines)
+        header_reserve = len("(99/99)\n".encode("utf-8"))
+    content_budget = max(1, safe_limit - header_reserve)
+
+    raw_chunks: list[list[str]] = []
+    current: list[str] = []
+    current_bytes = 0
+
+    for block in blocks:
+        block_bytes = len(block.encode("utf-8"))
+        if block_bytes > content_budget:
+            if current:
+                raw_chunks.append(current)
+                current = []
+                current_bytes = 0
+            # Split oversized block line-by-line, truncating any single mega-line safely.
+            for subline in block.splitlines():
+                safe_line = _truncate_utf8(subline, content_budget)
+                sl_bytes = len(safe_line.encode("utf-8"))
+                add_bytes = sl_bytes + (1 if current else 0)
+                if current and current_bytes + add_bytes > content_budget:
+                    raw_chunks.append(current)
+                    current = [safe_line]
+                    current_bytes = sl_bytes
+                else:
+                    current.append(safe_line)
+                    current_bytes += add_bytes
+            continue
+
+        add_bytes = block_bytes + (1 if current else 0)
+        if current and current_bytes + add_bytes > content_budget:
+            raw_chunks.append(current)
+            current = [block]
+            current_bytes = block_bytes
+        else:
+            current.append(block)
+            current_bytes += add_bytes
+
+    if current:
+        raw_chunks.append(current)
+
+    total = len(raw_chunks)
+    final_chunks: list[str] = []
+    for idx, chunk_blocks in enumerate(raw_chunks, start=1):
+        body = "\n".join(chunk_blocks).strip("\n")
+        if title_line:
+            header = f"{title_line} ({idx}/{total})" if total > 1 else title_line
+            composed = f"{header}\n{body}" if body else header
+        elif total > 1:
+            composed = f"({idx}/{total})\n{body}"
+        else:
+            composed = body
+        if len(composed.encode("utf-8")) > max_bytes:
+            composed = _truncate_utf8(composed, max_bytes)
+        final_chunks.append(composed)
+
+    return final_chunks
+
+
+def has_configured_channels(env: Mapping[str, str] | None = None) -> bool:
+    """Return True if at least one external push channel env var is configured."""
+    source_env = env if env is not None else os.environ
+    return any(
+        (source_env.get(key) or "").strip()
+        for key in ("WECHAT_WORK_WEBHOOK_URL", "SERVERCHAN_SENDKEY", "BARK_URL")
+    )
+
+
 def send_wechat_work(
     webhook_url: str,
     markdown_body: str,
     timeout: float = 10.0,
     http_post: HttpPostFn = _default_http_post_json,
 ) -> DeliveryResult:
-    payload = {
-        "msgtype": "markdown",
-        "markdown": {"content": markdown_body},
-    }
+    """Send markdown alert to WeChat Work webhook with 4096B chunking (at-least-once on partial failure)."""
+    chunks = split_wechat_work_markdown(markdown_body, max_bytes=_WECHAT_WORK_MAX_BYTES)
+    total = len(chunks)
+    last_status = 200
     try:
-        status, resp_text = http_post(webhook_url, payload, timeout)
-        if status >= 400:
-            return DeliveryResult("wechat_work", False, f"HTTP {status}: {resp_text[:160]}")
-        try:
-            data = json.loads(resp_text)
-            if data.get("errcode", 0) != 0:
+        for idx, chunk in enumerate(chunks, start=1):
+            payload = {
+                "msgtype": "markdown",
+                "markdown": {"content": chunk},
+            }
+            status, resp_text = http_post(webhook_url, payload, timeout)
+            last_status = status
+            if status < 200 or status >= 300:
                 return DeliveryResult(
                     "wechat_work",
                     False,
-                    f"errcode={data.get('errcode')} errmsg={data.get('errmsg')}",
+                    f"chunk {idx}/{total} HTTP {status}: {resp_text[:160]}",
                 )
-        except json.JSONDecodeError:
-            pass
-        return DeliveryResult("wechat_work", True, f"HTTP {status}")
+            try:
+                data = json.loads(resp_text)
+            except json.JSONDecodeError:
+                return DeliveryResult(
+                    "wechat_work",
+                    False,
+                    f"chunk {idx}/{total} HTTP {status} invalid JSON response: {resp_text[:160]}",
+                )
+            if not isinstance(data, dict):
+                return DeliveryResult(
+                    "wechat_work",
+                    False,
+                    f"chunk {idx}/{total} HTTP {status} unexpected JSON type",
+                )
+            if "errcode" not in data or data.get("errcode") != 0:
+                return DeliveryResult(
+                    "wechat_work",
+                    False,
+                    f"chunk {idx}/{total} errcode={data.get('errcode')} errmsg={data.get('errmsg')}",
+                )
+        detail = f"HTTP {last_status} ({total} chunks)" if total > 1 else f"HTTP {last_status}"
+        return DeliveryResult("wechat_work", True, detail)
     except Exception as exc:
         return DeliveryResult("wechat_work", False, str(exc))
 
@@ -416,18 +551,24 @@ def send_serverchan(
     payload = {"title": title[:100], "desp": desp}
     try:
         status, resp_text = http_post(endpoint, payload, timeout)
-        if status >= 400:
+        if status < 200 or status >= 300:
             return DeliveryResult("serverchan", False, f"HTTP {status}: {resp_text[:160]}")
         try:
             data = json.loads(resp_text)
-            if "code" in data and data["code"] != 0:
-                return DeliveryResult(
-                    "serverchan",
-                    False,
-                    f"code={data.get('code')} message={data.get('message')}",
-                )
         except json.JSONDecodeError:
-            pass
+            return DeliveryResult(
+                "serverchan",
+                False,
+                f"HTTP {status} invalid JSON response: {resp_text[:160]}",
+            )
+        if not isinstance(data, dict):
+            return DeliveryResult("serverchan", False, f"HTTP {status} unexpected JSON type")
+        if "code" not in data or data.get("code") != 0:
+            return DeliveryResult(
+                "serverchan",
+                False,
+                f"code={data.get('code')} message={data.get('message')}",
+            )
         return DeliveryResult("serverchan", True, f"HTTP {status}")
     except Exception as exc:
         return DeliveryResult("serverchan", False, str(exc))
@@ -451,18 +592,24 @@ def send_bark(
         payload["url"] = click_url
     try:
         status, resp_text = http_post(endpoint, payload, timeout)
-        if status >= 400:
+        if status < 200 or status >= 300:
             return DeliveryResult("bark", False, f"HTTP {status}: {resp_text[:160]}")
         try:
             data = json.loads(resp_text)
-            if "code" in data and data["code"] != 200:
-                return DeliveryResult(
-                    "bark",
-                    False,
-                    f"code={data.get('code')} message={data.get('message')}",
-                )
         except json.JSONDecodeError:
-            pass
+            return DeliveryResult(
+                "bark",
+                False,
+                f"HTTP {status} invalid JSON response: {resp_text[:160]}",
+            )
+        if not isinstance(data, dict):
+            return DeliveryResult("bark", False, f"HTTP {status} unexpected JSON type")
+        if "code" not in data or data.get("code") != 200:
+            return DeliveryResult(
+                "bark",
+                False,
+                f"code={data.get('code')} message={data.get('message')}",
+            )
         return DeliveryResult("bark", True, f"HTTP {status}")
     except Exception as exc:
         return DeliveryResult("bark", False, str(exc))
