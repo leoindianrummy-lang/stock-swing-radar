@@ -37,6 +37,8 @@ from core.notify import (
     format_markdown_alert,
     format_plain_alert,
     has_configured_channels,
+    send_dingtalk,
+    sign_dingtalk_webhook,
     split_wechat_work_markdown,
 )
 from core.signals import (
@@ -123,6 +125,8 @@ __all__ = [
     "prepare_adjusted_ohlcv",
     "sanitize_for_json",
     "scale_atr_to_raw",
+    "send_dingtalk",
+    "sign_dingtalk_webhook",
     "split_wechat_work_markdown",
     "trading_days_between",
     "write_market_snapshot",

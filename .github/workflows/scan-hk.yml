@@ -12,7 +12,7 @@ on:
         default: false
         type: boolean
       dry_run:
-        description: "演练模式 (跳过微信推送、不改状态文件且不提交仓库)"
+        description: "演练模式 (跳过外部推送、不改状态文件且不提交仓库)"
         required: false
         default: false
         type: boolean
@@ -46,6 +46,8 @@ jobs:
         id: scan
         env:
           WECHAT_WORK_WEBHOOK_URL: ${{ secrets.WECHAT_WORK_WEBHOOK_URL }}
+          DINGTALK_WEBHOOK_URL: ${{ secrets.DINGTALK_WEBHOOK_URL }}
+          DINGTALK_SECRET: ${{ secrets.DINGTALK_SECRET }}
           SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
           BARK_URL: ${{ secrets.BARK_URL }}
           DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
