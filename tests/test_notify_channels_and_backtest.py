@@ -1,9 +1,13 @@
-"""Tests for external push channels (WeChat Work, ServerChan, Bark), chart markers, and backtest."""
+"""Tests for external push channels (WeChat Work, DingTalk, ServerChan, Bark), chart markers, and backtest."""
 
 from __future__ import annotations
 
+import base64
+import hashlib
+import hmac
 import json
 from typing import Any
+from urllib.parse import parse_qs, quote_plus, urlparse
 
 import numpy as np
 import pandas as pd
@@ -12,13 +16,17 @@ from core.indicators import compute_indicators, prepare_adjusted_ohlcv
 from core.models import MarketConfig
 from core.notify import (
     NotificationDecision,
+    _format_dingtalk_markdown,
     _truncate_utf8,
     dispatch_notifications,
     format_markdown_alert,
+    has_configured_channels,
     resolve_serverchan_endpoint,
     send_bark,
+    send_dingtalk,
     send_serverchan,
     send_wechat_work,
+    sign_dingtalk_webhook,
     split_wechat_work_markdown,
 )
 from core.signals import (
@@ -75,7 +83,7 @@ def test_serverchan_endpoint_resolution() -> None:
     )
 
 
-def test_dispatch_notifications_dry_run_and_all_three_channels() -> None:
+def test_dispatch_notifications_dry_run_and_all_four_channels() -> None:
     cfg = _cfg()
     snapshot = {
         "market": "TEST",
@@ -113,12 +121,14 @@ def test_dispatch_notifications_dry_run_and_all_three_channels() -> None:
         sent_calls.append((url, payload))
         if "day.app" in url:
             return 200, json.dumps({"code": 200, "message": "success"})
-        if "qyapi" in url:
+        if "qyapi" in url or "dingtalk" in url:
             return 200, json.dumps({"errcode": 0, "errmsg": "ok"})
         return 200, json.dumps({"code": 0, "message": "ok"})
 
     env = {
         "WECHAT_WORK_WEBHOOK_URL": "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=demo",
+        "DINGTALK_WEBHOOK_URL": "https://oapi.dingtalk.com/robot/send?access_token=demo",
+        "DINGTALK_SECRET": "SECdemokey",
         "SERVERCHAN_SENDKEY": "SCTdemo123",
         "BARK_URL": "https://api.day.app/demodevice",
         "DASHBOARD_URL": "https://example.github.io/stock-swing-radar/",
@@ -143,15 +153,18 @@ def test_dispatch_notifications_dry_run_and_all_three_channels() -> None:
     assert quiet_res == []
     assert sent_calls == []
 
-    # Real dispatch delivers to all 3 channels.
+    # Real dispatch delivers to all 4 channels (WeChat Work, DingTalk, ServerChan, Bark).
     live_res = dispatch_notifications(
         snapshot, decisions, cfg, dry_run=False, env=env, http_post=_fake_post
     )
-    assert len(live_res) == 3
+    assert len(live_res) == 4
     assert all(r.success for r in live_res)
-    assert len(sent_calls) == 3
+    assert len(sent_calls) == 4
     assert "market=test" in sent_calls[0][1]["markdown"]["content"]
-    assert sent_calls[2][1]["url"].endswith("?market=test")
+    assert "timestamp=" in sent_calls[1][0] and "sign=" in sent_calls[1][0]
+    assert "波段" in sent_calls[1][1]["markdown"]["text"]
+    assert "market=test" in sent_calls[1][1]["markdown"]["text"]
+    assert sent_calls[3][1]["url"].endswith("?market=test")
 
 
 def test_chart_markers_and_backtest_forward_returns() -> None:
@@ -256,9 +269,11 @@ def test_push_channels_reject_http_200_non_json_or_non_2xx() -> None:
 
     for fn in (_html_200, _redirect_302, _empty_json_200):
         r_wc = send_wechat_work("https://example.com/wc", "hello", http_post=fn)
+        r_dt = send_dingtalk("https://example.com/dt", "title", "hello", http_post=fn)
         r_sc = send_serverchan("SCTdemo", "title", "body", http_post=fn)
         r_bk = send_bark("https://api.day.app/demo", "title", "body", http_post=fn)
         assert r_wc.success is False
+        assert r_dt.success is False
         assert r_sc.success is False
         assert r_bk.success is False
 
@@ -278,3 +293,131 @@ def test_push_channels_reject_http_200_non_json_or_non_2xx() -> None:
     # _truncate_utf8 must never exceed max_bytes even when max_bytes < len("…".encode("utf-8")).
     assert len(_truncate_utf8("你好", 2).encode("utf-8")) <= 2
     assert _truncate_utf8("a你好", 2) == "a"
+
+
+def test_dingtalk_signing_config_detection_error_and_chunking() -> None:
+    # 1) HMAC-SHA256 signing matches DingTalk official specification exactly.
+    ts = 1766670000000
+    secret = "SECtest123456"
+    base_url = "https://oapi.dingtalk.com/robot/send?access_token=abc"
+    signed = sign_dingtalk_webhook(base_url, secret, timestamp_ms=ts)
+    expected_digest = hmac.new(
+        secret.encode("utf-8"),
+        f"{ts}\n{secret}".encode("utf-8"),
+        digestmod=hashlib.sha256,
+    ).digest()
+    expected_sign = quote_plus(base64.b64encode(expected_digest).decode("utf-8"))
+    assert signed == f"{base_url}&timestamp={ts}&sign={expected_sign}"
+
+    # Without secret, URL is returned unchanged.
+    assert sign_dingtalk_webhook(base_url, None) == base_url
+    assert sign_dingtalk_webhook(base_url, "   ") == base_url
+
+    # URL without query string uses '?'.
+    plain_signed = sign_dingtalk_webhook("https://example.com/hook", secret, timestamp_ms=ts)
+    parsed = urlparse(plain_signed)
+    qs = parse_qs(parsed.query)
+    assert qs["timestamp"] == [str(ts)]
+    assert "sign" in qs
+
+    # 2) has_configured_channels requires DINGTALK_WEBHOOK_URL, not DINGTALK_SECRET alone.
+    assert has_configured_channels({"DINGTALK_SECRET": "SEC_ONLY"}) is False
+    assert has_configured_channels({"DINGTALK_WEBHOOK_URL": base_url}) is True
+
+    # 3) Business error (e.g. errcode=310000 keyword/sign mismatch) returns failure.
+    def _biz_err(_url: str, _payload: dict[str, Any], _timeout: float) -> tuple[int, str]:
+        return 200, json.dumps({"errcode": 310000, "errmsg": "keywords not in content"})
+
+    err_res = send_dingtalk(base_url, "title", "body", http_post=_biz_err)
+    assert err_res.success is False
+    assert "310000" in err_res.detail
+
+    # 4) Oversized markdown (>20000 bytes) chunks cleanly within DingTalk's 20KB limit.
+    huge_md = "\n".join(
+        ["### [TEST] 波段回调扫描提醒 (2026-12-25)"]
+        + [
+            f"**[左买] STK{i:03d} 龙头公司{i:03d}** — `123.45 USD` (-2.10%)\n"
+            f"> 多头排列完好且 60日回撤落在左侧区间，RSI(14) 充分降温，无恐慌长阴砸盘（明细编号 {i:03d}）"
+            for i in range(130)
+        ]
+    )
+    assert len(huge_md.encode("utf-8")) > 20000
+    posted: list[tuple[str, dict[str, Any]]] = []
+
+    def _ok_post(url: str, payload: dict[str, Any], _timeout: float) -> tuple[int, str]:
+        assert len(payload["markdown"]["text"].encode("utf-8")) <= 20000
+        assert "波段" in payload["markdown"]["text"]
+        posted.append((url, payload))
+        return 200, json.dumps({"errcode": 0, "errmsg": "ok"})
+
+    ok_res = send_dingtalk(
+        base_url,
+        "[TEST] 130个波段信号",
+        huge_md,
+        secret=secret,
+        http_post=_ok_post,
+    )
+    assert ok_res.success is True
+    assert len(posted) >= 2
+    assert "chunks" in ok_res.detail
+    assert all("timestamp=" in u and "sign=" in u for u, _ in posted)
+
+    # 5) _format_dingtalk_markdown inserts hard breaks for consecutive quotes, closes blockquotes, and separates adjacent headers.
+    raw_md = (
+        "### [TEST] 波段回调扫描提醒 (2026-12-25)\n"
+        "**[左买] A** — 100\n"
+        "> 原因1\n"
+        "> 原因2\n"
+        "**[右买] B** — 200\n"
+        "**[离场] C** — 300"
+    )
+    formatted_dt = _format_dingtalk_markdown(raw_md)
+    assert "> 原因1  \n> 原因2\n\n**[右买] B** — 200\n\n**[离场] C** — 300" in formatted_dt
+
+    # 6) Empty-signal notify_on_empty=True payload still carries the keyword "波段" for DingTalk.
+    cfg = _cfg()
+    empty_snap = {
+        "market": "TEST",
+        "currency": "USD",
+        "as_of": "2026-12-25",
+        "regime": "NORMAL",
+        "benchmarks": [],
+        "items": [],
+    }
+    empty_calls: list[dict[str, Any]] = []
+
+    def _capture_ok(_url: str, payload: dict[str, Any], _timeout: float) -> tuple[int, str]:
+        empty_calls.append(payload)
+        return 200, json.dumps({"errcode": 0, "errmsg": "ok"})
+
+    empty_res = dispatch_notifications(
+        empty_snap,
+        [],
+        cfg,
+        dry_run=False,
+        env={"DINGTALK_WEBHOOK_URL": base_url},
+        notify_on_empty=True,
+        http_post=_capture_ok,
+    )
+    assert len(empty_res) == 1 and empty_res[0].success is True
+    assert "波段" in empty_calls[0]["markdown"]["text"]
+
+    # 7) Multi-chunk partial failure (chunk 1 ok, chunk 2 fails) returns failure citing chunk 2.
+    attempt = {"n": 0}
+
+    def _fail_second(_url: str, _payload: dict[str, Any], _timeout: float) -> tuple[int, str]:
+        attempt["n"] += 1
+        if attempt["n"] == 1:
+            return 200, json.dumps({"errcode": 0, "errmsg": "ok"})
+        return 200, json.dumps({"errcode": 310000, "errmsg": "rate limited"})
+
+    partial_res = send_dingtalk(base_url, "x" * 110, huge_md, http_post=_fail_second)
+    assert partial_res.success is False
+    assert "chunk 2/" in partial_res.detail
+
+    # 8) Boolean errcode=False must NOT be treated as integer 0.
+    def _bool_err(_url: str, _payload: dict[str, Any], _timeout: float) -> tuple[int, str]:
+        return 200, json.dumps({"errcode": False})
+
+    assert send_dingtalk(base_url, "t", "b", http_post=_bool_err).success is False
+    assert send_wechat_work("https://example.com/wc", "b", http_post=_bool_err).success is False

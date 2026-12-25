@@ -4,7 +4,7 @@
 
 - **每日自动扫描**：GitHub Actions 在港股收盘后（北京时间 16:30）与美股收盘后（自动适配冬夏令时）定时拉取数据并更新看板，零服务器成本。
 - **交互式 K 线看板**：静态单页部署在 GitHub Pages（内置本地 TradingView Lightweight Charts，支持离线/内网服务器直接部署），支持美/港股切换、大盘状态灯、按信号/板块筛选、**近 5 年日/周/月交互式 K 线** + **`MA5/10/20/30/60/120/200`** + **历史买卖点/离场点标注** + **近 5 年历史信号胜率/回撤体检**。
-- **低打扰手机推送**：支持企业微信群机器人、Server酱（Turbo / Server酱³）、Bark，3 个交易日防刷屏冷却，新买点/风控离场可立即突破冷却，无信号不打扰。
+- **低打扰手机推送**：支持钉钉群机器人（关键词 / 加签）、企业微信群机器人、Server酱（Turbo / Server酱³）、Bark，3 个交易日防刷屏冷却，新买点/风控离场可立即突破冷却，无信号不打扰。
 - **`core/` 零市场硬编码**：所有市场差异（交易日历、币种、时区、阈值、风控组与专属元数据）均通过 `markets/{market}/config.json` 与 `adapter.py` 注入。
 
 ---
@@ -23,7 +23,7 @@ stock-swing-radar/
 │   ├── signals.py              # 互斥状态机、历史标注与 5 年回溯体检
 │   ├── calendar_guard.py       # exchange_calendars 交易日与收盘缓冲守卫
 │   ├── storage.py              # NaN/Inf 递归清洗与原子 JSON 写入
-│   └── notify.py               # 3 日冷却、控制台摘要与微信/Bark 推送
+│   └── notify.py               # 3 日冷却、控制台摘要与钉钉/微信/Bark 推送
 ├── docs/
 │   └── MAKER_CHECKER_REVIEW.md # Maker-Checker 协作规范与项目定制 Review 检查清单
 ├── AGENTS.md                   # 项目级工程约束与独立 Review 自动触发规则
@@ -41,7 +41,7 @@ stock-swing-radar/
 
 ---
 
-## 一、零成本上线指南（GitHub Pages + 微信推送）
+## 一、零成本上线指南（GitHub Pages + 手机推送）
 
 只需 3 步即可全自动托管，无需买服务器：
 
@@ -56,7 +56,10 @@ stock-swing-radar/
 进入仓库 **Settings → Secrets and variables → Actions**：
 
 1. 在 **Secrets** 中添加以下任意一个（支持同时配多个）：
-   - **企业微信群机器人（推荐，完全免费）**：新增 Secret `WECHAT_WORK_WEBHOOK_URL`，填入企业微信群机器人的 Webhook 地址。
+   - **钉钉群机器人（免费稳定）**：新增 Secret `DINGTALK_WEBHOOK_URL`，填入自定义机器人的 Webhook 地址（`https://oapi.dingtalk.com/robot/send?access_token=...`）。安全设置任选其一：
+     - 选「**自定义关键词**」时，关键词填 **`波段`**（每条推送均包含该关键词），无需配其他 Secret；
+     - 选「**加签**」时，再新增一个 Secret `DINGTALK_SECRET`，填入 `SEC...` 密钥，系统自动完成 HMAC-SHA256 签名。
+   - **企业微信群机器人（完全免费）**：新增 Secret `WECHAT_WORK_WEBHOOK_URL`，填入企业微信群机器人的 Webhook 地址。
    - **Server酱（微信直接收消息）**：新增 Secret `SERVERCHAN_SENDKEY`，填入 `SCT...`（Turbo）或 `sctp...`（Server酱³）的 SendKey。
    - **Bark（iOS 推送神器）**：新增 Secret `BARK_URL`，填入 `https://api.day.app/<你的DeviceKey>`。
 2. 在 **Variables** 中添加（可选）：
@@ -69,22 +72,23 @@ stock-swing-radar/
 
 ## 二、本地运行与看板预览
 
-```bash
-# 1. 创建虚拟环境并安装依赖
+以下命令在 **Windows PowerShell** 中直接复制运行即可（无需提前激活 `.venv`；macOS/Linux 将 `.\.venv\Scripts\` 替换为 `./.venv/bin/`）：
+
+```powershell
+# 1. 创建虚拟环境并安装依赖（首次运行）
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1      # macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
+.\.venv\Scripts\pip install -r requirements.txt
 
 # 2. 运行全部单元测试
-pytest
+.\.venv\Scripts\pytest
 
 # 3. 本地核验扫描（写入 public/data/，不发外部推送、不改 state/）
-python -m scripts.scan --market us --dry-run --force
-python -m scripts.scan --market hk --dry-run --force
+.\.venv\Scripts\python -m scripts.scan --market us --dry-run --force
+.\.venv\Scripts\python -m scripts.scan --market hk --dry-run --force
 
 # 4. 本地浏览器打开交互式看板
-python -m http.server 8000 --directory public
-# 访问 http://localhost:8000
+.\.venv\Scripts\python -m http.server 8000 --directory public
+# 访问 http://127.0.0.1:8000
 ```
 
 ### CLI 参数说明
@@ -92,7 +96,7 @@ python -m http.server 8000 --directory public
 | 参数 | 说明 |
 | :--- | :--- |
 | `--market us\|hk` | **必选**，目标市场代码 |
-| `--dry-run` | 跳过外部微信/Bark 推送、**不修改 `state/{market}_notify_state.json`**，但仍写入 `public/data/{market}.json` 与图表供本地核验。<br>**注意**：盘中配合 `--force` 运行会写入盘中价；若只想终端预览而不动数据文件，请改用 `--no-write`。 |
+| `--dry-run` | 跳过外部推送（钉钉/企微/Server酱/Bark）、**不修改 `state/{market}_notify_state.json`**，但仍写入 `public/data/{market}.json` 与图表供本地核验。<br>**注意**：盘中配合 `--force` 运行会写入盘中价；若只想终端预览而不动数据文件，请改用 `--no-write`。 |
 | `--no-write` | 纯终端输出预览，不写快照、图表或状态文件 |
 | `--force` | 跳过交易日与收盘后缓冲时间检查（仅本地调试用） |
 | `--offline-fixture <path>` | 从离线 JSON 文件读取测试行情，跳过网络请求 |

@@ -2,15 +2,19 @@
 
 from __future__ import annotations
 
+import base64
 from copy import deepcopy
 from dataclasses import dataclass
+import hashlib
+import hmac
 import json
 import logging
 import os
 import re
+import time
 from typing import Any, Callable, Mapping
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
+from urllib.parse import quote_plus, urlencode
 from urllib.request import Request, urlopen
 
 from core.calendar_guard import trading_days_between
@@ -64,6 +68,8 @@ _FLAG_LABELS: dict[str, str] = {
 _SERVERCHAN3_RE = re.compile(r"^sctp(\d+)t", re.IGNORECASE)
 _WECHAT_WORK_MAX_BYTES = 4096
 _WECHAT_WORK_SAFE_CHUNK_BYTES = 3950
+_DINGTALK_MAX_BYTES = 20000
+_DINGTALK_SAFE_CHUNK_BYTES = 18000
 
 
 @dataclass(frozen=True)
@@ -247,7 +253,7 @@ def format_markdown_alert(
     config: MarketConfig,
     dashboard_url: str | None = None,
 ) -> tuple[str, str]:
-    """Build a concise (title, markdown_body) alert suitable for WeChat Work & ServerChan."""
+    """Build a concise (title, markdown_body) alert suitable for WeChat Work, DingTalk & ServerChan."""
     as_of = str(snapshot.get("as_of") or "N/A")
     regime = str(snapshot.get("regime") or "UNKNOWN")
     regime_cn = _REGIME_LABELS.get(regime, regime)
@@ -384,11 +390,12 @@ def _truncate_utf8(text: str, max_bytes: int) -> str:
     return cut + suffix
 
 
-def split_wechat_work_markdown(
+def _split_utf8_markdown(
     markdown_body: str,
-    max_bytes: int = _WECHAT_WORK_MAX_BYTES,
+    max_bytes: int,
+    safe_chunk_bytes: int | None = None,
 ) -> list[str]:
-    """Split markdown into UTF-8 byte-bounded chunks strictly within max_bytes (4096B for WeChat Work)."""
+    """Split markdown into UTF-8 byte-bounded chunks strictly within max_bytes."""
     if max_bytes <= 0:
         return [""]
     if len(markdown_body.encode("utf-8")) <= max_bytes:
@@ -407,8 +414,13 @@ def split_wechat_work_markdown(
             blocks.append(line)
 
     # Reserve room for a continuation header like "### ... (99/99)\n"
-    safe_limit = min(max_bytes, _WECHAT_WORK_SAFE_CHUNK_BYTES)
-    header_reserve = len(f"{title_line} (99/99)\n".encode("utf-8")) if title_line else len("(99/99)\n".encode("utf-8"))
+    cap = safe_chunk_bytes if safe_chunk_bytes is not None else max_bytes
+    safe_limit = min(max_bytes, cap)
+    header_reserve = (
+        len(f"{title_line} (99/99)\n".encode("utf-8"))
+        if title_line
+        else len("(99/99)\n".encode("utf-8"))
+    )
     if header_reserve >= safe_limit:
         # Extremely small max_bytes: drop repeating title prefix so body content still fits cleanly.
         title_line = ""
@@ -472,13 +484,84 @@ def split_wechat_work_markdown(
     return final_chunks
 
 
+def split_wechat_work_markdown(
+    markdown_body: str,
+    max_bytes: int = _WECHAT_WORK_MAX_BYTES,
+) -> list[str]:
+    """Split markdown into UTF-8 byte-bounded chunks strictly within max_bytes (4096B for WeChat Work)."""
+    return _split_utf8_markdown(
+        markdown_body,
+        max_bytes=max_bytes,
+        safe_chunk_bytes=min(max_bytes, _WECHAT_WORK_SAFE_CHUNK_BYTES),
+    )
+
+
+def _format_dingtalk_markdown(markdown_body: str) -> str:
+    """Adjust line breaks so DingTalk mobile/desktop clients render blockquotes and items cleanly."""
+    src_lines = markdown_body.splitlines()
+    out: list[str] = []
+    for idx, line in enumerate(src_lines):
+        if (
+            out
+            and out[-1].startswith("> ")
+            and line.strip() != ""
+            and not line.startswith("> ")
+        ):
+            # Insert a blank line to close the preceding blockquote cleanly in DingTalk.
+            out.append("")
+        elif (
+            out
+            and out[-1].startswith("**[")
+            and line.startswith("**[")
+        ):
+            out.append("")
+
+        next_line = src_lines[idx + 1] if idx + 1 < len(src_lines) else ""
+        if line.startswith("> ") and next_line.startswith("> "):
+            out.append(line + "  ")
+        else:
+            out.append(line)
+    return "\n".join(out)
+
+
+def sign_dingtalk_webhook(
+    webhook_url: str,
+    secret: str | None,
+    timestamp_ms: int | None = None,
+) -> str:
+    """Append DingTalk HMAC-SHA256 timestamp and sign query params when secret is provided."""
+    base = webhook_url.strip()
+    sec = (secret or "").strip()
+    if not sec:
+        return base
+    ts = str(int(time.time() * 1000) if timestamp_ms is None else int(timestamp_ms))
+    string_to_sign = f"{ts}\n{sec}"
+    digest = hmac.new(
+        sec.encode("utf-8"),
+        string_to_sign.encode("utf-8"),
+        digestmod=hashlib.sha256,
+    ).digest()
+    sign = quote_plus(base64.b64encode(digest).decode("utf-8"))
+    sep = "&" if "?" in base else "?"
+    return f"{base}{sep}timestamp={ts}&sign={sign}"
+
+
 def has_configured_channels(env: Mapping[str, str] | None = None) -> bool:
     """Return True if at least one external push channel env var is configured."""
     source_env = env if env is not None else os.environ
     return any(
         (source_env.get(key) or "").strip()
-        for key in ("WECHAT_WORK_WEBHOOK_URL", "SERVERCHAN_SENDKEY", "BARK_URL")
+        for key in (
+            "WECHAT_WORK_WEBHOOK_URL",
+            "DINGTALK_WEBHOOK_URL",
+            "SERVERCHAN_SENDKEY",
+            "BARK_URL",
+        )
     )
+
+
+def _is_exact_int(val: Any, expected: int) -> bool:
+    return not isinstance(val, bool) and val == expected
 
 
 def send_wechat_work(
@@ -519,7 +602,7 @@ def send_wechat_work(
                     False,
                     f"chunk {idx}/{total} HTTP {status} unexpected JSON type",
                 )
-            if "errcode" not in data or data.get("errcode") != 0:
+            if "errcode" not in data or not _is_exact_int(data.get("errcode"), 0):
                 return DeliveryResult(
                     "wechat_work",
                     False,
@@ -529,6 +612,70 @@ def send_wechat_work(
         return DeliveryResult("wechat_work", True, detail)
     except Exception as exc:
         return DeliveryResult("wechat_work", False, str(exc))
+
+
+def send_dingtalk(
+    webhook_url: str,
+    title: str,
+    markdown_body: str,
+    *,
+    secret: str | None = None,
+    timeout: float = 10.0,
+    http_post: HttpPostFn = _default_http_post_json,
+) -> DeliveryResult:
+    """Send markdown alert to DingTalk custom robot webhook (supports keyword & HMAC-SHA256 signing; at-least-once on partial failure)."""
+    formatted_body = _format_dingtalk_markdown(markdown_body)
+    chunks = _split_utf8_markdown(
+        formatted_body,
+        max_bytes=_DINGTALK_MAX_BYTES,
+        safe_chunk_bytes=_DINGTALK_SAFE_CHUNK_BYTES,
+    )
+    total = len(chunks)
+    last_status = 200
+    try:
+        for idx, chunk in enumerate(chunks, start=1):
+            endpoint = sign_dingtalk_webhook(webhook_url, secret)
+            suffix = f" ({idx}/{total})" if total > 1 else ""
+            chunk_title = f"{title[: max(0, 100 - len(suffix))]}{suffix}"
+            payload = {
+                "msgtype": "markdown",
+                "markdown": {
+                    "title": chunk_title,
+                    "text": chunk,
+                },
+            }
+            status, resp_text = http_post(endpoint, payload, timeout)
+            last_status = status
+            if status < 200 or status >= 300:
+                return DeliveryResult(
+                    "dingtalk",
+                    False,
+                    f"chunk {idx}/{total} HTTP {status}: {resp_text[:160]}",
+                )
+            try:
+                data = json.loads(resp_text)
+            except json.JSONDecodeError:
+                return DeliveryResult(
+                    "dingtalk",
+                    False,
+                    f"chunk {idx}/{total} HTTP {status} invalid JSON response: {resp_text[:160]}",
+                )
+            if not isinstance(data, dict):
+                return DeliveryResult(
+                    "dingtalk",
+                    False,
+                    f"chunk {idx}/{total} HTTP {status} unexpected JSON type",
+                )
+            if "errcode" not in data or not _is_exact_int(data.get("errcode"), 0):
+                return DeliveryResult(
+                    "dingtalk",
+                    False,
+                    f"chunk {idx}/{total} errcode={data.get('errcode')} errmsg={data.get('errmsg')}",
+                )
+        detail = f"HTTP {last_status} ({total} chunks)" if total > 1 else f"HTTP {last_status}"
+        return DeliveryResult("dingtalk", True, detail)
+    except Exception as exc:
+        return DeliveryResult("dingtalk", False, str(exc))
 
 
 def resolve_serverchan_endpoint(sendkey: str) -> str:
@@ -563,7 +710,7 @@ def send_serverchan(
             )
         if not isinstance(data, dict):
             return DeliveryResult("serverchan", False, f"HTTP {status} unexpected JSON type")
-        if "code" not in data or data.get("code") != 0:
+        if "code" not in data or not _is_exact_int(data.get("code"), 0):
             return DeliveryResult(
                 "serverchan",
                 False,
@@ -604,7 +751,7 @@ def send_bark(
             )
         if not isinstance(data, dict):
             return DeliveryResult("bark", False, f"HTTP {status} unexpected JSON type")
-        if "code" not in data or data.get("code") != 200:
+        if "code" not in data or not _is_exact_int(data.get("code"), 200):
             return DeliveryResult(
                 "bark",
                 False,
@@ -625,7 +772,7 @@ def dispatch_notifications(
     notify_on_empty: bool | None = None,
     http_post: HttpPostFn = _default_http_post_json,
 ) -> list[DeliveryResult]:
-    """Dispatch alerts to configured external channels (WeChat Work, ServerChan, Bark).
+    """Dispatch alerts to configured external channels (WeChat Work, DingTalk, ServerChan, Bark).
 
     Never sends network requests during dry_run, and stays silent when there are no
     actionable notifications unless notify_on_empty is enabled.
@@ -635,6 +782,8 @@ def dispatch_notifications(
 
     source_env = env if env is not None else os.environ
     wechat_url = (source_env.get("WECHAT_WORK_WEBHOOK_URL") or "").strip()
+    dingtalk_url = (source_env.get("DINGTALK_WEBHOOK_URL") or "").strip()
+    dingtalk_secret = (source_env.get("DINGTALK_SECRET") or "").strip() or None
     serverchan_key = (source_env.get("SERVERCHAN_SENDKEY") or "").strip()
     bark_url = (source_env.get("BARK_URL") or "").strip()
     dashboard_url = (source_env.get("DASHBOARD_URL") or "").strip() or None
@@ -650,7 +799,7 @@ def dispatch_notifications(
     if not to_notify and not notify_on_empty:
         return []
 
-    if not any((wechat_url, serverchan_key, bark_url)):
+    if not any((wechat_url, dingtalk_url, serverchan_key, bark_url)):
         return []
 
     title_md, body_md = format_markdown_alert(
@@ -669,6 +818,15 @@ def dispatch_notifications(
     results: list[DeliveryResult] = []
     if wechat_url:
         res = send_wechat_work(wechat_url, body_md, http_post=http_post)
+        results.append(res)
+    if dingtalk_url:
+        res = send_dingtalk(
+            dingtalk_url,
+            title_md,
+            body_md,
+            secret=dingtalk_secret,
+            http_post=http_post,
+        )
         results.append(res)
     if serverchan_key:
         res = send_serverchan(serverchan_key, title_md, body_md, http_post=http_post)

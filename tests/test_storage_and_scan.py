@@ -285,7 +285,14 @@ def test_unconfigured_channels_preserve_cooldown_and_failed_delivery_returns_exi
         encoding="utf-8",
     )
 
-    for var in ("WECHAT_WORK_WEBHOOK_URL", "SERVERCHAN_SENDKEY", "BARK_URL", "NOTIFY_ON_EMPTY"):
+    for var in (
+        "WECHAT_WORK_WEBHOOK_URL",
+        "DINGTALK_WEBHOOK_URL",
+        "DINGTALK_SECRET",
+        "SERVERCHAN_SENDKEY",
+        "BARK_URL",
+        "NOTIFY_ON_EMPTY",
+    ):
         monkeypatch.delenv(var, raising=False)
 
     # 1) No channels configured -> exit 0, snapshot written, cooldown NOT consumed.
@@ -334,7 +341,13 @@ def test_idempotent_skip_for_complete_official_snapshot(
         json.loads((repo / "markets/us/config.json").read_text(encoding="utf-8"))
     )
 
-    for var in ("WECHAT_WORK_WEBHOOK_URL", "SERVERCHAN_SENDKEY", "BARK_URL"):
+    for var in (
+        "WECHAT_WORK_WEBHOOK_URL",
+        "DINGTALK_WEBHOOK_URL",
+        "DINGTALK_SECRET",
+        "SERVERCHAN_SENDKEY",
+        "BARK_URL",
+    ):
         monkeypatch.delenv(var, raising=False)
 
     # Build a synthetic series ending exactly on 2026-07-15 (summer EDT trading day).
@@ -468,7 +481,13 @@ def test_idempotent_run_retries_pending_notification_failure(
             return {"adr": False, "earnings_date": None}
 
     adapter = _RiskExitAdapter(us_cfg)
-    for var in ("SERVERCHAN_SENDKEY", "BARK_URL", "NOTIFY_ON_EMPTY"):
+    for var in (
+        "DINGTALK_WEBHOOK_URL",
+        "DINGTALK_SECRET",
+        "SERVERCHAN_SENDKEY",
+        "BARK_URL",
+        "NOTIFY_ON_EMPTY",
+    ):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv("WECHAT_WORK_WEBHOOK_URL", "https://example.com/webhook")
 
