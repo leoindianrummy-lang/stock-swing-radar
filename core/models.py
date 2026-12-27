@@ -69,6 +69,12 @@ class SignalParams:
     right_buy_min_rsi: float = 54.0
     right_buy_min_bar_pos: float = 0.55
     right_buy_ma60_floor_mult: float = 0.99
+    right_buy_allow_shallow_ma20_bounce: bool = False
+    right_buy_shallow_lookback_days: int = 5
+    right_buy_shallow_vol_ratio_min: float = 1.15
+    right_buy_shallow_max_bias_ma20_pct: float = 2.5
+    right_buy_shallow_min_rsi: float = 49.0
+    right_buy_shallow_max_rsi: float = 64.0
     take_profit_require_bull_trend: bool = False
     take_profit_break_ma: str = "ma10"
     take_profit_confirm_days: int = 1
@@ -95,6 +101,27 @@ class SignalParams:
         max_run120 = float(raw_max_run120) if raw_max_run120 is not None else None
         if max_run120 is not None and not math.isfinite(max_run120):
             raise ValueError(f"buy_max_run_120_pct must be finite, got {max_run120!r}")
+        shallow_vol_min = float(data.get("right_buy_shallow_vol_ratio_min", 1.15))
+        if not (math.isfinite(shallow_vol_min) and shallow_vol_min > 0.0):
+            raise ValueError(
+                f"right_buy_shallow_vol_ratio_min must be finite and > 0, got {shallow_vol_min!r}"
+            )
+        shallow_max_bias20 = float(data.get("right_buy_shallow_max_bias_ma20_pct", 2.5))
+        if not (math.isfinite(shallow_max_bias20) and shallow_max_bias20 >= 0.0):
+            raise ValueError(
+                f"right_buy_shallow_max_bias_ma20_pct must be finite and >= 0, got {shallow_max_bias20!r}"
+            )
+        shallow_min_rsi = float(data.get("right_buy_shallow_min_rsi", 49.0))
+        shallow_max_rsi = float(data.get("right_buy_shallow_max_rsi", 64.0))
+        if not (
+            math.isfinite(shallow_min_rsi)
+            and math.isfinite(shallow_max_rsi)
+            and 0.0 <= shallow_min_rsi <= shallow_max_rsi <= 100.0
+        ):
+            raise ValueError(
+                "right_buy_shallow_min_rsi and right_buy_shallow_max_rsi must satisfy "
+                f"0 <= min <= max <= 100, got ({shallow_min_rsi!r}, {shallow_max_rsi!r})"
+            )
         return cls(
             ma200_exit_mult=float(data["ma200_exit_mult"]),
             ma200_left_min_mult=float(data["ma200_left_min_mult"]),
@@ -156,6 +183,16 @@ class SignalParams:
             right_buy_min_rsi=float(data.get("right_buy_min_rsi", 54.0)),
             right_buy_min_bar_pos=float(data.get("right_buy_min_bar_pos", 0.55)),
             right_buy_ma60_floor_mult=float(data.get("right_buy_ma60_floor_mult", 0.99)),
+            right_buy_allow_shallow_ma20_bounce=bool(
+                data.get("right_buy_allow_shallow_ma20_bounce", False)
+            ),
+            right_buy_shallow_lookback_days=max(
+                1, int(data.get("right_buy_shallow_lookback_days", 5))
+            ),
+            right_buy_shallow_vol_ratio_min=shallow_vol_min,
+            right_buy_shallow_max_bias_ma20_pct=shallow_max_bias20,
+            right_buy_shallow_min_rsi=shallow_min_rsi,
+            right_buy_shallow_max_rsi=shallow_max_rsi,
             take_profit_require_bull_trend=bool(
                 data.get("take_profit_require_bull_trend", False)
             ),
@@ -380,6 +417,7 @@ class SignalEvaluation:
     state_history: list[tuple[str, str]] = field(default_factory=list)
     chart_markers: list[dict[str, Any]] = field(default_factory=list)
     backtest: dict[str, Any] = field(default_factory=dict)
+    signal_subtype: str | None = None
 
 
 @dataclass

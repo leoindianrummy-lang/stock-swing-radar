@@ -34,6 +34,11 @@ FLAG_DATA_STALE = "DATA_STALE"
 FLAG_FETCH_FAILED = "FETCH_FAILED"
 FLAG_OVERBOUGHT_RUN = "OVERBOUGHT_RUN"
 FLAG_WEEKLY_UPTREND = "WEEKLY_UPTREND"
+FLAG_PULLBACK_READY = "PULLBACK_READY"
+
+SUBTYPE_LEFT_SUPPORT = "LEFT_SUPPORT"
+SUBTYPE_RIGHT_REVERSAL = "RIGHT_REVERSAL"
+SUBTYPE_TREND_PULLBACK = "TREND_PULLBACK"
 
 REGIME_NORMAL = "NORMAL"
 REGIME_CAUTION = "CAUTION"
@@ -155,10 +160,10 @@ def _evaluate_single_day(
     allow_ma200_fallback: bool = True,
     allow_weekly_fallback: bool = True,
     earnings_soon_today: bool = False,
-) -> tuple[str, list[str], list[str], bool]:
+) -> tuple[str, list[str], list[str], bool, bool, str | None]:
     """Evaluate a single trading day strictly without lookahead (structural swing rules).
 
-    Returns (state, reasons, unmet_checks, is_overbought_run_today).
+    Returns (state, reasons, unmet_checks, is_overbought_run_today, is_pullback_ready_today, signal_subtype).
     """
     params = config.signal_params
     row = ind_df.iloc[idx]
@@ -314,7 +319,7 @@ def _evaluate_single_day(
                 )
 
     if risk_reasons:
-        return STATE_RISK_EXIT, risk_reasons + scale_notes, risk_unmet, False
+        return STATE_RISK_EXIT, risk_reasons + scale_notes, risk_unmet, False, False, None
 
     # --- 2. TAKE_PROFIT (Bull-trend trailing momentum break with optional multi-day & MA5<MA10 confirmation) ---
     tp_lb = params.take_profit_confirm_lookback_days
@@ -360,7 +365,7 @@ def _evaluate_single_day(
             tp_reasons.append(f"短期均线转弱确认: MA5 ({ma5:.2f}) < MA10 ({ma10:.2f})")
         if rsi_14 is not None:
             tp_reasons.append(f"当前 RSI(14)={rsi_14:.2f}")
-        return STATE_TAKE_PROFIT, tp_reasons + scale_notes, risk_unmet, False
+        return STATE_TAKE_PROFIT, tp_reasons + scale_notes, risk_unmet, False, False, None
 
     tp_notes: list[str] = []
     if is_ob_today and adj_close is not None and tp_ref_ma is not None:
@@ -527,8 +532,7 @@ def _evaluate_single_day(
     rsi_momentum_ok = rsi_14 is not None and rsi_14 >= params.right_buy_min_rsi
     vol_ok = vol_ratio is not None and vol_ratio >= params.right_buy_vol_ratio_min
 
-    right_unmet: list[str] = []
-    if (
+    classic_right_ok = (
         had_recent_pullback
         and stage2_ok
         and buy_guard_ok
@@ -539,26 +543,111 @@ def _evaluate_single_day(
         and not_one_day_spike
         and rsi_momentum_ok
         and vol_ok
-    ):
-        hit_dt, hit_st = pullback_hits[-1]
-        reasons = [
-            f"近{lookback}日内曾出现 {hit_st} ({hit_dt}) 且其后未触发风控退出",
-            *stage2_reasons,
-            *buy_struct_reasons,
-            f"强势阳线企稳 (收盘 {adj_close:.2f} > 开盘 {adj_open:.2f}，收于日内 {bar_pos*100:.0f}% 位置)",
-        ]
-        if params.right_buy_reclaim_ma == "ma20" and ma20 is not None:
-            reasons.append(f"站上 MA20 ({ma20:.2f}) 且短期均线拐头向上")
-        else:
-            if above_ma10 and ma10 is not None:
-                reasons.append(f"站上 MA10 ({ma10:.2f}) 且 MA5 拐头向上")
-            if ma5_cross_ma10 and ma5 is not None and ma10 is not None:
-                reasons.append(f"MA5 ({ma5:.2f}) 当日金叉 MA10 ({ma10:.2f})")
-        reasons.append(
-            f"量价与动能确认: 量比 {vol_ratio:.2f} >= {params.right_buy_vol_ratio_min:.2f}，"
-            f"RSI(14)={rsi_14:.1f} >= {params.right_buy_min_rsi:.0f}，"
-            f"MA20乖离 {bias_ma20_pct:+.2f}% <= {params.right_buy_max_bias_ma20_pct:.1f}%"
+    )
+
+    # Path 2 (optional, config-driven): Bull-trend shallow MA20 pullback bounce.
+    # Captures strong Stage-2 leaders that touch MA20 intraday without breaking MA60
+    # and resume upward on volume without ever dipping deep enough into WATCH_PULLBACK.
+    # Intentionally independent of right_buy_require_ma20_up because full bull alignment
+    # (MA20 > MA60 > MA200) + MA5 turning up already enforces trend and momentum without
+    # the 3-day MA20 lag deadlock.
+    shallow_right_ok = False
+    shallow_lb = params.right_buy_shallow_lookback_days
+    shallow_touched_ma20 = False
+    shallow_held_ma60 = True
+    shallow_no_recent_exit = True
+    if params.right_buy_allow_shallow_ma20_bounce and idx >= shallow_lb:
+        recent_sh_states = prior_states[-shallow_lb:] if shallow_lb > 0 else []
+        shallow_no_recent_exit = all(st != STATE_RISK_EXIT for _, st in recent_sh_states)
+        for pos in range(idx - shallow_lb, idx + 1):
+            s_row = ind_df.iloc[pos]
+            s_low = _to_finite(s_row.get("adj_low"))
+            s_close = _to_finite(s_row.get("adj_close"))
+            s_ma20 = _to_finite(s_row.get("ma20"))
+            s_ma60 = _to_finite(s_row.get("ma60"))
+            if s_close is None or s_ma60 is None or s_close < s_ma60 * params.right_buy_ma60_floor_mult:
+                shallow_held_ma60 = False
+                break
+            if s_low is not None and s_ma20 is not None and s_low <= s_ma20 * 1.005:
+                shallow_touched_ma20 = True
+
+    shallow_bull_align = (
+        ma20 is not None
+        and ma60 is not None
+        and ma20 > ma60
+        and (
+            (ma200 is not None and adj_close is not None and adj_close > ma200 and ma60 > ma200)
+            or (ma200 is None and allow_ma200_fallback)
         )
+    )
+    shallow_bias_ok = (
+        bias_ma20_pct is not None
+        and 0.0 <= bias_ma20_pct <= params.right_buy_shallow_max_bias_ma20_pct
+    )
+    shallow_vol_ok = (
+        vol_ratio is not None and vol_ratio >= params.right_buy_shallow_vol_ratio_min
+    )
+    shallow_rsi_ok = (
+        rsi_14 is not None
+        and params.right_buy_shallow_min_rsi <= rsi_14 <= params.right_buy_shallow_max_rsi
+    )
+
+    if (
+        params.right_buy_allow_shallow_ma20_bounce
+        and not classic_right_ok
+        and idx >= shallow_lb
+        and stage2_ok
+        and buy_guard_ok
+        and above_ma60_floor
+        and shallow_bull_align
+        and bullish_candle
+        and above_ma20
+        and above_ma10
+        and ma5_turning_up
+        and not_one_day_spike
+        and shallow_bias_ok
+        and shallow_vol_ok
+        and shallow_rsi_ok
+        and shallow_no_recent_exit
+        and shallow_touched_ma20
+        and shallow_held_ma60
+    ):
+        shallow_right_ok = True
+
+    right_unmet: list[str] = []
+    if classic_right_ok or shallow_right_ok:
+        if classic_right_ok:
+            hit_dt, hit_st = pullback_hits[-1]
+            reasons = [
+                f"近{lookback}日内曾出现 {hit_st} ({hit_dt}) 且其后未触发风控退出",
+                *stage2_reasons,
+                *buy_struct_reasons,
+                f"强势阳线企稳 (收盘 {adj_close:.2f} > 开盘 {adj_open:.2f}，收于日内 {bar_pos*100:.0f}% 位置)",
+            ]
+            if params.right_buy_reclaim_ma == "ma20" and ma20 is not None:
+                reasons.append(f"站上 MA20 ({ma20:.2f}) 且短期均线拐头向上")
+            else:
+                if above_ma10 and ma10 is not None:
+                    reasons.append(f"站上 MA10 ({ma10:.2f}) 且 MA5 拐头向上")
+                if ma5_cross_ma10 and ma5 is not None and ma10 is not None:
+                    reasons.append(f"MA5 ({ma5:.2f}) 当日金叉 MA10 ({ma10:.2f})")
+            reasons.append(
+                f"量价与动能确认: 量比 {vol_ratio:.2f} >= {params.right_buy_vol_ratio_min:.2f}，"
+                f"RSI(14)={rsi_14:.1f} >= {params.right_buy_min_rsi:.0f}，"
+                f"MA20乖离 {bias_ma20_pct:+.2f}% <= {params.right_buy_max_bias_ma20_pct:.1f}%"
+            )
+            rb_subtype = SUBTYPE_RIGHT_REVERSAL
+        else:
+            reasons = [
+                f"强势多头顺势回踩 MA20 企稳反包（近{shallow_lb}日盘中回踩触及MA20且全程守稳MA60）",
+                *stage2_reasons,
+                *buy_struct_reasons,
+                f"强势阳线站稳 MA10/MA20 (收盘 {adj_close:.2f} > MA20 {ma20:.2f}，收于日内 {bar_pos*100:.0f}% 位置)",
+                f"量价与动能确认: 量比 {vol_ratio:.2f} >= {params.right_buy_shallow_vol_ratio_min:.2f}，"
+                f"RSI(14)={rsi_14:.1f} 位于 [{params.right_buy_shallow_min_rsi:.0f}, {params.right_buy_shallow_max_rsi:.0f}]，"
+                f"MA20乖离 {bias_ma20_pct:+.2f}% <= {params.right_buy_shallow_max_bias_ma20_pct:.1f}%",
+            ]
+            rb_subtype = SUBTYPE_TREND_PULLBACK
         if earnings_soon_today and params.block_buy_on_earnings_soon:
             guard_note = (
                 f"财报前保护拦截: 距离已知财报 <= {config.earnings_soon_trading_days} 个交易日，"
@@ -572,8 +661,10 @@ def _evaluate_single_day(
                 [guard_note] + reasons + scale_notes,
                 [unmet_note] + risk_unmet + tp_notes,
                 is_ob_today,
+                False,
+                None,
             )
-        return STATE_RIGHT_BUY, reasons + scale_notes, risk_unmet + tp_notes, is_ob_today
+        return STATE_RIGHT_BUY, reasons + scale_notes, risk_unmet + tp_notes, is_ob_today, False, rb_subtype
     else:
         if not had_recent_pullback:
             if last_exit_pos >= 0:
@@ -621,6 +712,48 @@ def _evaluate_single_day(
                     missing_parts.append(f"量比 {vr_str} < {params.right_buy_vol_ratio_min:.2f}")
             right_unmet.append("未触发右侧买点: " + "；".join(missing_parts))
 
+        if (
+            params.right_buy_allow_shallow_ma20_bounce
+            and idx >= shallow_lb
+            and stage2_ok
+            and buy_guard_ok
+            and shallow_bull_align
+        ):
+            sh_missing: list[str] = []
+            if not shallow_no_recent_exit:
+                sh_missing.append(f"近{shallow_lb}日内出现过 RISK_EXIT")
+            if not shallow_held_ma60:
+                sh_missing.append(f"近{shallow_lb}日内曾收破MA60支撑")
+            elif not shallow_touched_ma20:
+                sh_missing.append(f"近{shallow_lb}日盘中未触及MA20")
+            if not (above_ma20 and above_ma10):
+                sh_missing.append("收盘未同时站稳MA10与MA20")
+            if not bullish_candle:
+                sh_missing.append("当日非强势收阳")
+            elif not ma5_turning_up:
+                sh_missing.append("MA5未拐头向上")
+            if not shallow_bias_ok and bias_ma20_pct is not None:
+                sh_missing.append(
+                    f"MA20乖离 {bias_ma20_pct:+.2f}% 超出 [0%, {params.right_buy_shallow_max_bias_ma20_pct:.1f}%]"
+                )
+            if not not_one_day_spike and daily_change_pct is not None:
+                sh_missing.append(
+                    f"单日涨幅 {daily_change_pct:+.2f}% > {params.right_buy_max_daily_change_pct:.1f}%"
+                )
+            if not shallow_rsi_ok:
+                rsi_s = f"{rsi_14:.1f}" if rsi_14 is not None else "N/A"
+                sh_missing.append(
+                    f"RSI(14)={rsi_s} 不在 [{params.right_buy_shallow_min_rsi:.0f}, {params.right_buy_shallow_max_rsi:.0f}]"
+                )
+            if not shallow_vol_ok:
+                if vol_ratio is None and (volume_val is None or volume_val <= 0.0):
+                    sh_missing.append("当日成交量为0或缺失，量比不可用")
+                else:
+                    vr_str = f"{vol_ratio:.2f}" if vol_ratio is not None else "N/A"
+                    sh_missing.append(f"量比 {vr_str} < {params.right_buy_shallow_vol_ratio_min:.2f}")
+            if sh_missing:
+                right_unmet.append("未触发顺势回踩买点: " + "；".join(sh_missing))
+
     # --- 4. LEFT_BUY (v2.1: Market-tunable MA60 floor / MA20>=MA60 structure + RSI cooling) ---
     below_ma20 = adj_close is not None and ma20 is not None and adj_close < ma20
     left_ma60_floor_ok = (
@@ -635,8 +768,16 @@ def _evaluate_single_day(
         not params.left_buy_require_ma20_ge_ma60
         or (ma20 is not None and ma60 is not None and ma20 >= ma60 * 0.99)
     )
+    has_real_range = (
+        adj_high is not None and adj_low is not None and adj_high > adj_low
+    )
     red_bar = adj_close is not None and adj_open is not None and adj_close < adj_open
-    waterfall_crash = (
+    flat_limit_down = (
+        not has_real_range
+        and daily_change_pct is not None
+        and daily_change_pct <= params.left_buy_anti_waterfall_drop_pct
+    )
+    waterfall_crash = flat_limit_down or (
         daily_change_pct is not None
         and red_bar
         and bar_pos < params.left_buy_anti_waterfall_bar_pos_max
@@ -716,8 +857,10 @@ def _evaluate_single_day(
                 [guard_note] + reasons,
                 [unmet_note] + unmet,
                 is_ob_today,
+                False,
+                None,
             )
-        return STATE_LEFT_BUY, reasons, unmet, is_ob_today
+        return STATE_LEFT_BUY, reasons, unmet, is_ob_today, False, SUBTYPE_LEFT_SUPPORT
 
     left_unmet_parts: list[str] = []
     if not stage2_ok:
@@ -763,11 +906,61 @@ def _evaluate_single_day(
             watch_reasons.append(
                 f"60日回撤 {dd_60_pct:.2f}% <= 观察阈值 {params.watch_dd60_max:.1f}%"
             )
+        reclaim_ref = ma20 if params.right_buy_reclaim_ma == "ma20" else ma10
+        near_reclaim = (
+            reclaim_ref is not None
+            and reclaim_ref > 0.0
+            and adj_close is not None
+            and adj_close >= reclaim_ref * 0.96
+        )
+        has_real_volume = volume_val is not None and volume_val > 0.0
+        flat_gap_down = (
+            not has_real_range
+            and daily_change_pct is not None
+            and daily_change_pct < 0.0
+        )
+        green_candle = (
+            adj_close is not None and adj_open is not None and adj_close > adj_open
+        )
+        flat_non_drop = (
+            has_real_range
+            and adj_close is not None
+            and adj_open is not None
+            and adj_close == adj_open
+            and (daily_change_pct is None or daily_change_pct >= 0.0)
+        )
+        upper_half_close = has_real_range and bar_pos >= 0.50
+        not_sharp_drop_day = (
+            daily_change_pct is None
+            or daily_change_pct > params.left_buy_anti_waterfall_drop_pct
+        )
+        stabilizing = (
+            has_real_volume
+            and not flat_gap_down
+            and not_sharp_drop_day
+            and (green_candle or flat_non_drop or upper_half_close or ma5_turning_up)
+        )
+        is_pullback_ready = (
+            stage2_ok
+            and buy_guard_ok
+            and above_ma60_floor
+            and not waterfall_crash
+            and stabilizing
+            and near_reclaim
+            and not (earnings_soon_today and params.block_buy_on_earnings_soon)
+        )
+        if is_pullback_ready:
+            watch_reasons.insert(
+                0,
+                f"⚡ 企稳待启动：已守住MA60支撑并出现止跌信号，后续放量站上 {reclaim_label} ({reclaim_ref:.2f}) 且动能达标可触发右侧买点",
+            )
         return (
             STATE_WATCH_PULLBACK,
             watch_reasons + scale_notes,
             risk_unmet + tp_notes + right_unmet + left_unmet_parts,
             is_ob_today,
+            is_pullback_ready,
+            None,
         )
 
     # --- 6. NEUTRAL ---
@@ -792,7 +985,7 @@ def _evaluate_single_day(
     neutral_unmet.extend(left_unmet_parts)
     neutral_unmet.extend(right_unmet)
 
-    return STATE_NEUTRAL, neutral_reasons + scale_notes, neutral_unmet, is_ob_today
+    return STATE_NEUTRAL, neutral_reasons + scale_notes, neutral_unmet, is_ob_today, False, None
 
 
 def _extract_denoised_events(
@@ -987,7 +1180,7 @@ def _summarize_marker_reason(state: str, reasons: list[str]) -> str:
         picked = [
             r
             for r in reasons
-            if any(k in r for k in ("内曾出现", "周线多头", "站上", "金叉", "量价与动能"))
+            if any(k in r for k in ("顺势回踩", "内曾出现", "周线多头", "站上", "站稳", "金叉", "量价与动能"))
         ]
         if picked:
             confirm = [r for r in picked if "量价与动能" in r]
@@ -1037,16 +1230,20 @@ def evaluate_stock_signals(
     else:
         warmup = max(
             config.signal_params.right_buy_lookback_days,
+            config.signal_params.right_buy_shallow_lookback_days,
             config.signal_params.take_profit_confirm_lookback_days,
         ) + 5
         start_idx = max(0, n - eval_window - warmup)
 
     state_history: list[tuple[str, str]] = []
     reason_history: list[str] = []
+    subtype_history: list[str | None] = []
     overbought_history: list[bool] = []
     last_reasons: list[str] = []
     last_unmet: list[str] = []
     last_is_overbought = False
+    last_is_pullback_ready = False
+    last_subtype: str | None = None
 
     # Only truly short-history listings (where MA200 / weekly_uptrend never become available)
     # may fall back; mature stocks wait until warmup finishes instead of emitting cold-start buys.
@@ -1077,7 +1274,7 @@ def evaluate_stock_signals(
     for i in range(start_idx, n):
         day_holding = holding if i == n - 1 else None
         day_earnings_soon = is_earnings_soon if i == n - 1 else False
-        st, reasons, unmet, is_ob = _evaluate_single_day(
+        st, reasons, unmet, is_ob, is_ready, sig_subtype = _evaluate_single_day(
             ind_df=ind_df,
             idx=i,
             prior_states=state_history,
@@ -1094,11 +1291,14 @@ def evaluate_stock_signals(
         reason_history.append(
             _summarize_marker_reason(st, reasons) if st in actionable_states else ""
         )
+        subtype_history.append(sig_subtype if st in actionable_states else None)
         overbought_history.append(is_ob)
         if i == n - 1:
             last_reasons = reasons
             last_unmet = unmet
             last_is_overbought = is_ob
+            last_is_pullback_ready = is_ready
+            last_subtype = sig_subtype
 
     current_state = state_history[-1][1]
     previous_state = state_history[-2][1] if len(state_history) >= 2 else None
@@ -1125,14 +1325,18 @@ def evaluate_stock_signals(
             marker_reason = (
                 reason_history[rel_i] if 0 <= rel_i < len(reason_history) else ""
             )
-            chart_markers.append(
-                {
-                    "time": dt_str,
-                    "state": st,
-                    "price": _round_opt(close_val, 4),
-                    "reason": marker_reason,
-                }
+            marker_subtype = (
+                subtype_history[rel_i] if 0 <= rel_i < len(subtype_history) else None
             )
+            mk_entry: dict[str, Any] = {
+                "time": dt_str,
+                "state": st,
+                "price": _round_opt(close_val, 4),
+                "reason": marker_reason,
+            }
+            if marker_subtype:
+                mk_entry["subtype"] = marker_subtype
+            chart_markers.append(mk_entry)
 
     backtest = compute_signal_backtest(
         ind_df,
@@ -1149,6 +1353,9 @@ def evaluate_stock_signals(
 
     if last_is_overbought and current_state != STATE_TAKE_PROFIT:
         flags.append(FLAG_OVERBOUGHT_RUN)
+
+    if last_is_pullback_ready and current_state == STATE_WATCH_PULLBACK:
+        flags.append(FLAG_PULLBACK_READY)
 
     resolved_weekly_up = weekly_uptrend
     if resolved_weekly_up is None and "weekly_uptrend" in ind_df.columns:
@@ -1185,6 +1392,7 @@ def evaluate_stock_signals(
         state_history=trimmed_history,
         chart_markers=chart_markers,
         backtest=backtest,
+        signal_subtype=last_subtype,
     )
 
 

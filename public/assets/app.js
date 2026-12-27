@@ -28,6 +28,7 @@ const MARKER_PRIORITY = {
 };
 
 const FLAG_META = {
+  PULLBACK_READY: { label: "⚡ 企稳待启动", severe: false, ready: true },
   WEEKLY_UPTREND: { label: "周线多头", severe: false, positive: true },
   OVERBOUGHT_RUN: { label: "高位强势·盯止盈线", severe: false },
   MARKET_WEAK: { label: "大盘偏弱", severe: false },
@@ -35,6 +36,16 @@ const FLAG_META = {
   DATA_STALE: { label: "数据滞后", severe: true },
   FETCH_FAILED: { label: "抓取失败", severe: true },
 };
+
+function getStateDisplayLabel(state, subtype) {
+  if (state === "RIGHT_BUY" && subtype === "TREND_PULLBACK") return "顺势回踩";
+  return (STATE_META[state] || STATE_META.NEUTRAL).label;
+}
+
+function getMarkerShortLabel(state, subtype) {
+  if (state === "RIGHT_BUY" && subtype === "TREND_PULLBACK") return "回踩买";
+  return (STATE_META[state] || STATE_META.NEUTRAL).short;
+}
 
 const REGIME_INFO = {
   NORMAL: {
@@ -98,6 +109,7 @@ const appState = {
   sectorFilter: "ALL",
   riskFilter: "ALL",
   starredOnly: false,
+  readyOnly: false,
   weeklyOnly: false,
   changedOnly: false,
   holdingsOnly: false,
@@ -353,12 +365,14 @@ function updateHoldingsCounter() {
 function updateQuickFilterCounters(snapshot = appState.snapshots[appState.market]) {
   const items = Array.isArray(snapshot?.items) ? snapshot.items : [];
   let starredCount = 0;
+  let readyCount = 0;
   let weeklyCount = 0;
   let changedCount = 0;
   for (const it of items) {
     const flags = it.flags || [];
     if (getNoteRecord(it.ticker, appState.market)?.starred) starredCount += 1;
     if (flags.includes("FETCH_FAILED")) continue;
+    if (it.state === "WATCH_PULLBACK" && flags.includes("PULLBACK_READY")) readyCount += 1;
     if (flags.includes("WEEKLY_UPTREND")) weeklyCount += 1;
     if (it.state_changed) changedCount += 1;
   }
@@ -368,6 +382,13 @@ function updateQuickFilterCounters(snapshot = appState.snapshots[appState.market
   if (starBtn) {
     starBtn.classList.toggle("active", appState.starredOnly);
     starBtn.setAttribute("aria-pressed", String(appState.starredOnly));
+  }
+  const readyEl = $("ready-count");
+  if (readyEl) readyEl.textContent = String(readyCount);
+  const readyBtn = $("btn-ready-only");
+  if (readyBtn) {
+    readyBtn.classList.toggle("active", appState.readyOnly);
+    readyBtn.setAttribute("aria-pressed", String(appState.readyOnly));
   }
   const wkEl = $("weekly-count");
   if (wkEl) wkEl.textContent = String(weeklyCount);
@@ -483,6 +504,7 @@ function getFilteredItems(snapshot) {
     if (appState.sectorFilter !== "ALL" && item.sector !== appState.sectorFilter) return false;
     if (appState.riskFilter !== "ALL" && item.risk_group !== appState.riskFilter) return false;
     if (appState.starredOnly && !getNoteRecord(item.ticker, appState.market)?.starred) return false;
+    if (appState.readyOnly && ((item.flags || []).includes("FETCH_FAILED") || item.state !== "WATCH_PULLBACK" || !(item.flags || []).includes("PULLBACK_READY"))) return false;
     if (appState.weeklyOnly && ((item.flags || []).includes("FETCH_FAILED") || !(item.flags || []).includes("WEEKLY_UPTREND"))) return false;
     if (appState.changedOnly && ((item.flags || []).includes("FETCH_FAILED") || !item.state_changed)) return false;
     if (appState.holdingsOnly && !getEffectiveHolding(item, appState.market, snapshot)) return false;
@@ -519,10 +541,13 @@ function getFilteredItems(snapshot) {
       const wb = b.backtest?.all_buys?.win_rate_20d_pct ?? -1;
       return wb - wa;
     }
-    // Default: priority -> state_changed desc -> dd_60 deepest
+    // Default: priority -> PULLBACK_READY first inside WATCH_PULLBACK -> state_changed desc -> dd_60 deepest
     const pa = STATE_ORDER.indexOf(a.state);
     const pb = STATE_ORDER.indexOf(b.state);
     if (pa !== pb) return pa - pb;
+    const raReady = a.state === "WATCH_PULLBACK" && (a.flags || []).includes("PULLBACK_READY");
+    const rbReady = b.state === "WATCH_PULLBACK" && (b.flags || []).includes("PULLBACK_READY");
+    if (rbReady !== raReady) return rbReady ? 1 : -1;
     if (Boolean(b.state_changed) !== Boolean(a.state_changed)) {
       return b.state_changed ? 1 : -1;
     }
@@ -675,8 +700,8 @@ function renderFlagChips(flags) {
   if (!flags || !flags.length) return "";
   return flags
     .map((f) => {
-      const m = FLAG_META[f] || { label: f, severe: false, positive: false };
-      const cls = m.severe ? "flag-severe" : m.positive ? "flag-positive" : "";
+      const m = FLAG_META[f] || { label: f, severe: false, positive: false, ready: false };
+      const cls = m.severe ? "flag-severe" : m.ready ? "flag-ready" : m.positive ? "flag-positive" : "";
       return `<span class="flag-chip ${cls}">${escapeHtml(m.label)}</span>`;
     })
     .join("");
@@ -728,6 +753,8 @@ function renderItems(snapshot) {
       banner.textContent = "当前筛选条件下没有匹配的本地持仓标的，可在详情弹窗录入成本价或关闭其他筛选。";
     } else if (appState.changedOnly) {
       banner.textContent = "当前筛选条件下今日暂无新触发状态切换的标的，可取消「今日新触发」查看全部存量信号。";
+    } else if (appState.readyOnly) {
+      banner.textContent = "当前筛选条件下暂无满足「⚡ 企稳待启动」的回调标的，可取消该筛选查看完整观察池。";
     } else if (appState.weeklyOnly) {
       banner.textContent = "当前筛选条件下暂无满足「周线多头」共振的标的，可切换板块或取消该筛选。";
     } else {
@@ -794,7 +821,7 @@ function renderItems(snapshot) {
                 ${rs20Tag}
               </div>
             </div>
-            <span class="state-badge state-${item.state}">${st.label}</span>
+            <span class="state-badge state-${item.state}">${escapeHtml(getStateDisplayLabel(item.state, item.signal_subtype))}</span>
           </div>
 
           <div class="card-price-row">
@@ -865,13 +892,17 @@ function renderItems(snapshot) {
             const stopBadge = holding?.stop_breached
               ? ' <span class="flag-chip flag-severe">触及止损</span>'
               : "";
+            const readyBadge =
+              item.state === "WATCH_PULLBACK" && (item.flags || []).includes("PULLBACK_READY")
+                ? ' <span class="flag-chip flag-ready">⚡ 待启动</span>'
+                : "";
             const wkBadge = (item.flags || []).includes("WEEKLY_UPTREND")
               ? ' <span class="flag-chip flag-positive">周线多头</span>'
               : "";
             return `<tr data-ticker="${escapeHtml(item.ticker)}">
               <td>${starBadge}<strong>${escapeHtml(item.ticker)}</strong> <span class="card-name">${escapeHtml(item.name)}</span>${holdBadge}${stopBadge}</td>
               <td>${escapeHtml(item.sector)}</td>
-              <td><span class="state-badge state-${item.state}">${st.label}</span> ${item.state_changed ? '<span class="new-badge">新</span>' : ""}${wkBadge}</td>
+              <td><span class="state-badge state-${item.state}">${escapeHtml(getStateDisplayLabel(item.state, item.signal_subtype))}</span> ${item.state_changed ? '<span class="new-badge">新</span>' : ""}${readyBadge}${wkBadge}</td>
               <td><strong>${fmtNum(item.price_raw, 2)}</strong></td>
               <td class="${chgClass(item.daily_change_pct)}"><strong>${fmtPct(item.daily_change_pct)}</strong></td>
               <td>${fmtPct(m.dd_60_pct, false)}</td>
@@ -980,7 +1011,7 @@ async function openDetailModal(ticker) {
 
   $("modal-title").textContent = `${item.ticker} · ${item.name}`;
   $("modal-state-badge").className = `state-badge state-${item.state}`;
-  $("modal-state-badge").textContent = st.label;
+  $("modal-state-badge").textContent = getStateDisplayLabel(item.state, item.signal_subtype);
   $("modal-changed-badge").classList.toggle("hidden", !item.state_changed);
   $("modal-subtitle").textContent = `${item.sector} · ${RISK_GROUP_LABELS[item.risk_group] || item.risk_group} · 数据日 ${snapshot.as_of}`;
   $("modal-price").textContent = `${fmtNum(item.price_raw, 2)} ${currency}`;
@@ -1544,16 +1575,18 @@ function renderDetailChart(item, dailyBars, options = {}) {
     if (!existing || curPrio < prevPrio) {
       markerBySide.set(sideKey, {
         state: mk.state,
+        subtype: mk.subtype || null,
         time: mappedTime,
         position: m.pos,
         color: m.color,
         shape: m.shape,
-        text: m.short,
+        text: getMarkerShortLabel(mk.state, mk.subtype),
       });
     }
     const list = markerInfoByTime.get(mappedTime) || [];
     list.push({
       state: mk.state,
+      subtype: mk.subtype || null,
       mappedTime,
       originalTime: mk.time,
       price: mk.price,
@@ -1671,7 +1704,8 @@ function renderDetailChart(item, dailyBars, options = {}) {
         .map((mk) => {
           const mt = timeToPeriod.get(mk.time);
           const sm = STATE_META[mk.state];
-          return `<button type="button" class="marker-pill marker-pill-${mk.state}" data-bar-time="${escapeHtml(mt)}" title="${escapeHtml(mk.reason || sm.label)}">${escapeHtml(mk.time)} ${sm.short}</button>`;
+          const shortLbl = getMarkerShortLabel(mk.state, mk.subtype);
+          return `<button type="button" class="marker-pill marker-pill-${mk.state}" data-bar-time="${escapeHtml(mt)}" title="${escapeHtml(mk.reason || sm.label)}">${escapeHtml(mk.time)} ${escapeHtml(shortLbl)}</button>`;
         })
         .join("");
     historyBar.classList.remove("hidden");
@@ -1721,9 +1755,10 @@ function renderDetailChart(item, dailyBars, options = {}) {
     bannerEl.innerHTML = activeInfos
       .map((info) => {
         const sm = STATE_META[info.state] || STATE_META.NEUTRAL;
-        const reasonTxt = info.reason || `当日触发 ${sm.label} 信号`;
+        const dispLabel = getStateDisplayLabel(info.state, info.subtype);
+        const reasonTxt = info.reason || `当日触发 ${dispLabel} 信号`;
         return `<div class="marker-banner-line">
-          <span class="state-badge state-${info.state}">${sm.label}</span>
+          <span class="state-badge state-${info.state}">${escapeHtml(dispLabel)}</span>
           <span class="marker-banner-date">${escapeHtml(info.originalTime)}</span>
           <span class="marker-banner-reason">${escapeHtml(reasonTxt)}</span>
         </div>`;
@@ -2438,6 +2473,12 @@ function bindEvents() {
     renderItems(appState.snapshots[appState.market]);
   });
 
+  $("btn-ready-only").addEventListener("click", () => {
+    appState.readyOnly = !appState.readyOnly;
+    updateQuickFilterCounters(appState.snapshots[appState.market]);
+    renderItems(appState.snapshots[appState.market]);
+  });
+
   $("btn-weekly-only").addEventListener("click", () => {
     appState.weeklyOnly = !appState.weeklyOnly;
     updateQuickFilterCounters(appState.snapshots[appState.market]);
@@ -2481,6 +2522,7 @@ function bindEvents() {
       appState.stateFilter = "ALL";
       appState.riskFilter = "ALL";
       appState.starredOnly = false;
+      appState.readyOnly = false;
       appState.weeklyOnly = false;
       appState.changedOnly = false;
       appState.holdingsOnly = false;

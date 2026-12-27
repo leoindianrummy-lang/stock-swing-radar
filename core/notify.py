@@ -26,12 +26,14 @@ from core.signals import (
     FLAG_FETCH_FAILED,
     FLAG_MARKET_WEAK,
     FLAG_OVERBOUGHT_RUN,
+    FLAG_PULLBACK_READY,
     FLAG_WEEKLY_UPTREND,
     STATE_LEFT_BUY,
     STATE_RIGHT_BUY,
     STATE_RISK_EXIT,
     STATE_TAKE_PROFIT,
     STATE_WATCH_PULLBACK,
+    SUBTYPE_TREND_PULLBACK,
 )
 
 logger = logging.getLogger(__name__)
@@ -60,6 +62,7 @@ _REGIME_LABELS: dict[str, str] = {
 }
 
 _FLAG_LABELS: dict[str, str] = {
+    FLAG_PULLBACK_READY: "企稳待启动",
     FLAG_OVERBOUGHT_RUN: "高位强势·盯止盈线",
     FLAG_WEEKLY_UPTREND: "周线多头",
     FLAG_MARKET_WEAK: "大盘偏弱",
@@ -368,7 +371,11 @@ def format_markdown_alert(
     else:
         for d in to_notify:
             item = item_map.get(d.ticker, {})
-            st_cn = _STATE_LABELS.get(d.state, d.state)
+            st_cn = (
+                "右侧顺势回踩"
+                if (d.state == STATE_RIGHT_BUY and item.get("signal_subtype") == SUBTYPE_TREND_PULLBACK)
+                else _STATE_LABELS.get(d.state, d.state)
+            )
             chg = item.get("daily_change_pct")
             chg_s = f"{chg:+.2f}%" if chg is not None else "N/A"
             price = item.get("price_raw")
@@ -400,16 +407,27 @@ def format_markdown_alert(
             for reason in (item.get("reasons") or [])[:2]:
                 lines.append(f"> {reason}")
 
-    watch_items = [
-        item
-        for item in snapshot.get("items") or []
-        if item.get("state") == STATE_WATCH_PULLBACK
-        and FLAG_FETCH_FAILED not in (item.get("flags") or [])
-    ]
+    watch_items = sorted(
+        [
+            item
+            for item in snapshot.get("items") or []
+            if item.get("state") == STATE_WATCH_PULLBACK
+            and FLAG_FETCH_FAILED not in (item.get("flags") or [])
+        ],
+        key=lambda it: (
+            0 if FLAG_PULLBACK_READY in (it.get("flags") or []) else 1,
+            str(it.get("ticker") or ""),
+        ),
+    )
     if watch_items:
-        watch_str = "、".join(f"{it['ticker']}({it['name']})" for it in watch_items[:6])
+        ready_cnt = sum(1 for it in watch_items if FLAG_PULLBACK_READY in (it.get("flags") or []))
+        watch_str = "、".join(
+            f"{'⚡' if FLAG_PULLBACK_READY in (it.get('flags') or []) else ''}{it['ticker']}({it['name']})"
+            for it in watch_items[:6]
+        )
+        ready_suffix = f" · 含⚡企稳待启动 {ready_cnt}" if ready_cnt > 0 else ""
         lines.append("")
-        lines.append(f"**回调观察 ({len(watch_items)})**: {watch_str}")
+        lines.append(f"**回调观察 ({len(watch_items)}{ready_suffix})**: {watch_str}")
 
     link = _build_dashboard_link(dashboard_url, config)
     if link:
@@ -447,7 +465,11 @@ def format_plain_alert(
     lines: list[str] = []
     for d in to_notify:
         item = item_map.get(d.ticker, {})
-        st_cn = _STATE_LABELS.get(d.state, d.state)
+        st_cn = (
+            "右侧顺势回踩"
+            if (d.state == STATE_RIGHT_BUY and item.get("signal_subtype") == SUBTYPE_TREND_PULLBACK)
+            else _STATE_LABELS.get(d.state, d.state)
+        )
         chg = item.get("daily_change_pct")
         chg_s = f"{chg:+.2f}%" if chg is not None else "N/A"
         resonance_tag = "[日周共振]" if _is_weekly_buy_resonance(d.state, item) else ""
@@ -974,12 +996,18 @@ def format_console_report(
         for d in decisions
         if not d.should_notify and d.state in set(config.notify_states)
     ]
-    watch_items = [
-        item
-        for item in snapshot.get("items") or []
-        if item.get("state") == STATE_WATCH_PULLBACK
-        and FLAG_FETCH_FAILED not in (item.get("flags") or [])
-    ]
+    watch_items = sorted(
+        [
+            item
+            for item in snapshot.get("items") or []
+            if item.get("state") == STATE_WATCH_PULLBACK
+            and FLAG_FETCH_FAILED not in (item.get("flags") or [])
+        ],
+        key=lambda it: (
+            0 if FLAG_PULLBACK_READY in (it.get("flags") or []) else 1,
+            str(it.get("ticker") or ""),
+        ),
+    )
     failed_items = [
         item
         for item in snapshot.get("items") or []
@@ -996,12 +1024,17 @@ def format_console_report(
             chg = item.get("daily_change_pct")
             chg_s = f"{chg:+.2f}%" if chg is not None else "N/A"
             resonance_s = " [日周共振]" if _is_weekly_buy_resonance(d.state, item) else ""
+            sub_s = (
+                " [顺势回踩]"
+                if (d.state == STATE_RIGHT_BUY and item.get("signal_subtype") == SUBTYPE_TREND_PULLBACK)
+                else ""
+            )
             rs_sec = _format_rs_and_sector_tag(item, sector_rank_map)
             rs_s = f" [{rs_sec}]" if rs_sec else ""
             flags_s = f" flags={item['flags']}" if item.get("flags") else ""
             bypass_s = " [突破冷却]" if d.bypassed_cooldown else ""
             lines.append(
-                f"  - {d.ticker} ({d.name}) [{d.state}]{resonance_s}{bypass_s} "
+                f"  - {d.ticker} ({d.name}) [{d.state}]{sub_s}{resonance_s}{bypass_s} "
                 f"price={item.get('price_raw')} {currency} ({chg_s}){rs_s}{flags_s}"
             )
             for reason in (item.get("reasons") or [])[:3]:
@@ -1018,8 +1051,9 @@ def format_console_report(
         lines.append(f"【回调观察池 WATCH_PULLBACK】({len(watch_items)})")
         for item in watch_items:
             metrics = item.get("metrics") or {}
+            ready_s = " [⚡企稳待启动]" if FLAG_PULLBACK_READY in (item.get("flags") or []) else ""
             lines.append(
-                f"  - {item['ticker']} ({item['name']}) price={item.get('price_raw')} {currency} "
+                f"  - {item['ticker']} ({item['name']}){ready_s} price={item.get('price_raw')} {currency} "
                 f"RSI={metrics.get('rsi_14')} DD60={metrics.get('dd_60_pct')}%"
             )
 

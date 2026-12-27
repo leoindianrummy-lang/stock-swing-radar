@@ -1029,3 +1029,268 @@ def test_zero_volume_half_day_bar_gives_clear_right_buy_unmet_reason() -> None:
     ev = evaluate_stock_signals(ind_df, "defensive", cfg)
     assert ev.state != STATE_RIGHT_BUY
     assert any("成交量为0或缺失" in u for u in ev.unmet_checks)
+
+
+def test_v230_shallow_ma20_bounce_triggers_right_buy_and_respects_guards() -> None:
+    from core.signals import SUBTYPE_TREND_PULLBACK
+
+    # Realistic bull uptrend with natural zig-zag (so RSI stays ~55-60, not 99 on a straight line),
+    # then a 4-day shallow consolidation hugging MA20 (never RSI<=45 or DD60<=-5%) and a bullish bounce.
+    t = np.arange(230, dtype=float)
+    up = list(100.0 + 0.16 * t + 1.4 * np.sin(t * 0.7))
+    top = up[-1]
+    pb = [top - 0.6, top - 1.1, top - 1.3, top - 0.7]
+    bounce = [top + 0.6]
+    closes = up + pb + bounce
+    opens = [c * 0.999 for c in closes]
+    opens[-1] = top - 0.8
+    highs = [max(o, c) * 1.003 for o, c in zip(opens, closes)]
+    lows = [min(o, c) * 0.996 for o, c in zip(opens, closes)]
+    # Ensure intraday low touches MA20 during lookback window.
+    lows[-3] = top - 2.6
+    vols = [1_000_000.0] * (len(closes) - 1) + [1_400_000.0]
+    ind_df = _make_ind_df(closes, opens=opens, highs=highs, lows=lows, volumes=vols, start="2025-01-02")
+
+    # 1. Disabled (v2.2 behavior): stays NEUTRAL because no prior WATCH_PULLBACK.
+    cfg_off = _make_v200_config(right_buy_allow_shallow_ma20_bounce=False)
+    ev_off = evaluate_stock_signals(ind_df, "defensive", cfg_off)
+    assert ev_off.state == STATE_NEUTRAL
+
+    # 2. Enabled (v2.3 behavior): triggers RIGHT_BUY with TREND_PULLBACK subtype and chart marker subtype.
+    cfg_on = _make_v200_config(
+        right_buy_allow_shallow_ma20_bounce=True,
+        right_buy_shallow_lookback_days=5,
+        right_buy_shallow_vol_ratio_min=1.15,
+        right_buy_shallow_max_bias_ma20_pct=2.5,
+        right_buy_shallow_min_rsi=49.0,
+        right_buy_shallow_max_rsi=66.0,
+        block_buy_on_earnings_soon=True,
+    )
+    ev_on = evaluate_stock_signals(ind_df, "defensive", cfg_on)
+    assert ev_on.state == STATE_RIGHT_BUY
+    assert ev_on.signal_subtype == SUBTYPE_TREND_PULLBACK
+    assert any("顺势回踩 MA20" in r for r in ev_on.reasons)
+    assert ev_on.chart_markers and ev_on.chart_markers[-1].get("subtype") == SUBTYPE_TREND_PULLBACK
+
+    # 3. Earnings-soon guard STILL downgrades shallow MA20 bounce to WATCH_PULLBACK without PULLBACK_READY.
+    from core.signals import FLAG_PULLBACK_READY
+
+    last_dt = pd.Timestamp(ind_df.index[-1]).date()
+    near_earnings = (pd.Timestamp(last_dt) + pd.Timedelta(days=3)).strftime("%Y-%m-%d")
+    ev_earn = evaluate_stock_signals(ind_df, "defensive", cfg_on, earnings_date=near_earnings)
+    assert ev_earn.state == STATE_WATCH_PULLBACK
+    assert FLAG_EARNINGS_SOON in ev_earn.flags
+    assert FLAG_PULLBACK_READY not in ev_earn.flags
+
+    # 4. Chasing above shallow_max_bias_ma20_pct blocks shallow bounce and emits shallow unmet explanation.
+    cfg_tight = _make_v200_config(
+        right_buy_allow_shallow_ma20_bounce=True,
+        right_buy_shallow_max_bias_ma20_pct=0.2,
+    )
+    ev_chase = evaluate_stock_signals(ind_df, "defensive", cfg_tight)
+    assert ev_chase.state != STATE_RIGHT_BUY
+    assert any("未触发顺势回踩买点" in u for u in ev_chase.unmet_checks)
+
+    # 5. Reverse-blocking guards on shallow bounce:
+    # (a) Intraday lows never touch MA20 -> blocked.
+    ind_no_touch = ind_df.copy()
+    ind_no_touch.iloc[-6:, ind_no_touch.columns.get_loc("adj_low")] = (
+        ind_no_touch["ma20"].iloc[-6:].to_numpy() * 1.03
+    )
+    ev_no_touch = evaluate_stock_signals(ind_no_touch, "defensive", cfg_on)
+    assert ev_no_touch.state != STATE_RIGHT_BUY
+    assert any("未触及MA20" in u for u in ev_no_touch.unmet_checks)
+
+    # (b) Lookback window broke below MA60*floor -> blocked.
+    ind_broke60 = ind_df.copy()
+    ind_broke60.iloc[-3, ind_broke60.columns.get_loc("adj_close")] = (
+        float(ind_broke60.iloc[-3]["ma60"]) * 0.95
+    )
+    ev_broke60 = evaluate_stock_signals(ind_broke60, "defensive", cfg_on)
+    assert ev_broke60.state != STATE_RIGHT_BUY
+
+    # (c) RSI above shallow_max_rsi -> blocked.
+    cfg_low_rsi_cap = _make_v200_config(
+        right_buy_allow_shallow_ma20_bounce=True,
+        right_buy_shallow_min_rsi=40.0,
+        right_buy_shallow_max_rsi=45.0,
+    )
+    assert evaluate_stock_signals(ind_df, "defensive", cfg_low_rsi_cap).state != STATE_RIGHT_BUY
+
+    # (d) Non-bull MA20 <= MA60 -> blocked.
+    ind_flat20 = ind_df.copy()
+    ind_flat20.iloc[-1, ind_flat20.columns.get_loc("ma20")] = float(ind_flat20.iloc[-1]["ma60"]) - 0.5
+    assert evaluate_stock_signals(ind_flat20, "defensive", cfg_on).state != STATE_RIGHT_BUY
+
+    # (e) Classic RIGHT_BUY takes priority over shallow bounce and returns RIGHT_REVERSAL subtype.
+    from core.signals import SUBTYPE_RIGHT_REVERSAL
+
+    up_c = list(np.linspace(100.0, 142.0, 225))
+    pb_c = [141.5, 140.5, 139.5, 138.5, 137.8, 137.2, 136.8, 136.6, 137.5, 139.2]
+    rb_c = up_c + pb_c + [142.5]
+    rb_o = [c * 1.001 for c in rb_c]
+    rb_o[-1] = 139.8
+    rb_h = [max(o, c) * 1.004 for o, c in zip(rb_o, rb_c)]
+    rb_l = [min(o, c) * 0.996 for o, c in zip(rb_o, rb_c)]
+    rb_v = [1_000_000.0] * (len(rb_c) - 1) + [1_600_000.0]
+    ind_classic = _make_ind_df(rb_c, opens=rb_o, highs=rb_h, lows=rb_l, volumes=rb_v, start="2025-01-02")
+    ev_classic = evaluate_stock_signals(ind_classic, "defensive", cfg_on)
+    assert ev_classic.state == STATE_RIGHT_BUY
+    assert ev_classic.signal_subtype == SUBTYPE_RIGHT_REVERSAL
+
+    # (f) SignalParams.from_dict rejects non-finite or invalid shallow thresholds.
+    from core.models import SignalParams
+
+    base_sp = {
+        "ma200_exit_mult": 0.97,
+        "ma200_left_min_mult": 0.98,
+        "ma60_slope_lookback_days": 5,
+        "ma60_slope_min_pct": 0.0,
+        "right_buy_lookback_days": 10,
+        "right_buy_vol_ratio_min": 1.2,
+        "watch_rsi_max": 45.0,
+        "watch_dd60_max": -5.0,
+        "holding_atr_stop_mult": 2.0,
+    }
+    for bad_patch in (
+        {"right_buy_shallow_vol_ratio_min": 0.0},
+        {"right_buy_shallow_vol_ratio_min": float("nan")},
+        {"right_buy_shallow_max_bias_ma20_pct": -1.0},
+        {"right_buy_shallow_min_rsi": 70.0, "right_buy_shallow_max_rsi": 60.0},
+        {"right_buy_shallow_max_rsi": float("inf")},
+    ):
+        with pytest.raises(ValueError):
+            SignalParams.from_dict({**base_sp, **bad_patch})
+
+
+def test_v230_pullback_ready_flag_and_notify_formatting() -> None:
+    from core.notify import (
+        NotificationDecision,
+        format_console_report,
+        format_markdown_alert,
+        format_plain_alert,
+    )
+    from core.signals import FLAG_PULLBACK_READY, SUBTYPE_TREND_PULLBACK
+
+    # Stage-2 bull stock pulling back below MA20 (RSI in (41, 45] so WATCH_PULLBACK, not LEFT_BUY)
+    # while holding MA60 with a green stabilization candle near MA10 -> PULLBACK_READY.
+    t = np.arange(225, dtype=float)
+    up = list(100.0 + 0.18 * t + 1.5 * np.sin(t * 0.7))
+    top = up[-1]
+    pb = [top - 0.8, top - 1.8, top - 2.9, top - 3.6, top - 3.9, top - 3.3]
+    closes = up + pb
+    opens = [c * 1.002 for c in closes]
+    opens[-1] = closes[-1] - 0.7  # green stabilizing candle still < MA20, near MA10, > MA60
+    highs = [max(o, c) * 1.003 for o, c in zip(opens, closes)]
+    lows = [min(o, c) * 0.997 for o, c in zip(opens, closes)]
+    vols = [1_000_000.0] * len(closes)
+    ind_df = _make_ind_df(closes, opens=opens, highs=highs, lows=lows, volumes=vols, start="2025-01-02")
+
+    cfg = _make_v200_config(right_buy_reclaim_ma="ma10")
+    ev_ready = evaluate_stock_signals(ind_df, "defensive", cfg)
+    assert ev_ready.state == STATE_WATCH_PULLBACK
+    assert FLAG_PULLBACK_READY in ev_ready.flags
+    assert any("企稳待启动" in r for r in ev_ready.reasons)
+
+    # Waterfall red plunge must NOT get PULLBACK_READY.
+    ind_fall = ind_df.copy()
+    ind_fall.iloc[-1, ind_fall.columns.get_loc("adj_open")] = closes[-1] + 5.0
+    ind_fall.iloc[-1, ind_fall.columns.get_loc("adj_high")] = closes[-1] + 5.1
+    ind_fall.iloc[-1, ind_fall.columns.get_loc("adj_low")] = closes[-1] - 0.1
+    ind_fall.iloc[-1, ind_fall.columns.get_loc("daily_change_pct")] = -3.6
+    ev_fall = evaluate_stock_signals(ind_fall, "defensive", cfg)
+    assert ev_fall.state == STATE_WATCH_PULLBACK
+    assert FLAG_PULLBACK_READY not in ev_fall.flags
+
+    # P1 regression 1: Zero-volume flat half-day placeholder (O==H==L==C, vol=0, e.g. holiday half-day)
+    # MUST NOT trigger PULLBACK_READY even if price is flat or slightly down (-0.53%).
+    ind_halfday = ind_df.copy()
+    flat_px = closes[-1]
+    ind_halfday.iloc[-1, ind_halfday.columns.get_loc("adj_open")] = flat_px
+    ind_halfday.iloc[-1, ind_halfday.columns.get_loc("adj_high")] = flat_px
+    ind_halfday.iloc[-1, ind_halfday.columns.get_loc("adj_low")] = flat_px
+    ind_halfday.iloc[-1, ind_halfday.columns.get_loc("adj_close")] = flat_px
+    ind_halfday.iloc[-1, ind_halfday.columns.get_loc("volume")] = 0.0
+    ind_halfday.iloc[-1, ind_halfday.columns.get_loc("daily_change_pct")] = -0.53
+    ev_halfday = evaluate_stock_signals(ind_halfday, "defensive", cfg)
+    assert ev_halfday.state == STATE_WATCH_PULLBACK
+    assert FLAG_PULLBACK_READY not in ev_halfday.flags
+
+    # P1 regression 2: Limit-down flat gap bar (O==H==L==C, vol>0, daily_change=-10%) MUST NOT trigger
+    # PULLBACK_READY (and triggers flat_limit_down waterfall protection).
+    ind_limit_down = ind_df.copy()
+    ind_limit_down.iloc[-1, ind_limit_down.columns.get_loc("adj_open")] = flat_px
+    ind_limit_down.iloc[-1, ind_limit_down.columns.get_loc("adj_high")] = flat_px
+    ind_limit_down.iloc[-1, ind_limit_down.columns.get_loc("adj_low")] = flat_px
+    ind_limit_down.iloc[-1, ind_limit_down.columns.get_loc("adj_close")] = flat_px
+    ind_limit_down.iloc[-1, ind_limit_down.columns.get_loc("volume")] = 1_500_000.0
+    ind_limit_down.iloc[-1, ind_limit_down.columns.get_loc("daily_change_pct")] = -10.0
+    ev_ld = evaluate_stock_signals(ind_limit_down, "defensive", cfg)
+    assert ev_ld.state == STATE_WATCH_PULLBACK
+    assert FLAG_PULLBACK_READY not in ev_ld.flags
+
+    # Ordinary WATCH_PULLBACK within earnings window with block_buy_on_earnings_soon=True must NOT get PULLBACK_READY.
+    cfg_eb = _make_v200_config(right_buy_reclaim_ma="ma10", block_buy_on_earnings_soon=True)
+    last_dt = pd.Timestamp(ind_df.index[-1]).date()
+    near_ern = (pd.Timestamp(last_dt) + pd.Timedelta(days=3)).strftime("%Y-%m-%d")
+    ev_ern_watch = evaluate_stock_signals(ind_df, "defensive", cfg_eb, earnings_date=near_ern)
+    assert ev_ern_watch.state == STATE_WATCH_PULLBACK
+    assert FLAG_EARNINGS_SOON in ev_ern_watch.flags
+    assert FLAG_PULLBACK_READY not in ev_ern_watch.flags
+
+    # Notification formatting prioritizes PULLBACK_READY with lightning marker and surfaces TREND_PULLBACK subtype.
+    snap = {
+        "as_of": "2026-12-24",
+        "regime": "NORMAL",
+        "benchmarks": [],
+        "sector_summary": [],
+        "items": [
+            {
+                "ticker": "AAA",
+                "name": "顺势龙头",
+                "sector": "科技",
+                "price_raw": 100.0,
+                "daily_change_pct": 1.8,
+                "state": STATE_RIGHT_BUY,
+                "signal_subtype": SUBTYPE_TREND_PULLBACK,
+                "flags": [FLAG_WEEKLY_UPTREND],
+                "reasons": ["强势多头顺势回踩 MA20 企稳反包"],
+                "metrics": {"rsi_14": 56.0, "dd_60_pct": -1.5},
+                "market_meta": {},
+            },
+            {
+                "ticker": "ZZZ",
+                "name": "普通观察",
+                "sector": "消费",
+                "price_raw": 50.0,
+                "daily_change_pct": -0.5,
+                "state": STATE_WATCH_PULLBACK,
+                "flags": [],
+                "reasons": [],
+                "metrics": {"rsi_14": 42.0, "dd_60_pct": -6.0},
+                "market_meta": {},
+            },
+            {
+                "ticker": "BBB",
+                "name": "企稳观察",
+                "sector": "科技",
+                "price_raw": 80.0,
+                "daily_change_pct": 0.6,
+                "state": STATE_WATCH_PULLBACK,
+                "flags": [FLAG_PULLBACK_READY],
+                "reasons": [],
+                "metrics": {"rsi_14": 44.0, "dd_60_pct": -5.5},
+                "market_meta": {},
+            },
+        ],
+    }
+    decs = [NotificationDecision("AAA", "顺势龙头", STATE_RIGHT_BUY, True, "new")]
+    _, md = format_markdown_alert(snap, decs, cfg)
+    assert "[右侧顺势回踩]" in md
+    assert "⚡BBB(企稳观察)" in md
+    assert md.index("⚡BBB(企稳观察)") < md.index("ZZZ(普通观察)")
+    console = format_console_report(snap, decs, cfg, dry_run=True)
+    assert "[顺势回踩]" in console
+    assert "[⚡企稳待启动]" in console
+    _, plain = format_plain_alert(snap, decs, cfg)
+    assert "[右侧顺势回踩]" in plain

@@ -154,6 +154,7 @@ def test_compare_params_four_state_cli_and_json_output(tmp_path: Path, capsys) -
     assert "策略参数 5 年对比报告" in captured
     assert "TAKE_PROFIT" in captured
     assert "RISK_EXIT" in captured
+    assert "频率与空窗" in captured
 
     assert out_json.exists()
     data = json.loads(out_json.read_text(encoding="utf-8"))
@@ -164,6 +165,14 @@ def test_compare_params_four_state_cli_and_json_output(tmp_path: Path, capsys) -
     assert cand_eval["all_buys"]["win_rate_20d_pct"] == 100.0
     assert cand_eval["take_profit"]["bear_tp_count"] == 0
     assert cand_eval["risk_exit"]["rapid_chop_count"] == 0
+    assert "cadence" in cand_eval
+    cad = cand_eval["cadence"]
+    assert cad["active_trading_days"] > 0
+    assert cad["buys_per_month"] is not None and cad["buys_per_month"] > 0
+    assert cad["max_buy_drought_days"] >= 0
+    assert cad["growth_stock_count"] == 0
+    assert cad["zero_buy_growth_stocks"] == 0
+    assert "交易日" in captured
 
 
 def test_compare_params_rejects_ambiguous_cli_args(tmp_path: Path) -> None:

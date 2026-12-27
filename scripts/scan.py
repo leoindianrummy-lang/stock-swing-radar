@@ -781,6 +781,7 @@ def run_scan(
                     else None
                 ),
                 "state": evaluation.state,
+                "signal_subtype": evaluation.signal_subtype,
                 "state_changed": evaluation.state_changed,
                 "reasons": evaluation.reasons,
                 "unmet_checks": evaluation.unmet_checks,

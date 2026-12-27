@@ -154,6 +154,10 @@ def evaluate_config_four_state(
     re_records: list[dict[str, Any]] = []
     rapid_chop_total = 0
     latest_years: list[str] = []
+    all_market_dates: set[str] = set()
+    buy_dates: set[str] = set()
+    growth_tickers_total = 0
+    zero_buy_growth_tickers = 0
 
     stock_map = {s.ticker: s for s in watchlist.stocks}
     min_buy_spacing = config.signal_params.marker_cooldown_trading_days
@@ -161,8 +165,12 @@ def evaluate_config_four_state(
         stock = stock_map.get(ticker)
         if stock is None or ind_df.empty:
             continue
+        if stock.risk_group == "growth_cyclical":
+            growth_tickers_total += 1
         if len(ind_df) > 0:
             latest_years.append(pd.Timestamp(ind_df.index[-1]).strftime("%Y"))
+            for ts in ind_df.index:
+                all_market_dates.add(pd.Timestamp(ts).strftime("%Y-%m-%d"))
 
         full_cfg = replace(config, chart_days=max(config.chart_days, len(ind_df)))
         ev = evaluate_stock_signals(
@@ -180,6 +188,7 @@ def evaluate_config_four_state(
         n = len(ind_df)
         re_bars: list[int] = []
         last_all_buy_idx = -10_000
+        ticker_buy_count = 0
 
         for marker in ev.chart_markers:
             dt = str(marker["time"])
@@ -224,20 +233,51 @@ def evaluate_config_four_state(
                 if (idx - last_all_buy_idx) >= min_buy_spacing:
                     all_buy_recs.append(rec)
                     last_all_buy_idx = idx
+                    ticker_buy_count += 1
+                    buy_dates.add(dt)
             elif st == STATE_RIGHT_BUY:
                 right_recs.append(rec)
                 if (idx - last_all_buy_idx) >= min_buy_spacing:
                     all_buy_recs.append(rec)
                     last_all_buy_idx = idx
+                    ticker_buy_count += 1
+                    buy_dates.add(dt)
             elif st == STATE_TAKE_PROFIT:
                 tp_records.append(rec)
             elif st == STATE_RISK_EXIT:
                 re_bars.append(idx)
                 re_records.append(rec)
 
+        if stock.risk_group == "growth_cyclical" and ticker_buy_count == 0:
+            zero_buy_growth_tickers += 1
+
         rapid_chop_total += sum(
             1 for a, b in zip(re_bars, re_bars[1:]) if (b - a) <= RAPID_CHOP_TRADING_DAYS
         )
+
+    sorted_dates = sorted(all_market_dates)
+    active_dates = sorted_dates[200:] if len(sorted_dates) > 200 else sorted_dates
+    active_date_set = set(active_dates)
+    active_buy_count = sum(1 for r in all_buy_recs if r["time"] in active_date_set)
+    max_drought_days = 0
+    cur_drought = 0
+    droughts_ge_20d = 0
+    for d_str in active_dates:
+        if d_str in buy_dates:
+            if cur_drought >= 20:
+                droughts_ge_20d += 1
+            cur_drought = 0
+        else:
+            cur_drought += 1
+            if cur_drought > max_drought_days:
+                max_drought_days = cur_drought
+    if cur_drought >= 20:
+        droughts_ge_20d += 1
+    buys_per_month = (
+        _norm_zero(active_buy_count / max(len(active_dates) / 21.0, 1e-9), 1)
+        if active_dates
+        else None
+    )
 
     target_year = recent_year or (max(latest_years) if latest_years else "")
 
@@ -260,6 +300,14 @@ def evaluate_config_four_state(
             "growth_cyclical": _summarize_buy_bucket(growth_recs),
         },
         "recent_year_buys": _summarize_buy_bucket(recent_recs),
+        "cadence": {
+            "active_trading_days": len(active_dates),
+            "buys_per_month": buys_per_month,
+            "max_buy_drought_days": max_drought_days,
+            "droughts_ge_20d": droughts_ge_20d,
+            "growth_stock_count": growth_tickers_total,
+            "zero_buy_growth_stocks": zero_buy_growth_tickers,
+        },
         "take_profit": {
             "signals_total": len(tp_records),
             "evaluated_20d": len(tp_r20),
@@ -372,11 +420,19 @@ def format_comparison_report(
             f"20日续跌率 {_fmt_num(b_re['drop_continue_rate_20d_pct'], suffix='%', digits=1)} -> "
             f"{_fmt_num(c_re['drop_continue_rate_20d_pct'], suffix='%', digits=1)}",
             "",
-            "【3. 核心指标增量（Candidate - Baseline）】",
+            "【3. 核心指标增量与频率/空窗对比（Candidate - Baseline）】",
             f"  ALL_BUYS 20日胜率 {_fmt_delta(baseline['all_buys']['win_rate_20d_pct'], candidate['all_buys']['win_rate_20d_pct'], suffix='%', digits=1)} | "
             f"均益 {_fmt_delta(baseline['all_buys']['avg_return_20d_pct'], candidate['all_buys']['avg_return_20d_pct'], suffix='%')} | "
             f"盈亏比 {_fmt_delta(baseline['all_buys']['profit_factor_20d'], candidate['all_buys']['profit_factor_20d'])} | "
             f"回撤 {_fmt_delta(baseline['all_buys']['avg_max_dd_20d_pct'], candidate['all_buys']['avg_max_dd_20d_pct'], suffix='%')}",
+            f"  频率与空窗  : 月均买点 {_fmt_num((baseline.get('cadence') or {}).get('buys_per_month'), suffix='次/月', digits=1)} -> "
+            f"{_fmt_num((candidate.get('cadence') or {}).get('buys_per_month'), suffix='次/月', digits=1)} | "
+            f"最长无买点空窗 {(baseline.get('cadence') or {}).get('max_buy_drought_days', 0)}交易日 -> "
+            f"{(candidate.get('cadence') or {}).get('max_buy_drought_days', 0)}交易日 "
+            f"(>=20交易日空窗 {(baseline.get('cadence') or {}).get('droughts_ge_20d', 0)} -> "
+            f"{(candidate.get('cadence') or {}).get('droughts_ge_20d', 0)} 次) | "
+            f"0买点成长股 {(baseline.get('cadence') or {}).get('zero_buy_growth_stocks', 0)}/{(baseline.get('cadence') or {}).get('growth_stock_count', 0)} -> "
+            f"{(candidate.get('cadence') or {}).get('zero_buy_growth_stocks', 0)}/{(candidate.get('cadence') or {}).get('growth_stock_count', 0)}",
         ]
     )
     return "\n".join(lines)

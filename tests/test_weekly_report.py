@@ -119,6 +119,30 @@ def test_build_and_format_weekly_digest_and_earnings_window() -> None:
     assert "PAST_ERN" not in md.split("未来7日财报预警")[-1]
     assert "https://example.github.io/stock-swing-radar/" in md
 
+    # Verify TREND_PULLBACK buy tag, pullback_ready_items RS sorting, and >5 overflow suffix.
+    snap_ready = _make_us_snapshot()
+    snap_ready["items"][0]["signal_subtype"] = "TREND_PULLBACK"
+    for idx, rs_val in enumerate((1.0, 9.5, 4.0, 7.2, 3.0, 6.0), start=1):
+        snap_ready["items"].append(
+            {
+                "ticker": f"RDY{idx}",
+                "name": f"待启{idx}",
+                "sector": "强板块1",
+                "state": "WATCH_PULLBACK",
+                "price_raw": 50.0,
+                "flags": ["PULLBACK_READY"],
+                "metrics": {"rs_20_pct": rs_val},
+                "market_meta": {},
+            }
+        )
+    dig_r = build_weekly_digest({"us": snap_ready}, reference_date=date(2026, 12, 26))
+    rdy_tks = [x["ticker"] for x in dig_r["markets"][0]["pullback_ready_items"]]
+    assert rdy_tks == ["RDY2", "RDY4", "RDY6", "RDY3", "RDY5", "RDY1"]
+    _, md_r = format_weekly_markdown(dig_r)
+    assert "BUY_PLAIN 普通买点[顺势回踩]" in md_r
+    assert "⚡待启动 6" in md_r
+    assert "等共 6 只" in md_r
+
     plain_title, plain_body = format_weekly_plain(digest)
     assert "波段" in plain_title
     assert "近7日财报2只" in plain_body

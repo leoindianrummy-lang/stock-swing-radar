@@ -22,11 +22,13 @@ from core.notify import (
 )
 from core.signals import (
     FLAG_FETCH_FAILED,
+    FLAG_PULLBACK_READY,
     FLAG_WEEKLY_UPTREND,
     STATE_LEFT_BUY,
     STATE_RIGHT_BUY,
     STATE_RISK_EXIT,
     STATE_WATCH_PULLBACK,
+    SUBTYPE_TREND_PULLBACK,
     compute_sector_summary,
 )
 from core.storage import load_json_if_exists
@@ -114,6 +116,7 @@ def build_weekly_digest(
 
         buys: list[dict[str, Any]] = []
         weekly_up_items: list[dict[str, Any]] = []
+        ready_items: list[dict[str, Any]] = []
         risk_exit_count = 0
         watch_count = 0
         upcoming_earnings: list[dict[str, Any]] = []
@@ -141,6 +144,7 @@ def build_weekly_digest(
                         "name": str(it.get("name") or it["ticker"]),
                         "sector": str(it.get("sector") or ""),
                         "state": st,
+                        "signal_subtype": it.get("signal_subtype"),
                         "weekly_uptrend": is_wk,
                         "rs_20_pct": rs20,
                         "price_raw": it.get("price_raw"),
@@ -150,6 +154,15 @@ def build_weekly_digest(
                 risk_exit_count += 1
             elif st == STATE_WATCH_PULLBACK:
                 watch_count += 1
+                if FLAG_PULLBACK_READY in flags:
+                    ready_items.append(
+                        {
+                            "ticker": str(it["ticker"]),
+                            "name": str(it.get("name") or it["ticker"]),
+                            "sector": str(it.get("sector") or ""),
+                            "rs_20_pct": rs20,
+                        }
+                    )
 
             meta = it.get("market_meta") or {}
             ed = _parse_iso_date(meta.get("earnings_date"))
@@ -177,6 +190,12 @@ def build_weekly_digest(
                 x["ticker"],
             )
         )
+        ready_items.sort(
+            key=lambda x: (
+                -(x["rs_20_pct"] if x["rs_20_pct"] is not None else -1e9),
+                x["ticker"],
+            )
+        )
         upcoming_earnings.sort(key=lambda x: (x["earnings_date"], x["ticker"]))
 
         market_sections.append(
@@ -196,6 +215,7 @@ def build_weekly_digest(
                 "top_weekly_uptrend": weekly_up_items[:5],
                 "risk_exit_count": risk_exit_count,
                 "watch_count": watch_count,
+                "pullback_ready_items": ready_items,
                 "upcoming_earnings": upcoming_earnings,
             }
         )
@@ -225,9 +245,11 @@ def format_weekly_markdown(
         lines.append(
             f"#### [{sec['market']}] 数据日 {sec['as_of']} · 大盘 `{regime}` ({regime_cn}) · 基准 {bench}"
         )
+        ready_list = sec.get("pullback_ready_items") or []
+        ready_part = f" (⚡待启动 {len(ready_list)})" if ready_list else ""
         lines.append(
             f"- **池内概览**: 有效 {sec['valid_count']}/{sec['total_count']} 只 · "
-            f"买点 {len(sec['buys'])} · 观察 {sec['watch_count']} · 离场 {sec['risk_exit_count']} · "
+            f"买点 {len(sec['buys'])} · 观察 {sec['watch_count']}{ready_part} · 离场 {sec['risk_exit_count']} · "
             f"周线多头 {sec['weekly_uptrend_count']} 只"
         )
 
@@ -250,11 +272,20 @@ def format_weekly_markdown(
         buys = sec.get("buys") or []
         if buys:
             buy_txt = "、".join(
-                f"{b['ticker']} {b['name']}{'★' if b['weekly_uptrend'] else ''} ({_fmt_pct(b['rs_20_pct'])})"
+                f"{b['ticker']} {b['name']}{'[顺势回踩]' if b.get('signal_subtype') == SUBTYPE_TREND_PULLBACK else ''}"
+                f"{'★' if b['weekly_uptrend'] else ''} ({_fmt_pct(b['rs_20_pct'])})"
                 for b in buys[:6]
             )
             more_s = f" 等共 {len(buys)} 只" if len(buys) > 6 else ""
             lines.append(f"- **当前买点信号**: {buy_txt}{more_s}")
+
+        if ready_list:
+            ready_txt = "、".join(
+                f"⚡{r['ticker']}({r['name']} {_fmt_pct(r['rs_20_pct'])})"
+                for r in ready_list[:5]
+            )
+            more_r = f" 等共 {len(ready_list)} 只" if len(ready_list) > 5 else ""
+            lines.append(f"- **企稳待启动 (⚡)**: {ready_txt}{more_r}")
 
         wk_top = sec.get("top_weekly_uptrend") or []
         if wk_top:

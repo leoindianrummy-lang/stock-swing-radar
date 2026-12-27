@@ -91,6 +91,10 @@
           <span>★ 关注</span>
           <span class="filter-count" id="starred-count">0</span>
         </button>
+        <button class="quick-filter-btn ready-filter-btn" id="btn-ready-only" aria-pressed="false" title="仅显示回调后已守住MA60企稳、差一步触发右侧买点的标的">
+          <span>⚡ 待启动</span>
+          <span class="filter-count" id="ready-count">0</span>
+        </button>
         <button class="quick-filter-btn weekly-filter-btn" id="btn-weekly-only" aria-pressed="false" title="仅显示周线多头共振标的">
           <span>周线多头</span>
           <span class="filter-count" id="weekly-count">0</span>
@@ -119,7 +123,7 @@
 
     <footer class="footer">
       <span>数据来源：Yahoo Finance 前复权日线（价格展示与港/A股每手门槛采用原始未复权收盘价）</span>
-      <span><span id="app-version">v2.2.0</span> · 仅供个人技术面辅助复盘，不构成任何投资建议</span>
+      <span><span id="app-version">v2.3.0</span> · 仅供个人技术面辅助复盘，不构成任何投资建议</span>
     </footer>
   </div>
 
@@ -289,15 +293,17 @@
         </div>
         <div class="guide-item">
           <span class="state-badge state-RIGHT_BUY">右侧买点</span>
-          <p><strong>宁缺毋滥 · 日周共振右侧确认</strong>：要求中期多头 + <strong>周线多头共振</strong>（收盘 ≥ 20 周均线、走平向上且 W-MA10 ≥ W-MA20 × 0.99），并过滤主升末期高位接盘（美股 MA200 乖离 ≤ 30% / 120 日涨幅 ≤ 65%，港/A 股 ≤ 28% / 60%）；回调后放量企稳（RSI ≥ 54、强势阳线）：美股站上 <strong>MA10</strong>（量比 ≥ 1.2、乖离 ≤ 4.5%），港股站上 <strong>MA20</strong> 且 MA20 走平向上（量比 ≥ 1.2、乖离 ≤ 3%、单日涨幅 ≤ 4.5%），A 股进一步收紧防追阳吃面（量比 ≥ 1.35、乖离 ≤ 2%、单日涨幅 ≤ 3.5%）。</p>
+          <p><strong>v2.3.0 双通道日周共振右侧确认</strong>（均要求中期多头 + <strong>周线多头共振</strong>，并过滤主升末期高位接盘：美股 MA200 乖离 ≤ 38% / 120 日涨幅 ≤ 85%，港/A 股 ≤ 34% / 75%）：<br>
+          ① <strong>经典右侧反转</strong>（图注<code>右买</code>）：经历回调观察后放量强势收阳站回均线——美股站上 <strong>MA10</strong>（量比 ≥ 1.2、RSI ≥ 50、乖离 ≤ 4.5%），港股站上 <strong>MA20</strong>（量比 ≥ 1.2、RSI ≥ 52、乖离 ≤ 3.2%、单日涨幅 ≤ 4.5%），A 股站上 <strong>MA20</strong>（量比 ≥ 1.25、RSI ≥ 52、乖离 ≤ 2.5%、单日涨幅 ≤ 4.0%）；<br>
+          ② <strong>强势多头顺势回踩</strong>（图注<code>回踩买</code>）：捕捉稳健牛股不深跌直接轻触 MA20 的再启动机会——要求 MA20 &gt; MA60 &gt; MA200、近 5 日盘中触及 MA20 且全程守稳 MA60，当日放量强势收阳站稳 MA10/MA20（低乖离 ≤ 2.2%~2.5%、RSI 49~64）。</p>
         </div>
         <div class="guide-item">
           <span class="state-badge state-LEFT_BUY">左侧买点</span>
-          <p><strong>宁缺毋滥 · 生命线低吸</strong>：同样要求日/周线多头共振、MA20 ≥ MA60 × 0.99、未处主升末期高位，回调至 MA20 下方并守住 MA60 支撑底线（美股 ≥ MA60 × 0.99，港/A 股 ≥ MA60 × 0.985），同时 RSI 充分降温（防守 ≤ 41 / 成长 ≤ 38）且无恐慌长阴砸盘。</p>
+          <p><strong>宁缺毋滥 · 生命线低吸</strong>：要求日/周线多头共振、MA20 ≥ MA60 × 0.99、未处主升末期高位，回调至 MA20 下方并守住 MA60 支撑底线（美股 ≥ MA60 × 0.99，港/A 股 ≥ MA60 × 0.985），同时 RSI 充分降温（防守 ≤ 42~43 / 成长 ≤ 38~39）且无恐慌长阴砸盘。</p>
         </div>
         <div class="guide-item">
           <span class="state-badge state-WATCH_PULLBACK">回调观察</span>
-          <p>股价回落至 MA20 下方，且 RSI ≤ 45 或 60 日回撤 ≤ -5%；美股在已知财报前 5 个交易日内即使技术面达买点，也会自动降级至此状态以规避财报跳空风险。</p>
+          <p>股价回落至 MA20 下方，且 RSI ≤ 45 或 60 日回撤 ≤ -5%；其中已守住 MA60 支撑、多头结构完好且出现止跌信号的标的会亮起 <code>⚡ 企稳待启动</code> 标签（顶部可一键筛选），提示距离触发右侧买点仅差一步。美股在已知财报前 5 个交易日内即使达买点，也会自动降级至此状态以规避跳空风险。</p>
         </div>
         <div class="guide-item">
           <span class="state-badge state-NEUTRAL">中性观望</span>
