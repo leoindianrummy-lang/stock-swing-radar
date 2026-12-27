@@ -968,3 +968,86 @@ def test_post_horizon_unlisted_holiday_preserves_clean_snapshot_without_stale(
     by_tk = {it["ticker"]: it for it in snap_boot["items"]}
     assert FLAG_DATA_STALE not in by_tk["600900.SS"]["flags"]
     assert FLAG_DATA_STALE in by_tk["688041.SS"]["flags"]
+
+
+def test_production_watchlists_integrity_and_zero_hk_cn_overlap() -> None:
+    import re
+    from markets.cn.adapter import _infer_cn_board
+
+    valid_groups = {"defensive", "growth_cyclical"}
+    us_re = re.compile(r"^[A-Z][A-Z0-9.-]{0,9}$")
+    hk_re = re.compile(r"^\d{4}\.HK$")
+    cn_re = re.compile(r"^\d{6}\.(SS|SZ)$")
+    suffix_strip_re = re.compile(r"(?:-[A-Z]+|股份公司[A-Z]?|有限公司|股份|控股|集团|公司)$")
+
+    def _norm_company_name(name: str) -> str:
+        cur = name.strip()
+        while True:
+            nxt = suffix_strip_re.sub("", cur).strip()
+            if nxt == cur or not nxt:
+                return cur
+            cur = nxt
+
+    by_market: dict[str, dict[str, object]] = {}
+    for slug in ("us", "hk", "cn"):
+        wl = json.loads((REPO_ROOT / f"markets/{slug}/watchlist.json").read_text(encoding="utf-8"))
+        by_market[slug] = wl
+        benchmarks = wl["benchmarks"]
+        assert benchmarks, f"{slug} watchlist missing benchmarks"
+        bench_tickers = [b["ticker"] for b in benchmarks]
+        assert len(bench_tickers) == len(set(bench_tickers)), f"Duplicate benchmark in {slug}"
+        for b in benchmarks:
+            assert isinstance(b["name"], str) and b["name"].strip(), f"Empty benchmark name in {slug}"
+
+        stocks = wl["stocks"]
+        assert stocks, f"{slug} watchlist missing stocks"
+        tickers = [s["ticker"] for s in stocks]
+        assert len(tickers) == len(set(tickers)), f"Duplicate ticker in {slug} watchlist"
+        assert not (set(tickers) & set(bench_tickers)), f"Benchmark overlaps stock list in {slug}"
+        for s in stocks:
+            assert s["risk_group"] in valid_groups, f"Invalid risk_group for {s['ticker']}"
+            assert isinstance(s["sector"], str) and s["sector"].strip(), f"Empty sector for {s['ticker']}"
+            assert isinstance(s["name"], str) and s["name"].strip(), f"Empty name for {s['ticker']}"
+
+        # Verify committed charts directory has no missing or orphan chart files vs watchlist.
+        charts_dir = REPO_ROOT / "public" / "data" / "charts" / slug
+        if charts_dir.exists():
+            chart_tickers = {p.stem for p in charts_dir.glob("*.json")}
+            assert chart_tickers == set(tickers), (
+                f"{slug} chart files out of sync with watchlist: "
+                f"missing={sorted(set(tickers) - chart_tickers)}, "
+                f"orphan={sorted(chart_tickers - set(tickers))}"
+            )
+
+    for s in by_market["us"]["stocks"]:
+        assert us_re.match(s["ticker"]), f"Invalid US ticker format: {s['ticker']}"
+        assert isinstance(s.get("adr"), bool), f"US stock {s['ticker']} missing boolean adr flag"
+
+    for s in by_market["hk"]["stocks"]:
+        assert hk_re.match(s["ticker"]), f"Invalid HK ticker format: {s['ticker']}"
+        lot = s["lot_size"]
+        assert isinstance(lot, int) and not isinstance(lot, bool) and lot > 0, (
+            f"Invalid HK lot_size for {s['ticker']}: {lot!r}"
+        )
+        assert s["lot_size_verified"] is True
+
+    for s in by_market["cn"]["stocks"]:
+        tk = s["ticker"]
+        assert cn_re.match(tk), f"Invalid CN ticker format: {tk}"
+        code, exch = tk.split(".")
+        if code.startswith(("60", "688")):
+            assert exch == "SS", f"SSE code {tk} must end with .SS"
+        elif code.startswith(("00", "30")):
+            assert exch == "SZ", f"SZSE code {tk} must end with .SZ"
+        expected_board = _infer_cn_board(tk)
+        assert s["board"] == expected_board, f"Board mismatch for {tk}: {s['board']} != {expected_board}"
+        lot = s["lot_size"]
+        assert isinstance(lot, int) and not isinstance(lot, bool), f"Non-int lot_size for {tk}"
+        expected_lot = 200 if code.startswith("688") else 100
+        assert lot == expected_lot, f"Lot size mismatch for {tk}"
+        assert s["lot_size_verified"] is True
+
+    hk_norm = {_norm_company_name(s["name"]) for s in by_market["hk"]["stocks"]}
+    cn_norm = {_norm_company_name(s["name"]) for s in by_market["cn"]["stocks"]}
+    overlap = hk_norm & cn_norm
+    assert not overlap, f"Unexpected HK/CN company overlap: {sorted(overlap)}"

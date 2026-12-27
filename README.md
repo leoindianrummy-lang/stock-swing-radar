@@ -30,20 +30,20 @@ stock-swing-radar/
 │   └── MAKER_CHECKER_REVIEW.md # Maker-Checker 协作规范与项目定制 Review 检查清单
 ├── AGENTS.md                   # 项目级工程约束与独立 Review 自动触发规则
 ├── markets/
-│   ├── us/                     # 美股 35 只板块龙头股票池、配置与适配器
-│   ├── hk/                     # 港股 36 只板块龙头股票池、配置与适配器
-│   └── cn/                     # A股 23 只零重复大盘核心与高股息龙头池、配置与适配器
+│   ├── us/                     # 美股 50 只板块龙头股票池（12 板块）、配置与适配器
+│   ├── hk/                     # 港股 54 只板块龙头股票池（14 板块）、配置与适配器
+│   └── cn/                     # A股 48 只零重复核心龙头与高股息池（12 板块）、配置与适配器
 ├── scripts/
 │   ├── scan.py                 # 唯一 CLI 扫描入口
-│   ├── backtest_report.py      # 美/港全池 5 年历史信号胜率与板块 RS 强弱体检 CLI
+│   ├── backtest_report.py      # 美/港/A股全池 5 年历史信号胜率与板块 RS 强弱体检 CLI
 │   ├── compare_params.py       # 策略参数对比沙盒 CLI（四类信号旧/新规则 5 年对照）
-│   ├── weekly_report.py        # 美/港周末板块轮动与未来 7 日财报预警周报 CLI
+│   ├── weekly_report.py        # 美/港/A股周末板块轮动与未来 7 日财报预警周报 CLI
 │   └── sync_data_branch.py     # 单提交孤立 data 分支同步、Pages 发布守卫与静态资源版本号注入
 ├── state/                      # 各市场推送去重冷却状态
 ├── public/                     # 静态看板 + 基线数据快照（线上自动扫描结果存放在孤立 data 分支，发布 Pages 时自动合并）
 │   ├── index.html
 │   ├── assets/{styles.css,app.js,lightweight-charts.standalone.production.js}
-│   └── data/{us.json,hk.json,charts/...}
+│   └── data/{us.json,hk.json,cn.json,charts/...}
 └── tests/                      # pytest 单元测试
 ```
 
@@ -95,7 +95,7 @@ python -m venv .venv
 .\.venv\Scripts\python -m scripts.scan --market hk --dry-run --force
 .\.venv\Scripts\python -m scripts.scan --market cn --dry-run --force
 
-# 4. 生成美/港全池 5 年历史胜率与板块 RS 强弱体检报告（可选）
+# 4. 生成美/港/A股全池 5 年历史胜率与板块 RS 强弱体检报告（可选）
 .\.venv\Scripts\python -m scripts.backtest_report --market all
 
 # 5. 策略参数对比沙盒：对比旧版本 git ref（如 v1.5.0）与当前配置的 5 年四类信号表现（可选）
@@ -130,11 +130,11 @@ python -m venv .venv
 - 美股标明 `ticker`、`name`、`sector`、`risk_group`（`defensive` 或 `growth_cyclical`）、`adr`。
 - 港股标明 `ticker`（4 位数字 + `.HK`，如 `0700.HK`）、`name`、`sector`、`risk_group`、`lot_size`（每手股数，正整数，或填 `null` 暂不计算一手门槛）、`lot_size_verified`。
 - A 股标明 `ticker`（6 位代码 + `.SS`/`.SZ`，如 `600900.SS`、`300750.SZ`）、`name`、`sector`、`risk_group`、`board`（沪/深主板、创业板、科创板）、`lot_size`（主板/创业板 100 股，科创板 200 股）、`lot_size_verified`；大盘基准采用场内 ETF（`510300.SS` 沪深300 ETF + `159915.SZ` 创业板 ETF）以确保完整 5 年前复权与成交量数据。
-- 港股池当前 36 只与 A 股池 23 只标的均已核查 `lot_size` 且两池零公司重叠；如日后新增标的或修改每手股数，请同步更新对应字段。
+- 港股池当前 54 只与 A 股池 48 只标的均已核查 `lot_size` 且两池零公司重叠；如日后新增标的或修改每手股数，请同步更新对应字段。
 
 ### 个人持仓画线与止损（两种方式）
 1. **看板浏览器本地持仓（推荐，线上 GitHub Pages 直接可用）**：点开任意标的详情页，在「我的持仓与 K 线成本/止损画线」输入成本价、可选股数与自定义止损，即可在 K 线图上自动叠加**成本线 / 自定义止损线 / ATR 止损线**，首页支持一键「仅看持仓」筛选，顶部「持仓与笔记」支持 JSON 导出/导入备份。数据仅存于你本机浏览器 `localStorage`，绝不上传至 GitHub。
-2. **命令行本地持仓文件（`holdings.local.json`，适合本地 CLI 触发 `RISK_EXIT` 推送）**：如需引擎端在跑批推送时纳入持仓止损，可在 `markets/us/holdings.local.json` 或 `markets/hk/holdings.local.json` 创建本地持仓文件（已被 `.gitignore` 忽略，绝不会上传到 GitHub）：
+2. **命令行本地持仓文件（`holdings.local.json`，适合本地 CLI 触发 `RISK_EXIT` 推送）**：如需引擎端在跑批推送时纳入持仓止损，可在 `markets/us/holdings.local.json`、`markets/hk/holdings.local.json` 或 `markets/cn/holdings.local.json` 创建本地持仓文件（已被 `.gitignore` 忽略，绝不会上传到 GitHub）：
 
 ```json
 {
@@ -153,7 +153,7 @@ python -m venv .venv
 
 ## 四、技术指标、状态机与历史体检口径
 
-- **复权双轨**：`yfinance` 统一传 `auto_adjust=False` 批量拉取；原始收盘价保留为 `price_raw`（用于价格展示及港股 `min_lot_cost = price_raw * lot_size`），以 `adj_factor = Adj Close / Close` 计算前复权 OHLC 用于所有技术指标与 `daily_change_pct`，彻底规避除权/拆股假暴跌。
+- **复权双轨**：`yfinance` 统一传 `auto_adjust=False` 批量拉取；原始收盘价保留为 `price_raw`（用于价格展示及港/A股 `min_lot_cost = price_raw * lot_size`），以 `adj_factor = Adj Close / Close` 计算前复权 OHLC 用于所有技术指标与 `daily_change_pct`，彻底规避除权/拆股假暴跌。
 - **纯 `pandas`/`numpy` 指标**：
   - `MA5/10/20/30/60/120/200`（前复权简单移动平均）
   - `rsi_14`（标准 Wilder 平滑）
@@ -161,9 +161,9 @@ python -m venv .venv
   - `dd_60_pct`：`(adj_close / rolling_60_max_high_adj - 1) * 100`
   - `vol_ratio`：当日成交量 / 前 20 个有效非零成交日均值（严格排除当日与零成交量日）
   - `bias_ma20_pct`：`(adj_close / ma20 - 1) * 100`
-  - `rs_20_pct` / `rs_60_pct`：在严格对齐的共同交易日上，个股相对该市场主基准指数（美股 `SPY`、港股 `2800.HK`）近 20 / 60 个交易日的几何超额强弱百分比，并按板块聚合排序（`sector_summary`）
+  - `rs_20_pct` / `rs_60_pct`：在严格对齐的共同交易日上，个股相对该市场主基准指数（美股 `SPY`、港股 `2800.HK`、A股 `510300.SS`）近 20 / 60 个交易日的几何超额强弱百分比，并按板块聚合排序（`sector_summary`）
   - `weekly_ma20` 与 `WEEKLY_UPTREND`（`周线多头`）：按周五收盘重采样周线，当周线收盘 `>= weekly_ma20`、周线 `MA20` 近 3 周走平向上且 `weekly_ma10 >= weekly_ma20 * 0.99`（且当前未处于 `RISK_EXIT`）时自动附加共振标签
-- **互斥主状态优先级（v2.1.0 美/港/A 股宁缺毋滥型分治参数，零 `core/` 硬编码，全部通过 `markets/{us,hk,cn}/config.json` 注入）**：
+- **互斥主状态优先级（v2.2.0 美/港/A 股宁缺毋滥型分治参数，零 `core/` 硬编码，全部通过 `markets/{us,hk,cn}/config.json` 注入）**：
   1. `RISK_EXIT`（风控离场）：美/港/A 股统一要求连续 3 日收盘 `< MA200 * 0.97` 且均线空头排列（`MA20 < MA60 < MA200`）；或触发持仓止损。图表标注引入严格牛熊重装机制：触发一次后必须重新站稳 `MA200 * 1.05` 且 `MA60 > MA200`（且间隔 ≥ 30 交易日）才重新武装，彻底消除年线震荡期的反复刷屏。
   2. `TAKE_PROFIT`（右侧确认移动止盈）：必须处于多头趋势（`close > MA200` 且 `MA60 > MA200`，杜绝熊市反弹乱弹止盈），先走出主升加速远离 `MA60`（≥ 2× 乖离阈值，期间挂 `OVERBOUGHT_RUN`「高位强势·盯止盈线」），当**连续 2 日收盘跌破 `MA20` 且 `MA5 < MA10`** 时确认止盈（冷却 30 交易日）。
   3. `RIGHT_BUY`（右侧买点）：要求中期多头 + **无未来函数逐日周线多头共振**（`weekly_uptrend`），并过滤主升末期高位接盘（美股 `bias_ma200 <= 30%` & `run_120 <= 65%`，港/A 股 `<= 28%` & `<= 60%`）；回调后放量企稳（`RSI >= 54`、强势阳线）：美股站上 `MA10`（量比 `>= 1.2`、`bias_ma20 <= 4.5%`），港股站上 `MA20` 且 `MA20` 走平向上（量比 `>= 1.2`、`bias_ma20 <= 3.0%`、单日涨幅 `<= 4.5%`），A 股进一步收紧防追阳吃面（量比 `>= 1.35`、`bias_ma20 <= 2.0%`、单日涨幅 `<= 3.5%`）。

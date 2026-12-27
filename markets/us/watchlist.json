@@ -60,6 +60,13 @@
       "adr": false
     },
     {
+      "ticker": "KLAC",
+      "name": "科磊",
+      "sector": "半导体与AI硬件",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
       "ticker": "MSFT",
       "name": "微软",
       "sector": "云计算与AI软件",
@@ -130,6 +137,27 @@
       "adr": false
     },
     {
+      "ticker": "SPOT",
+      "name": "Spotify",
+      "sector": "消费科技与智能车",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "MCD",
+      "name": "麦当劳",
+      "sector": "可选消费与出行",
+      "risk_group": "defensive",
+      "adr": false
+    },
+    {
+      "ticker": "BKNG",
+      "name": "Booking",
+      "sector": "可选消费与出行",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
       "ticker": "CAT",
       "name": "卡特彼勒",
       "sector": "工业与AI电力基建",
@@ -165,6 +193,55 @@
       "adr": false
     },
     {
+      "ticker": "VST",
+      "name": "Vistra能源",
+      "sector": "工业与AI电力基建",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "HWM",
+      "name": "Howmet航空",
+      "sector": "国防军工与航天",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "RTX",
+      "name": "雷神技术",
+      "sector": "国防军工与航天",
+      "risk_group": "defensive",
+      "adr": false
+    },
+    {
+      "ticker": "LMT",
+      "name": "洛克希德马丁",
+      "sector": "国防军工与航天",
+      "risk_group": "defensive",
+      "adr": false
+    },
+    {
+      "ticker": "LIN",
+      "name": "林德气体",
+      "sector": "公用事业与基建",
+      "risk_group": "defensive",
+      "adr": false
+    },
+    {
+      "ticker": "EQIX",
+      "name": "Equinix数据中心",
+      "sector": "公用事业与基建",
+      "risk_group": "defensive",
+      "adr": false
+    },
+    {
+      "ticker": "NEE",
+      "name": "NextEra能源",
+      "sector": "公用事业与基建",
+      "risk_group": "defensive",
+      "adr": false
+    },
+    {
       "ticker": "JPM",
       "name": "摩根大通",
       "sector": "金融与支付",
@@ -174,6 +251,20 @@
     {
       "ticker": "V",
       "name": "Visa",
+      "sector": "金融与支付",
+      "risk_group": "defensive",
+      "adr": false
+    },
+    {
+      "ticker": "GS",
+      "name": "高盛",
+      "sector": "金融与支付",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "BRK-B",
+      "name": "伯克希尔-B",
       "sector": "金融与支付",
       "risk_group": "defensive",
       "adr": false
@@ -195,6 +286,13 @@
     {
       "ticker": "LLY",
       "name": "礼来",
+      "sector": "医疗保健",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "ISRG",
+      "name": "直觉外科",
       "sector": "医疗保健",
       "risk_group": "growth_cyclical",
       "adr": false
@@ -251,6 +349,13 @@
     {
       "ticker": "FCX",
       "name": "自由港麦克莫兰",
+      "sector": "黄金与有色资源",
+      "risk_group": "growth_cyclical",
+      "adr": false
+    },
+    {
+      "ticker": "AEM",
+      "name": "伊格尔矿业",
       "sector": "黄金与有色资源",
       "risk_group": "growth_cyclical",
       "adr": false

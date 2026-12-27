@@ -47,6 +47,15 @@
       "lot_size_verified": true
     },
     {
+      "ticker": "601728.SS",
+      "name": "中国电信",
+      "sector": "水电与公用红利",
+      "risk_group": "defensive",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
       "ticker": "600036.SS",
       "name": "招商银行",
       "sector": "银行与金融",
@@ -79,6 +88,78 @@
       "sector": "银行与金融",
       "risk_group": "defensive",
       "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "601601.SS",
+      "name": "中国太保",
+      "sector": "券商与保险",
+      "risk_group": "defensive",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "600030.SS",
+      "name": "中信证券",
+      "sector": "券商与保险",
+      "risk_group": "growth_cyclical",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "300059.SZ",
+      "name": "东方财富",
+      "sector": "券商与保险",
+      "risk_group": "growth_cyclical",
+      "board": "创业板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "601816.SS",
+      "name": "京沪高铁",
+      "sector": "交运与物流红利",
+      "risk_group": "defensive",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "600018.SS",
+      "name": "上港集团",
+      "sector": "交运与物流红利",
+      "risk_group": "defensive",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "601006.SS",
+      "name": "大秦铁路",
+      "sector": "交运与物流红利",
+      "risk_group": "defensive",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "601919.SS",
+      "name": "中远海控",
+      "sector": "交运与物流红利",
+      "risk_group": "growth_cyclical",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "002352.SZ",
+      "name": "顺丰控股",
+      "sector": "交运与物流红利",
+      "risk_group": "defensive",
+      "board": "深市主板",
       "lot_size": 100,
       "lot_size_verified": true
     },
@@ -119,6 +200,24 @@
       "lot_size_verified": true
     },
     {
+      "ticker": "600309.SS",
+      "name": "万华化学",
+      "sector": "化工与有色新材料",
+      "risk_group": "growth_cyclical",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "603993.SS",
+      "name": "洛阳钼业",
+      "sector": "化工与有色新材料",
+      "risk_group": "growth_cyclical",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
       "ticker": "600519.SS",
       "name": "贵州茅台",
       "sector": "消费与白电白马",
@@ -133,6 +232,33 @@
       "sector": "消费与白电白马",
       "risk_group": "defensive",
       "board": "深市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "000858.SZ",
+      "name": "五粮液",
+      "sector": "消费与白电白马",
+      "risk_group": "defensive",
+      "board": "深市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "600690.SS",
+      "name": "海尔智家",
+      "sector": "消费与白电白马",
+      "risk_group": "defensive",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "600887.SS",
+      "name": "伊利股份",
+      "sector": "消费与白电白马",
+      "risk_group": "defensive",
+      "board": "沪市主板",
       "lot_size": 100,
       "lot_size_verified": true
     },
@@ -173,6 +299,60 @@
       "lot_size_verified": true
     },
     {
+      "ticker": "601766.SS",
+      "name": "中国中车",
+      "sector": "高端制造与出海",
+      "risk_group": "defensive",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "002028.SZ",
+      "name": "思源电气",
+      "sector": "高端制造与出海",
+      "risk_group": "growth_cyclical",
+      "board": "深市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "300124.SZ",
+      "name": "汇川技术",
+      "sector": "机器人与工控",
+      "risk_group": "growth_cyclical",
+      "board": "创业板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "002050.SZ",
+      "name": "三花智控",
+      "sector": "机器人与工控",
+      "risk_group": "growth_cyclical",
+      "board": "深市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "600760.SS",
+      "name": "中航沈飞",
+      "sector": "国防军工与船舶",
+      "risk_group": "growth_cyclical",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "600150.SS",
+      "name": "中国船舶",
+      "sector": "国防军工与船舶",
+      "risk_group": "growth_cyclical",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
       "ticker": "300760.SZ",
       "name": "迈瑞医疗",
       "sector": "医药与医疗器械",
@@ -188,6 +368,24 @@
       "risk_group": "growth_cyclical",
       "board": "沪市主板",
       "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "000538.SZ",
+      "name": "云南白药",
+      "sector": "医药与医疗器械",
+      "risk_group": "defensive",
+      "board": "深市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "688271.SS",
+      "name": "联影医疗",
+      "sector": "医药与医疗器械",
+      "risk_group": "growth_cyclical",
+      "board": "科创板",
+      "lot_size": 200,
       "lot_size_verified": true
     },
     {
@@ -215,6 +413,33 @@
       "risk_group": "growth_cyclical",
       "board": "科创板",
       "lot_size": 200,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "688012.SS",
+      "name": "中微公司",
+      "sector": "半导体设备与算力",
+      "risk_group": "growth_cyclical",
+      "board": "科创板",
+      "lot_size": 200,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "601138.SS",
+      "name": "工业富联",
+      "sector": "半导体设备与算力",
+      "risk_group": "growth_cyclical",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "002463.SZ",
+      "name": "沪电股份",
+      "sector": "半导体设备与算力",
+      "risk_group": "growth_cyclical",
+      "board": "深市主板",
+      "lot_size": 100,
       "lot_size_verified": true
     }
   ]

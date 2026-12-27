@@ -4,7 +4,7 @@
   "currency": "CNY",
   "primary_benchmark": "510300.SS",
   "holding_atr_stop_mult": 2.0,
-  "generated_at_utc": "2026-12-27T13:26:14Z",
+  "generated_at_utc": "2026-12-27T14:24:54Z",
   "as_of": "2026-12-25",
   "regime": "RISK_OFF",
   "benchmarks": [
@@ -31,25 +31,69 @@
   ],
   "sector_summary": [
     {
-      "sector": "消费与白电白马",
+      "sector": "机器人与工控",
       "count": 2,
       "valid_count": 2,
-      "avg_rs_20_pct": 1.16,
-      "avg_rs_60_pct": 31.35,
-      "weekly_uptrend_count": 2,
+      "avg_rs_20_pct": 14.39,
+      "avg_rs_60_pct": 22.52,
+      "weekly_uptrend_count": 0,
       "actionable_buy_count": 0,
       "risk_exit_count": 0,
-      "strength_tier": "NEUTRAL"
+      "strength_tier": "STRONG"
+    },
+    {
+      "sector": "交运与物流红利",
+      "count": 5,
+      "valid_count": 5,
+      "avg_rs_20_pct": 3.38,
+      "avg_rs_60_pct": 31.17,
+      "weekly_uptrend_count": 4,
+      "actionable_buy_count": 0,
+      "risk_exit_count": 0,
+      "strength_tier": "STRONG"
+    },
+    {
+      "sector": "消费与白电白马",
+      "count": 5,
+      "valid_count": 5,
+      "avg_rs_20_pct": 2.73,
+      "avg_rs_60_pct": 33.57,
+      "weekly_uptrend_count": 5,
+      "actionable_buy_count": 0,
+      "risk_exit_count": 0,
+      "strength_tier": "STRONG"
+    },
+    {
+      "sector": "国防军工与船舶",
+      "count": 2,
+      "valid_count": 2,
+      "avg_rs_20_pct": 2.02,
+      "avg_rs_60_pct": 10.32,
+      "weekly_uptrend_count": 0,
+      "actionable_buy_count": 0,
+      "risk_exit_count": 1,
+      "strength_tier": "STRONG"
     },
     {
       "sector": "高端制造与出海",
-      "count": 4,
-      "valid_count": 4,
-      "avg_rs_20_pct": 0.99,
-      "avg_rs_60_pct": 13.04,
-      "weekly_uptrend_count": 2,
+      "count": 6,
+      "valid_count": 6,
+      "avg_rs_20_pct": 0.92,
+      "avg_rs_60_pct": 13.13,
+      "weekly_uptrend_count": 3,
       "actionable_buy_count": 0,
-      "risk_exit_count": 1,
+      "risk_exit_count": 2,
+      "strength_tier": "NEUTRAL"
+    },
+    {
+      "sector": "券商与保险",
+      "count": 3,
+      "valid_count": 3,
+      "avg_rs_20_pct": 0.91,
+      "avg_rs_60_pct": 12.61,
+      "weekly_uptrend_count": 1,
+      "actionable_buy_count": 0,
+      "risk_exit_count": 2,
       "strength_tier": "NEUTRAL"
     },
     {
@@ -64,15 +108,37 @@
       "strength_tier": "NEUTRAL"
     },
     {
-      "sector": "半导体设备与算力",
-      "count": 3,
-      "valid_count": 3,
-      "avg_rs_20_pct": 0.05,
-      "avg_rs_60_pct": -28.85,
+      "sector": "化工与有色新材料",
+      "count": 2,
+      "valid_count": 2,
+      "avg_rs_20_pct": 0.25,
+      "avg_rs_60_pct": -6.12,
       "weekly_uptrend_count": 0,
       "actionable_buy_count": 0,
       "risk_exit_count": 2,
       "strength_tier": "NEUTRAL"
+    },
+    {
+      "sector": "医药与医疗器械",
+      "count": 4,
+      "valid_count": 4,
+      "avg_rs_20_pct": 0.12,
+      "avg_rs_60_pct": 28.38,
+      "weekly_uptrend_count": 3,
+      "actionable_buy_count": 0,
+      "risk_exit_count": 1,
+      "strength_tier": "NEUTRAL"
+    },
+    {
+      "sector": "水电与公用红利",
+      "count": 5,
+      "valid_count": 5,
+      "avg_rs_20_pct": -2.53,
+      "avg_rs_60_pct": 30.37,
+      "weekly_uptrend_count": 5,
+      "actionable_buy_count": 0,
+      "risk_exit_count": 0,
+      "strength_tier": "WEAK"
     },
     {
       "sector": "银行与金融",
@@ -86,90 +152,131 @@
       "strength_tier": "WEAK"
     },
     {
-      "sector": "水电与公用红利",
-      "count": 4,
-      "valid_count": 4,
-      "avg_rs_20_pct": -2.9,
-      "avg_rs_60_pct": 29.16,
-      "weekly_uptrend_count": 4,
+      "sector": "半导体设备与算力",
+      "count": 6,
+      "valid_count": 6,
+      "avg_rs_20_pct": -3.98,
+      "avg_rs_60_pct": -30.18,
+      "weekly_uptrend_count": 0,
       "actionable_buy_count": 0,
-      "risk_exit_count": 0,
-      "strength_tier": "WEAK"
-    },
-    {
-      "sector": "医药与医疗器械",
-      "count": 2,
-      "valid_count": 2,
-      "avg_rs_20_pct": -4.45,
-      "avg_rs_60_pct": 22.76,
-      "weekly_uptrend_count": 1,
-      "actionable_buy_count": 0,
-      "risk_exit_count": 1,
+      "risk_exit_count": 4,
       "strength_tier": "WEAK"
     }
   ],
   "pool_summary": {
-    "stock_count": 23,
-    "valid_stock_count": 23,
+    "stock_count": 48,
+    "valid_stock_count": 48,
     "min_samples": 3,
     "pool": {
       "left_buy": {
-        "signals_total": 43,
-        "evaluated_10d": 40,
-        "win_rate_10d_pct": 65.0,
-        "avg_return_10d_pct": 2.04,
-        "evaluated_20d": 40,
-        "win_rate_20d_pct": 67.5,
-        "avg_return_20d_pct": 3.27,
-        "avg_max_dd_20d_pct": -2.66
+        "signals_total": 68,
+        "evaluated_10d": 65,
+        "win_rate_10d_pct": 55.4,
+        "avg_return_10d_pct": 1.36,
+        "evaluated_20d": 65,
+        "win_rate_20d_pct": 61.5,
+        "avg_return_20d_pct": 2.67,
+        "avg_max_dd_20d_pct": -3.17
       },
       "right_buy": {
-        "signals_total": 16,
-        "evaluated_10d": 16,
-        "win_rate_10d_pct": 68.8,
-        "avg_return_10d_pct": 0.66,
-        "evaluated_20d": 16,
-        "win_rate_20d_pct": 56.2,
-        "avg_return_20d_pct": -0.29,
-        "avg_max_dd_20d_pct": -4.03
+        "signals_total": 26,
+        "evaluated_10d": 26,
+        "win_rate_10d_pct": 53.8,
+        "avg_return_10d_pct": -0.43,
+        "evaluated_20d": 26,
+        "win_rate_20d_pct": 46.2,
+        "avg_return_20d_pct": -0.84,
+        "avg_max_dd_20d_pct": -4.46
       },
       "all_buys": {
-        "signals_total": 57,
-        "evaluated_10d": 54,
-        "win_rate_10d_pct": 66.7,
-        "avg_return_10d_pct": 1.79,
-        "evaluated_20d": 54,
-        "win_rate_20d_pct": 66.7,
-        "avg_return_20d_pct": 2.63,
-        "avg_max_dd_20d_pct": -2.83
+        "signals_total": 91,
+        "evaluated_10d": 88,
+        "win_rate_10d_pct": 55.7,
+        "avg_return_10d_pct": 0.93,
+        "evaluated_20d": 88,
+        "win_rate_20d_pct": 58.0,
+        "avg_return_20d_pct": 1.84,
+        "avg_max_dd_20d_pct": -3.42
       }
     },
     "sectors": [
       {
-        "sector": "消费与白电白马",
+        "sector": "机器人与工控",
         "count": 2,
         "valid_count": 2,
-        "avg_rs_20_pct": 1.16,
-        "avg_rs_60_pct": 31.35,
-        "weekly_uptrend_count": 2,
-        "strength_tier": "NEUTRAL",
-        "evaluated_20d": 9,
-        "win_rate_20d_pct": 44.4,
-        "avg_return_20d_pct": -2.5,
-        "avg_max_dd_20d_pct": -5.31
+        "avg_rs_20_pct": 14.39,
+        "avg_rs_60_pct": 22.52,
+        "weekly_uptrend_count": 0,
+        "strength_tier": "STRONG",
+        "evaluated_20d": 0,
+        "win_rate_20d_pct": null,
+        "avg_return_20d_pct": null,
+        "avg_max_dd_20d_pct": null
+      },
+      {
+        "sector": "交运与物流红利",
+        "count": 5,
+        "valid_count": 5,
+        "avg_rs_20_pct": 3.38,
+        "avg_rs_60_pct": 31.17,
+        "weekly_uptrend_count": 4,
+        "strength_tier": "STRONG",
+        "evaluated_20d": 14,
+        "win_rate_20d_pct": 35.7,
+        "avg_return_20d_pct": -0.15,
+        "avg_max_dd_20d_pct": -3.77
+      },
+      {
+        "sector": "消费与白电白马",
+        "count": 5,
+        "valid_count": 5,
+        "avg_rs_20_pct": 2.73,
+        "avg_rs_60_pct": 33.57,
+        "weekly_uptrend_count": 5,
+        "strength_tier": "STRONG",
+        "evaluated_20d": 16,
+        "win_rate_20d_pct": 37.5,
+        "avg_return_20d_pct": -1.11,
+        "avg_max_dd_20d_pct": -5.16
+      },
+      {
+        "sector": "国防军工与船舶",
+        "count": 2,
+        "valid_count": 2,
+        "avg_rs_20_pct": 2.02,
+        "avg_rs_60_pct": 10.32,
+        "weekly_uptrend_count": 0,
+        "strength_tier": "STRONG",
+        "evaluated_20d": 0,
+        "win_rate_20d_pct": null,
+        "avg_return_20d_pct": null,
+        "avg_max_dd_20d_pct": null
       },
       {
         "sector": "高端制造与出海",
-        "count": 4,
-        "valid_count": 4,
-        "avg_rs_20_pct": 0.99,
-        "avg_rs_60_pct": 13.04,
-        "weekly_uptrend_count": 2,
+        "count": 6,
+        "valid_count": 6,
+        "avg_rs_20_pct": 0.92,
+        "avg_rs_60_pct": 13.13,
+        "weekly_uptrend_count": 3,
         "strength_tier": "NEUTRAL",
-        "evaluated_20d": 8,
-        "win_rate_20d_pct": 75.0,
-        "avg_return_20d_pct": 2.51,
-        "avg_max_dd_20d_pct": -2.46
+        "evaluated_20d": 13,
+        "win_rate_20d_pct": 76.9,
+        "avg_return_20d_pct": 2.66,
+        "avg_max_dd_20d_pct": -2.25
+      },
+      {
+        "sector": "券商与保险",
+        "count": 3,
+        "valid_count": 3,
+        "avg_rs_20_pct": 0.91,
+        "avg_rs_60_pct": 12.61,
+        "weekly_uptrend_count": 1,
+        "strength_tier": "NEUTRAL",
+        "evaluated_20d": 2,
+        "win_rate_20d_pct": 50.0,
+        "avg_return_20d_pct": -0.13,
+        "avg_max_dd_20d_pct": -6.62
       },
       {
         "sector": "能源与资源红利",
@@ -185,17 +292,43 @@
         "avg_max_dd_20d_pct": -2.99
       },
       {
-        "sector": "半导体设备与算力",
-        "count": 3,
-        "valid_count": 3,
-        "avg_rs_20_pct": 0.05,
-        "avg_rs_60_pct": -28.85,
+        "sector": "化工与有色新材料",
+        "count": 2,
+        "valid_count": 2,
+        "avg_rs_20_pct": 0.25,
+        "avg_rs_60_pct": -6.12,
         "weekly_uptrend_count": 0,
         "strength_tier": "NEUTRAL",
-        "evaluated_20d": 0,
-        "win_rate_20d_pct": null,
-        "avg_return_20d_pct": null,
-        "avg_max_dd_20d_pct": null
+        "evaluated_20d": 2,
+        "win_rate_20d_pct": 50.0,
+        "avg_return_20d_pct": 6.01,
+        "avg_max_dd_20d_pct": -5.29
+      },
+      {
+        "sector": "医药与医疗器械",
+        "count": 4,
+        "valid_count": 4,
+        "avg_rs_20_pct": 0.12,
+        "avg_rs_60_pct": 28.38,
+        "weekly_uptrend_count": 3,
+        "strength_tier": "NEUTRAL",
+        "evaluated_20d": 5,
+        "win_rate_20d_pct": 60.0,
+        "avg_return_20d_pct": 2.26,
+        "avg_max_dd_20d_pct": -5.75
+      },
+      {
+        "sector": "水电与公用红利",
+        "count": 5,
+        "valid_count": 5,
+        "avg_rs_20_pct": -2.53,
+        "avg_rs_60_pct": 30.37,
+        "weekly_uptrend_count": 5,
+        "strength_tier": "WEAK",
+        "evaluated_20d": 12,
+        "win_rate_20d_pct": 66.7,
+        "avg_return_20d_pct": 4.59,
+        "avg_max_dd_20d_pct": -1.97
       },
       {
         "sector": "银行与金融",
@@ -211,30 +344,17 @@
         "avg_max_dd_20d_pct": -2.24
       },
       {
-        "sector": "水电与公用红利",
-        "count": 4,
-        "valid_count": 4,
-        "avg_rs_20_pct": -2.9,
-        "avg_rs_60_pct": 29.16,
-        "weekly_uptrend_count": 4,
+        "sector": "半导体设备与算力",
+        "count": 6,
+        "valid_count": 6,
+        "avg_rs_20_pct": -3.98,
+        "avg_rs_60_pct": -30.18,
+        "weekly_uptrend_count": 0,
         "strength_tier": "WEAK",
-        "evaluated_20d": 12,
-        "win_rate_20d_pct": 66.7,
-        "avg_return_20d_pct": 4.59,
-        "avg_max_dd_20d_pct": -1.97
-      },
-      {
-        "sector": "医药与医疗器械",
-        "count": 2,
-        "valid_count": 2,
-        "avg_rs_20_pct": -4.45,
-        "avg_rs_60_pct": 22.76,
-        "weekly_uptrend_count": 1,
-        "strength_tier": "WEAK",
-        "evaluated_20d": 1,
-        "win_rate_20d_pct": 100.0,
-        "avg_return_20d_pct": 20.75,
-        "avg_max_dd_20d_pct": -1.79
+        "evaluated_20d": 0,
+        "win_rate_20d_pct": null,
+        "avg_return_20d_pct": null,
+        "avg_max_dd_20d_pct": null
       }
     ],
     "ranked_stocks": [
@@ -250,6 +370,19 @@
         "win_rate_20d_pct": 100.0,
         "avg_return_20d_pct": 5.58,
         "avg_max_dd_20d_pct": -1.49
+      },
+      {
+        "ticker": "601766.SS",
+        "name": "中国中车",
+        "sector": "高端制造与出海",
+        "state": "NEUTRAL",
+        "rs_20_pct": -0.92,
+        "rs_60_pct": 33.41,
+        "weekly_uptrend": true,
+        "evaluated_20d": 4,
+        "win_rate_20d_pct": 100.0,
+        "avg_return_20d_pct": 4.6,
+        "avg_max_dd_20d_pct": -1.35
       },
       {
         "ticker": "601225.SS",
@@ -317,6 +450,19 @@
         "avg_max_dd_20d_pct": -1.35
       },
       {
+        "ticker": "000538.SZ",
+        "name": "云南白药",
+        "sector": "医药与医疗器械",
+        "state": "NEUTRAL",
+        "rs_20_pct": 5.74,
+        "rs_60_pct": 34.23,
+        "weekly_uptrend": true,
+        "evaluated_20d": 3,
+        "win_rate_20d_pct": 66.7,
+        "avg_return_20d_pct": 0.53,
+        "avg_max_dd_20d_pct": -4.96
+      },
+      {
         "ticker": "600406.SS",
         "name": "国电南瑞",
         "sector": "高端制造与出海",
@@ -354,6 +500,71 @@
         "win_rate_20d_pct": 50.0,
         "avg_return_20d_pct": 4.19,
         "avg_max_dd_20d_pct": -2.16
+      },
+      {
+        "ticker": "601816.SS",
+        "name": "京沪高铁",
+        "sector": "交运与物流红利",
+        "state": "NEUTRAL",
+        "rs_20_pct": 5.55,
+        "rs_60_pct": 39.52,
+        "weekly_uptrend": true,
+        "evaluated_20d": 4,
+        "win_rate_20d_pct": 50.0,
+        "avg_return_20d_pct": 1.17,
+        "avg_max_dd_20d_pct": -4.28
+      },
+      {
+        "ticker": "600690.SS",
+        "name": "海尔智家",
+        "sector": "消费与白电白马",
+        "state": "NEUTRAL",
+        "rs_20_pct": 2.61,
+        "rs_60_pct": 32.81,
+        "weekly_uptrend": true,
+        "evaluated_20d": 3,
+        "win_rate_20d_pct": 33.3,
+        "avg_return_20d_pct": 4.72,
+        "avg_max_dd_20d_pct": -3.95
+      },
+      {
+        "ticker": "600018.SS",
+        "name": "上港集团",
+        "sector": "交运与物流红利",
+        "state": "NEUTRAL",
+        "rs_20_pct": 4.91,
+        "rs_60_pct": 34.81,
+        "weekly_uptrend": true,
+        "evaluated_20d": 3,
+        "win_rate_20d_pct": 33.3,
+        "avg_return_20d_pct": 1.09,
+        "avg_max_dd_20d_pct": -3.21
+      },
+      {
+        "ticker": "601006.SS",
+        "name": "大秦铁路",
+        "sector": "交运与物流红利",
+        "state": "NEUTRAL",
+        "rs_20_pct": -3.32,
+        "rs_60_pct": 19.25,
+        "weekly_uptrend": false,
+        "evaluated_20d": 6,
+        "win_rate_20d_pct": 33.3,
+        "avg_return_20d_pct": -1.09,
+        "avg_max_dd_20d_pct": -3.68
+      },
+      {
+        "ticker": "600887.SS",
+        "name": "伊利股份",
+        "sector": "消费与白电白马",
+        "state": "NEUTRAL",
+        "rs_20_pct": 2.94,
+        "rs_60_pct": 48.2,
+        "weekly_uptrend": true,
+        "evaluated_20d": 3,
+        "win_rate_20d_pct": 33.3,
+        "avg_return_20d_pct": -1.36,
+        "avg_max_dd_20d_pct": -4.73
       },
       {
         "ticker": "601857.SS",
@@ -423,6 +634,84 @@
         "avg_max_dd_20d_pct": -3.54
       },
       {
+        "ticker": "601728.SS",
+        "name": "中国电信",
+        "sector": "水电与公用红利",
+        "state": "NEUTRAL",
+        "rs_20_pct": -1.03,
+        "rs_60_pct": 35.25,
+        "weekly_uptrend": true,
+        "evaluated_20d": 0,
+        "win_rate_20d_pct": null,
+        "avg_return_20d_pct": null,
+        "avg_max_dd_20d_pct": null
+      },
+      {
+        "ticker": "601601.SS",
+        "name": "中国太保",
+        "sector": "券商与保险",
+        "state": "WATCH_PULLBACK",
+        "rs_20_pct": -1.54,
+        "rs_60_pct": 17.29,
+        "weekly_uptrend": true,
+        "evaluated_20d": 2,
+        "win_rate_20d_pct": 50.0,
+        "avg_return_20d_pct": -0.13,
+        "avg_max_dd_20d_pct": -6.62
+      },
+      {
+        "ticker": "600030.SS",
+        "name": "中信证券",
+        "sector": "券商与保险",
+        "state": "RISK_EXIT",
+        "rs_20_pct": 2.18,
+        "rs_60_pct": 9.31,
+        "weekly_uptrend": false,
+        "evaluated_20d": 0,
+        "win_rate_20d_pct": null,
+        "avg_return_20d_pct": null,
+        "avg_max_dd_20d_pct": null
+      },
+      {
+        "ticker": "300059.SZ",
+        "name": "东方财富",
+        "sector": "券商与保险",
+        "state": "RISK_EXIT",
+        "rs_20_pct": 2.08,
+        "rs_60_pct": 11.24,
+        "weekly_uptrend": false,
+        "evaluated_20d": 0,
+        "win_rate_20d_pct": null,
+        "avg_return_20d_pct": null,
+        "avg_max_dd_20d_pct": null
+      },
+      {
+        "ticker": "601919.SS",
+        "name": "中远海控",
+        "sector": "交运与物流红利",
+        "state": "NEUTRAL",
+        "rs_20_pct": 3.18,
+        "rs_60_pct": 32.79,
+        "weekly_uptrend": true,
+        "evaluated_20d": 0,
+        "win_rate_20d_pct": null,
+        "avg_return_20d_pct": null,
+        "avg_max_dd_20d_pct": null
+      },
+      {
+        "ticker": "002352.SZ",
+        "name": "顺丰控股",
+        "sector": "交运与物流红利",
+        "state": "NEUTRAL",
+        "rs_20_pct": 6.59,
+        "rs_60_pct": 29.5,
+        "weekly_uptrend": true,
+        "evaluated_20d": 1,
+        "win_rate_20d_pct": 0.0,
+        "avg_return_20d_pct": -3.53,
+        "avg_max_dd_20d_pct": -4.0
+      },
+      {
         "ticker": "600028.SS",
         "name": "中国石化",
         "sector": "能源与资源红利",
@@ -447,6 +736,45 @@
         "win_rate_20d_pct": null,
         "avg_return_20d_pct": null,
         "avg_max_dd_20d_pct": null
+      },
+      {
+        "ticker": "600309.SS",
+        "name": "万华化学",
+        "sector": "化工与有色新材料",
+        "state": "RISK_EXIT",
+        "rs_20_pct": -2.7,
+        "rs_60_pct": 7.41,
+        "weekly_uptrend": false,
+        "evaluated_20d": 1,
+        "win_rate_20d_pct": 0.0,
+        "avg_return_20d_pct": -6.23,
+        "avg_max_dd_20d_pct": -9.45
+      },
+      {
+        "ticker": "603993.SS",
+        "name": "洛阳钼业",
+        "sector": "化工与有色新材料",
+        "state": "RISK_EXIT",
+        "rs_20_pct": 3.21,
+        "rs_60_pct": -19.64,
+        "weekly_uptrend": false,
+        "evaluated_20d": 1,
+        "win_rate_20d_pct": 100.0,
+        "avg_return_20d_pct": 18.25,
+        "avg_max_dd_20d_pct": -1.12
+      },
+      {
+        "ticker": "000858.SZ",
+        "name": "五粮液",
+        "sector": "消费与白电白马",
+        "state": "NEUTRAL",
+        "rs_20_pct": 5.78,
+        "rs_60_pct": 24.14,
+        "weekly_uptrend": true,
+        "evaluated_20d": 1,
+        "win_rate_20d_pct": 0.0,
+        "avg_return_20d_pct": -5.42,
+        "avg_max_dd_20d_pct": -8.73
       },
       {
         "ticker": "300750.SZ",
@@ -475,6 +803,71 @@
         "avg_max_dd_20d_pct": -1.11
       },
       {
+        "ticker": "002028.SZ",
+        "name": "思源电气",
+        "sector": "高端制造与出海",
+        "state": "RISK_EXIT",
+        "rs_20_pct": 2.48,
+        "rs_60_pct": -6.74,
+        "weekly_uptrend": false,
+        "evaluated_20d": 1,
+        "win_rate_20d_pct": 0.0,
+        "avg_return_20d_pct": -3.88,
+        "avg_max_dd_20d_pct": -4.24
+      },
+      {
+        "ticker": "300124.SZ",
+        "name": "汇川技术",
+        "sector": "机器人与工控",
+        "state": "NEUTRAL",
+        "rs_20_pct": 15.23,
+        "rs_60_pct": 31.26,
+        "weekly_uptrend": false,
+        "evaluated_20d": 0,
+        "win_rate_20d_pct": null,
+        "avg_return_20d_pct": null,
+        "avg_max_dd_20d_pct": null
+      },
+      {
+        "ticker": "002050.SZ",
+        "name": "三花智控",
+        "sector": "机器人与工控",
+        "state": "NEUTRAL",
+        "rs_20_pct": 13.55,
+        "rs_60_pct": 13.78,
+        "weekly_uptrend": false,
+        "evaluated_20d": 0,
+        "win_rate_20d_pct": null,
+        "avg_return_20d_pct": null,
+        "avg_max_dd_20d_pct": null
+      },
+      {
+        "ticker": "600760.SS",
+        "name": "中航沈飞",
+        "sector": "国防军工与船舶",
+        "state": "RISK_EXIT",
+        "rs_20_pct": 0.47,
+        "rs_60_pct": 11.51,
+        "weekly_uptrend": false,
+        "evaluated_20d": 0,
+        "win_rate_20d_pct": null,
+        "avg_return_20d_pct": null,
+        "avg_max_dd_20d_pct": null
+      },
+      {
+        "ticker": "600150.SS",
+        "name": "中国船舶",
+        "sector": "国防军工与船舶",
+        "state": "NEUTRAL",
+        "rs_20_pct": 3.58,
+        "rs_60_pct": 9.14,
+        "weekly_uptrend": false,
+        "evaluated_20d": 0,
+        "win_rate_20d_pct": null,
+        "avg_return_20d_pct": null,
+        "avg_max_dd_20d_pct": null
+      },
+      {
         "ticker": "300760.SZ",
         "name": "迈瑞医疗",
         "sector": "医药与医疗器械",
@@ -499,6 +892,19 @@
         "win_rate_20d_pct": 100.0,
         "avg_return_20d_pct": 20.75,
         "avg_max_dd_20d_pct": -1.79
+      },
+      {
+        "ticker": "688271.SS",
+        "name": "联影医疗",
+        "sector": "医药与医疗器械",
+        "state": "NEUTRAL",
+        "rs_20_pct": 3.64,
+        "rs_60_pct": 33.8,
+        "weekly_uptrend": true,
+        "evaluated_20d": 1,
+        "win_rate_20d_pct": 0.0,
+        "avg_return_20d_pct": -11.02,
+        "avg_max_dd_20d_pct": -12.1
       },
       {
         "ticker": "002371.SZ",
@@ -533,6 +939,45 @@
         "state": "WATCH_PULLBACK",
         "rs_20_pct": 14.1,
         "rs_60_pct": -17.01,
+        "weekly_uptrend": false,
+        "evaluated_20d": 0,
+        "win_rate_20d_pct": null,
+        "avg_return_20d_pct": null,
+        "avg_max_dd_20d_pct": null
+      },
+      {
+        "ticker": "688012.SS",
+        "name": "中微公司",
+        "sector": "半导体设备与算力",
+        "state": "WATCH_PULLBACK",
+        "rs_20_pct": 8.43,
+        "rs_60_pct": -19.3,
+        "weekly_uptrend": false,
+        "evaluated_20d": 0,
+        "win_rate_20d_pct": null,
+        "avg_return_20d_pct": null,
+        "avg_max_dd_20d_pct": null
+      },
+      {
+        "ticker": "601138.SS",
+        "name": "工业富联",
+        "sector": "半导体设备与算力",
+        "state": "RISK_EXIT",
+        "rs_20_pct": -14.17,
+        "rs_60_pct": -35.22,
+        "weekly_uptrend": false,
+        "evaluated_20d": 0,
+        "win_rate_20d_pct": null,
+        "avg_return_20d_pct": null,
+        "avg_max_dd_20d_pct": null
+      },
+      {
+        "ticker": "002463.SZ",
+        "name": "沪电股份",
+        "sector": "半导体设备与算力",
+        "state": "RISK_EXIT",
+        "rs_20_pct": -18.31,
+        "rs_60_pct": -40.05,
         "weekly_uptrend": false,
         "evaluated_20d": 0,
         "win_rate_20d_pct": null,
@@ -1021,6 +1466,121 @@
           "win_rate_20d_pct": 50.0,
           "avg_return_20d_pct": 5.08,
           "avg_max_dd_20d_pct": -3.54
+        }
+      }
+    },
+    {
+      "ticker": "601728.SS",
+      "name": "中国电信",
+      "sector": "水电与公用红利",
+      "risk_group": "defensive",
+      "price_raw": 7.15,
+      "adj_factor": 1.0,
+      "daily_change_pct": 0.56,
+      "state": "NEUTRAL",
+      "state_changed": false,
+      "reasons": [
+        "未触发风控、止盈、买卖点或回调观察条件"
+      ],
+      "unmet_checks": [
+        "未进入回调观察: 收盘 7.15 >= MA20 (6.93)",
+        "股价未回调至MA20下方 (7.15 >= 6.93)",
+        "回调位置未到位: 60日回撤 -2.99% 浅于左侧上限 -6.0%；未触及MA60支撑: 偏离 4.23% > 2.0%",
+        "未达左侧超卖降温门槛: RSI(14)=62.31 > 41.0",
+        "未触发右侧买点: MA20未走平拐头；MA20乖离 +3.15% > 2.0%（防追高）；量比 0.79 < 1.35"
+      ],
+      "flags": [
+        "WEEKLY_UPTREND",
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 7.052,
+        "ma10": 6.993,
+        "ma20": 6.9315,
+        "ma30": 6.9847,
+        "ma60": 6.86,
+        "ma120": 6.4653,
+        "ma200": 6.1676,
+        "rsi_14": 62.31,
+        "atr_14": 0.1736,
+        "dd_60_pct": -2.99,
+        "vol_ratio": 0.79,
+        "bias_ma20_pct": 3.15,
+        "rs_20_pct": -1.03,
+        "rs_60_pct": 35.25,
+        "weekly_ma20": 6.6462
+      },
+      "market_meta": {
+        "board": "沪市主板",
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 715.0
+      },
+      "holding": null,
+      "chart_path": "charts/cn/601728.SS.json",
+      "chart_markers": [
+        {
+          "time": "2022-12-20",
+          "state": "TAKE_PROFIT",
+          "price": 3.5659,
+          "reason": "右侧移动止盈触发: 连续2日收盘 3.57 跌破趋势保护线 MA20 (3.68)；短期均线转弱确认: MA5 (3.65) < MA10 (3.71)；当前 RSI(14)=46.06"
+        },
+        {
+          "time": "2023-03-28",
+          "state": "TAKE_PROFIT",
+          "price": 5.4899,
+          "reason": "右侧移动止盈触发: 连续2日收盘 5.49 跌破趋势保护线 MA20 (5.71)；短期均线转弱确认: MA5 (5.64) < MA10 (5.78)；当前 RSI(14)=51.03"
+        },
+        {
+          "time": "2023-11-07",
+          "state": "RISK_EXIT",
+          "price": 4.6668,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 4.67 < 阈值 4.96)，且 MA60 (5.11) < MA200 (5.11) 确认中长期走空，且 MA20 (4.98) < MA60 (5.11) 确认波段走弱"
+        },
+        {
+          "time": "2025-03-14",
+          "state": "TAKE_PROFIT",
+          "price": 7.2425,
+          "reason": "右侧移动止盈触发: 连续2日收盘 7.24 跌破趋势保护线 MA20 (7.45)；短期均线转弱确认: MA5 (7.33) < MA10 (7.39)；当前 RSI(14)=49.91"
+        },
+        {
+          "time": "2025-09-19",
+          "state": "RISK_EXIT",
+          "price": 6.5097,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 6.51 < 阈值 6.81)，且 MA60 (7.02) < MA200 (7.02) 确认中长期走空，且 MA20 (6.95) < MA60 (7.02) 确认波段走弱"
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1212,
+        "left_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
         }
       }
     },
@@ -1557,6 +2117,966 @@
       }
     },
     {
+      "ticker": "601601.SS",
+      "name": "中国太保",
+      "sector": "券商与保险",
+      "risk_group": "defensive",
+      "price_raw": 31.66,
+      "adj_factor": 1.0,
+      "daily_change_pct": 2.46,
+      "state": "WATCH_PULLBACK",
+      "state_changed": false,
+      "reasons": [
+        "收盘 31.66 < MA20 (32.42)",
+        "60日回撤 -7.37% <= 观察阈值 -5.0%"
+      ],
+      "unmet_checks": [
+        "未触发右侧买点: 中期趋势未处于多头；未站上MA20；RSI(14)=47.5 < 54（动能偏弱）；量比 1.20 < 1.35",
+        "左侧趋势过滤未通过: MA60 趋势下行: 近5日变化 -0.02% < 0.00%；MA60 (31.35) 尚未站稳 MA200*0.98 (31.42)",
+        "未达左侧超卖降温门槛: RSI(14)=47.45 > 41.0"
+      ],
+      "flags": [
+        "WEEKLY_UPTREND",
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 31.212,
+        "ma10": 31.424,
+        "ma20": 32.4185,
+        "ma30": 32.4253,
+        "ma60": 31.3505,
+        "ma120": 31.1273,
+        "ma200": 32.0618,
+        "rsi_14": 47.45,
+        "atr_14": 0.7748,
+        "dd_60_pct": -7.37,
+        "vol_ratio": 1.2,
+        "bias_ma20_pct": -2.34,
+        "rs_20_pct": -1.54,
+        "rs_60_pct": 17.29,
+        "weekly_ma20": 31.3151
+      },
+      "market_meta": {
+        "board": "沪市主板",
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 3166.0
+      },
+      "holding": null,
+      "chart_path": "charts/cn/601601.SS.json",
+      "chart_markers": [
+        {
+          "time": "2022-10-28",
+          "state": "RISK_EXIT",
+          "price": 15.3959,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 15.40 < 阈值 18.20)，且 MA60 (17.20) < MA200 (18.77) 确认中长期走空，且 MA20 (16.94) < MA60 (17.20) 确认波段走弱"
+        },
+        {
+          "time": "2023-05-18",
+          "state": "TAKE_PROFIT",
+          "price": 27.1245,
+          "reason": "右侧移动止盈触发: 连续2日收盘 27.12 跌破趋势保护线 MA20 (27.16)；短期均线转弱确认: MA5 (27.56) < MA10 (28.08)；当前 RSI(14)=53.47"
+        },
+        {
+          "time": "2023-11-30",
+          "state": "RISK_EXIT",
+          "price": 21.401,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 21.40 < 阈值 23.85)，且 MA60 (24.57) < MA200 (24.59) 确认中长期走空，且 MA20 (22.03) < MA60 (24.57) 确认波段走弱"
+        },
+        {
+          "time": "2024-10-31",
+          "state": "TAKE_PROFIT",
+          "price": 33.9169,
+          "reason": "右侧移动止盈触发: 连续2日收盘 33.92 跌破趋势保护线 MA20 (35.04)；短期均线转弱确认: MA5 (34.97) < MA10 (35.30)；当前 RSI(14)=52.70"
+        },
+        {
+          "time": "2025-04-14",
+          "state": "RISK_EXIT",
+          "price": 27.8892,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 27.89 < 阈值 28.59)，且 MA60 (29.20) < MA200 (29.47) 确认中长期走空，且 MA20 (29.13) < MA60 (29.20) 确认波段走弱"
+        },
+        {
+          "time": "2025-07-23",
+          "state": "RIGHT_BUY",
+          "price": 35.2478,
+          "reason": "近10日内曾出现 WATCH_PULLBACK (2025-07-22) 且其后未触发风控退出；日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；站上 MA20 (34.69) 且短期均线拐头向上；量价与动能确认: 量比 2.01 >= 1.35，RSI(14)=59.6 >= 54，MA20乖离 +1.60% <= 2.0%"
+        },
+        {
+          "time": "2026-01-22",
+          "state": "TAKE_PROFIT",
+          "price": 40.8932,
+          "reason": "右侧移动止盈触发: 连续2日收盘 40.89 跌破趋势保护线 MA20 (42.10)；短期均线转弱确认: MA5 (41.66) < MA10 (42.46)；当前 RSI(14)=50.17"
+        },
+        {
+          "time": "2026-02-25",
+          "state": "LEFT_BUY",
+          "price": 39.9634,
+          "reason": "日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；回踩MA60支撑: 偏离 0.79% <= 2.0% (MA60=39.65)；情绪充分降温: RSI(14)=39.82 <= 41.0 且无恐慌长阴砸盘"
+        },
+        {
+          "time": "2026-05-15",
+          "state": "RISK_EXIT",
+          "price": 32.7715,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 32.77 < 阈值 35.69)，且 MA60 (36.74) < MA200 (36.79) 确认中长期走空，且 MA20 (34.98) < MA60 (36.74) 确认波段走弱"
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1212,
+        "left_buy": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": -6.27,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 0.0,
+          "avg_return_20d_pct": -8.88,
+          "avg_max_dd_20d_pct": -11.75
+        },
+        "right_buy": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 100.0,
+          "avg_return_10d_pct": 0.67,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 100.0,
+          "avg_return_20d_pct": 8.61,
+          "avg_max_dd_20d_pct": -1.48
+        },
+        "all_buys": {
+          "signals_total": 2,
+          "evaluated_10d": 2,
+          "win_rate_10d_pct": 50.0,
+          "avg_return_10d_pct": -2.8,
+          "evaluated_20d": 2,
+          "win_rate_20d_pct": 50.0,
+          "avg_return_20d_pct": -0.13,
+          "avg_max_dd_20d_pct": -6.62
+        }
+      }
+    },
+    {
+      "ticker": "600030.SS",
+      "name": "中信证券",
+      "sector": "券商与保险",
+      "risk_group": "growth_cyclical",
+      "price_raw": 25.38,
+      "adj_factor": 1.0,
+      "daily_change_pct": 1.16,
+      "state": "RISK_EXIT",
+      "state_changed": false,
+      "reasons": [
+        "连续3日收盘低于 MA200*0.97 (当日 25.38 < 阈值 25.50)，且 MA60 (25.44) < MA200 (26.29) 确认中长期走空，且 MA20 (25.38) < MA60 (25.44) 确认波段走弱"
+      ],
+      "unmet_checks": [],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 25.168,
+        "ma10": 25.203,
+        "ma20": 25.379,
+        "ma30": 25.322,
+        "ma60": 25.4418,
+        "ma120": 26.5823,
+        "ma200": 26.2922,
+        "rsi_14": 51.36,
+        "atr_14": 0.3515,
+        "dd_60_pct": -4.23,
+        "vol_ratio": 1.11,
+        "bias_ma20_pct": 0.0,
+        "rs_20_pct": 2.18,
+        "rs_60_pct": 9.31,
+        "weekly_ma20": 26.056
+      },
+      "market_meta": {
+        "board": "沪市主板",
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 2538.0
+      },
+      "holding": null,
+      "chart_path": "charts/cn/600030.SS.json",
+      "chart_markers": [
+        {
+          "time": "2022-10-28",
+          "state": "RISK_EXIT",
+          "price": 15.7469,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 15.75 < 阈值 17.96)，且 MA60 (17.07) < MA200 (18.51) 确认中长期走空，且 MA20 (16.25) < MA60 (17.07) 确认波段走弱"
+        },
+        {
+          "time": "2024-01-15",
+          "state": "RISK_EXIT",
+          "price": 18.1919,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 18.19 < 阈值 19.19)，且 MA60 (19.77) < MA200 (19.78) 确认中长期走空，且 MA20 (18.64) < MA60 (19.77) 确认波段走弱"
+        },
+        {
+          "time": "2024-11-25",
+          "state": "TAKE_PROFIT",
+          "price": 28.4052,
+          "reason": "右侧移动止盈触发: 连续2日收盘 28.41 跌破趋势保护线 MA20 (29.76)；短期均线转弱确认: MA5 (29.67) < MA10 (30.29)；当前 RSI(14)=48.61"
+        },
+        {
+          "time": "2026-03-04",
+          "state": "RISK_EXIT",
+          "price": 25.72,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 25.72 < 阈值 26.75)，且 MA60 (27.52) < MA200 (27.58) 确认中长期走空，且 MA20 (27.19) < MA60 (27.52) 确认波段走弱"
+        },
+        {
+          "time": "2026-11-10",
+          "state": "RISK_EXIT",
+          "price": 25.53,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 25.53 < 阈值 25.81)，且 MA60 (26.52) < MA200 (26.61) 确认中长期走空，且 MA20 (25.53) < MA60 (26.52) 确认波段走弱"
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1212,
+        "left_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        }
+      }
+    },
+    {
+      "ticker": "300059.SZ",
+      "name": "东方财富",
+      "sector": "券商与保险",
+      "risk_group": "growth_cyclical",
+      "price_raw": 17.98,
+      "adj_factor": 1.0,
+      "daily_change_pct": 0.78,
+      "state": "RISK_EXIT",
+      "state_changed": true,
+      "reasons": [
+        "连续3日收盘低于 MA200*0.97 (当日 17.98 < 阈值 18.66)，且 MA60 (18.22) < MA200 (19.24) 确认中长期走空，且 MA20 (18.18) < MA60 (18.22) 确认波段走弱"
+      ],
+      "unmet_checks": [],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 17.926,
+        "ma10": 17.989,
+        "ma20": 18.184,
+        "ma30": 18.2183,
+        "ma60": 18.2198,
+        "ma120": 18.8455,
+        "ma200": 19.2414,
+        "rsi_14": 45.69,
+        "atr_14": 0.3251,
+        "dd_60_pct": -7.79,
+        "vol_ratio": 0.91,
+        "bias_ma20_pct": -1.12,
+        "rs_20_pct": 2.08,
+        "rs_60_pct": 11.24,
+        "weekly_ma20": 18.4345
+      },
+      "market_meta": {
+        "board": "创业板",
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 1798.0
+      },
+      "holding": null,
+      "chart_path": "charts/cn/300059.SZ.json",
+      "chart_markers": [
+        {
+          "time": "2022-10-28",
+          "state": "RISK_EXIT",
+          "price": 12.6176,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 12.62 < 阈值 17.93)，且 MA60 (16.68) < MA200 (18.49) 确认中长期走空，且 MA20 (14.29) < MA60 (16.68) 确认波段走弱"
+        },
+        {
+          "time": "2023-05-30",
+          "state": "RISK_EXIT",
+          "price": 14.27,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 14.27 < 阈值 15.99)，且 MA60 (16.47) < MA200 (16.48) 确认中长期走空，且 MA20 (15.51) < MA60 (16.47) 确认波段走弱"
+        },
+        {
+          "time": "2024-11-25",
+          "state": "TAKE_PROFIT",
+          "price": 25.17,
+          "reason": "右侧移动止盈触发: 连续2日收盘 25.17 跌破趋势保护线 MA20 (25.95)；短期均线转弱确认: MA5 (26.25) < MA10 (26.56)；当前 RSI(14)=52.66"
+        },
+        {
+          "time": "2025-06-23",
+          "state": "RISK_EXIT",
+          "price": 20.8261,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 20.83 < 阈值 20.93)，且 MA60 (21.05) < MA200 (21.58) 确认中长期走空，且 MA20 (20.97) < MA60 (21.05) 确认波段走弱"
+        },
+        {
+          "time": "2026-02-04",
+          "state": "RISK_EXIT",
+          "price": 22.7764,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 22.78 < 阈值 22.94)，且 MA60 (23.40) < MA200 (23.65) 确认中长期走空，且 MA20 (23.39) < MA60 (23.40) 确认波段走弱"
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1212,
+        "left_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        }
+      }
+    },
+    {
+      "ticker": "601816.SS",
+      "name": "京沪高铁",
+      "sector": "交运与物流红利",
+      "risk_group": "defensive",
+      "price_raw": 5.61,
+      "adj_factor": 1.0,
+      "daily_change_pct": 1.81,
+      "state": "NEUTRAL",
+      "state_changed": false,
+      "reasons": [
+        "未触发风控、止盈、买卖点或回调观察条件"
+      ],
+      "unmet_checks": [
+        "未进入回调观察: 收盘 5.61 >= MA20 (5.32)",
+        "股价未回调至MA20下方 (5.61 >= 5.32)",
+        "回调位置未到位: 60日回撤 -0.71% 浅于左侧上限 -6.0%；未触及MA60支撑: 偏离 8.39% > 2.0%",
+        "未达左侧超卖降温门槛: RSI(14)=67.79 > 41.0",
+        "未触发右侧买点: 近10日内未出现 WATCH_PULLBACK/LEFT_BUY"
+      ],
+      "flags": [
+        "WEEKLY_UPTREND",
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 5.452,
+        "ma10": 5.386,
+        "ma20": 5.3187,
+        "ma30": 5.309,
+        "ma60": 5.1756,
+        "ma120": 4.9728,
+        "ma200": 4.8879,
+        "rsi_14": 67.79,
+        "atr_14": 0.121,
+        "dd_60_pct": -0.71,
+        "vol_ratio": 1.11,
+        "bias_ma20_pct": 5.48,
+        "rs_20_pct": 5.55,
+        "rs_60_pct": 39.52,
+        "weekly_ma20": 5.0231
+      },
+      "market_meta": {
+        "board": "沪市主板",
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 561.0
+      },
+      "holding": null,
+      "chart_path": "charts/cn/601816.SS.json",
+      "chart_markers": [
+        {
+          "time": "2022-10-28",
+          "state": "RISK_EXIT",
+          "price": 4.0944,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 4.09 < 阈值 4.21)，且 MA60 (4.16) < MA200 (4.34) 确认中长期走空，且 MA20 (4.13) < MA60 (4.16) 确认波段走弱"
+        },
+        {
+          "time": "2023-10-24",
+          "state": "RISK_EXIT",
+          "price": 4.4432,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 4.44 < 阈值 4.65)，且 MA60 (4.79) < MA200 (4.79) 确认中长期走空，且 MA20 (4.60) < MA60 (4.79) 确认波段走弱"
+        },
+        {
+          "time": "2024-05-31",
+          "state": "LEFT_BUY",
+          "price": 4.6548,
+          "reason": "日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；60日回撤 -6.47% 落在左侧区间 [-12.0%, -6.0%]；回踩MA60支撑: 偏离 0.87% <= 2.0% (MA60=4.70)；情绪充分降温: RSI(14)=40.83 <= 41.0 且无恐慌长阴砸盘"
+        },
+        {
+          "time": "2024-06-07",
+          "state": "RIGHT_BUY",
+          "price": 4.8204,
+          "reason": "近10日内曾出现 WATCH_PULLBACK (2024-06-05) 且其后未触发风控退出；日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；站上 MA20 (4.76) 且短期均线拐头向上；量价与动能确认: 量比 1.62 >= 1.35，RSI(14)=58.3 >= 54，MA20乖离 +1.37% <= 2.0%"
+        },
+        {
+          "time": "2024-08-28",
+          "state": "LEFT_BUY",
+          "price": 5.2334,
+          "reason": "日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；回踩MA60支撑: 偏离 1.20% <= 2.0% (MA60=5.17)；情绪充分降温: RSI(14)=39.26 <= 41.0 且无恐慌长阴砸盘"
+        },
+        {
+          "time": "2025-01-07",
+          "state": "LEFT_BUY",
+          "price": 5.5246,
+          "reason": "日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；60日回撤 -8.98% 落在左侧区间 [-12.0%, -6.0%]；回踩MA60支撑: 偏离 0.34% <= 2.0% (MA60=5.51)；情绪充分降温: RSI(14)=40.76 <= 41.0 且无恐慌长阴砸盘"
+        },
+        {
+          "time": "2025-06-04",
+          "state": "LEFT_BUY",
+          "price": 5.4307,
+          "reason": "日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；回踩MA60支撑: 偏离 0.27% <= 2.0% (MA60=5.45)；情绪充分降温: RSI(14)=40.94 <= 41.0 且无恐慌长阴砸盘"
+        },
+        {
+          "time": "2025-08-05",
+          "state": "RISK_EXIT",
+          "price": 5.2294,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 5.23 < 阈值 5.25)，且 MA60 (5.41) < MA200 (5.42) 确认中长期走空，且 MA20 (5.31) < MA60 (5.41) 确认波段走弱"
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1212,
+        "left_buy": {
+          "signals_total": 4,
+          "evaluated_10d": 4,
+          "win_rate_10d_pct": 25.0,
+          "avg_return_10d_pct": -2.14,
+          "evaluated_20d": 4,
+          "win_rate_20d_pct": 50.0,
+          "avg_return_20d_pct": 1.17,
+          "avg_max_dd_20d_pct": -4.28
+        },
+        "right_buy": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": 0.0,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 100.0,
+          "avg_return_20d_pct": 6.62,
+          "avg_max_dd_20d_pct": -2.86
+        },
+        "all_buys": {
+          "signals_total": 4,
+          "evaluated_10d": 4,
+          "win_rate_10d_pct": 25.0,
+          "avg_return_10d_pct": -2.14,
+          "evaluated_20d": 4,
+          "win_rate_20d_pct": 50.0,
+          "avg_return_20d_pct": 1.17,
+          "avg_max_dd_20d_pct": -4.28
+        }
+      }
+    },
+    {
+      "ticker": "600018.SS",
+      "name": "上港集团",
+      "sector": "交运与物流红利",
+      "risk_group": "defensive",
+      "price_raw": 6.23,
+      "adj_factor": 1.0,
+      "daily_change_pct": 1.63,
+      "state": "NEUTRAL",
+      "state_changed": false,
+      "reasons": [
+        "未触发风控、止盈、买卖点或回调观察条件"
+      ],
+      "unmet_checks": [
+        "未进入回调观察: 收盘 6.23 >= MA20 (5.96)",
+        "股价未回调至MA20下方 (6.23 >= 5.96)",
+        "回调位置未到位: 60日回撤 -0.32% 浅于左侧上限 -6.0%；未触及MA60支撑: 偏离 8.45% > 2.0%",
+        "未达左侧超卖降温门槛: RSI(14)=69.36 > 41.0",
+        "未触发右侧买点: 近10日内未出现 WATCH_PULLBACK/LEFT_BUY"
+      ],
+      "flags": [
+        "WEEKLY_UPTREND",
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 6.058,
+        "ma10": 5.997,
+        "ma20": 5.9605,
+        "ma30": 5.947,
+        "ma60": 5.7448,
+        "ma120": 5.4562,
+        "ma200": 5.2102,
+        "rsi_14": 69.36,
+        "atr_14": 0.1218,
+        "dd_60_pct": -0.32,
+        "vol_ratio": 1.32,
+        "bias_ma20_pct": 4.52,
+        "rs_20_pct": 4.91,
+        "rs_60_pct": 34.81,
+        "weekly_ma20": 5.5787
+      },
+      "market_meta": {
+        "board": "沪市主板",
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 623.0
+      },
+      "holding": null,
+      "chart_path": "charts/cn/600018.SS.json",
+      "chart_markers": [
+        {
+          "time": "2022-11-03",
+          "state": "RISK_EXIT",
+          "price": 4.4938,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 4.49 < 阈值 4.72)，且 MA60 (4.69) < MA200 (4.86) 确认中长期走空，且 MA20 (4.68) < MA60 (4.69) 确认波段走弱"
+        },
+        {
+          "time": "2023-05-17",
+          "state": "LEFT_BUY",
+          "price": 4.7905,
+          "reason": "日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；60日回撤 -8.35% 落在左侧区间 [-12.0%, -6.0%]；回踩MA60支撑: 偏离 0.80% <= 2.0% (MA60=4.83)；情绪充分降温: RSI(14)=39.72 <= 41.0 且无恐慌长阴砸盘"
+        },
+        {
+          "time": "2023-10-12",
+          "state": "RISK_EXIT",
+          "price": 4.5422,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 4.54 < 阈值 4.54)，且 MA60 (4.63) < MA200 (4.68) 确认中长期走空，且 MA20 (4.62) < MA60 (4.63) 确认波段走弱"
+        },
+        {
+          "time": "2024-03-13",
+          "state": "LEFT_BUY",
+          "price": 4.7035,
+          "reason": "日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；60日回撤 -6.42% 落在左侧区间 [-12.0%, -6.0%]；回踩MA60支撑: 偏离 0.64% <= 2.0% (MA60=4.73)；情绪充分降温: RSI(14)=40.76 <= 41.0 且无恐慌长阴砸盘"
+        },
+        {
+          "time": "2025-02-24",
+          "state": "RISK_EXIT",
+          "price": 5.2594,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 5.26 < 阈值 5.31)，且 MA60 (5.42) < MA200 (5.47) 确认中长期走空，且 MA20 (5.34) < MA60 (5.42) 确认波段走弱"
+        },
+        {
+          "time": "2025-07-04",
+          "state": "RIGHT_BUY",
+          "price": 5.4642,
+          "reason": "近10日内曾出现 WATCH_PULLBACK (2025-06-30) 且其后未触发风控退出；日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；站上 MA20 (5.40) 且短期均线拐头向上；量价与动能确认: 量比 1.52 >= 1.35，RSI(14)=57.0 >= 54，MA20乖离 +1.21% <= 2.0%"
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1212,
+        "left_buy": {
+          "signals_total": 2,
+          "evaluated_10d": 2,
+          "win_rate_10d_pct": 50.0,
+          "avg_return_10d_pct": -1.72,
+          "evaluated_20d": 2,
+          "win_rate_20d_pct": 50.0,
+          "avg_return_20d_pct": 2.44,
+          "avg_max_dd_20d_pct": -3.49
+        },
+        "right_buy": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": -1.6,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 0.0,
+          "avg_return_20d_pct": -1.6,
+          "avg_max_dd_20d_pct": -2.65
+        },
+        "all_buys": {
+          "signals_total": 3,
+          "evaluated_10d": 3,
+          "win_rate_10d_pct": 33.3,
+          "avg_return_10d_pct": -1.68,
+          "evaluated_20d": 3,
+          "win_rate_20d_pct": 33.3,
+          "avg_return_20d_pct": 1.09,
+          "avg_max_dd_20d_pct": -3.21
+        }
+      }
+    },
+    {
+      "ticker": "601006.SS",
+      "name": "大秦铁路",
+      "sector": "交运与物流红利",
+      "risk_group": "defensive",
+      "price_raw": 4.77,
+      "adj_factor": 1.0,
+      "daily_change_pct": 0.63,
+      "state": "NEUTRAL",
+      "state_changed": true,
+      "reasons": [
+        "未触发风控、止盈、买卖点或回调观察条件"
+      ],
+      "unmet_checks": [
+        "未进入回调观察: 收盘 4.77 >= MA20 (4.73)",
+        "左侧结构过滤未通过: 周线未处于多头趋势（需站上W-MA20且趋势走平向上），暂缓买点",
+        "短期均线未呈多头排列 (MA20 4.73 < MA60*0.99 4.78)",
+        "股价未回调至MA20下方 (4.77 >= 4.73)",
+        "未达左侧超卖降温门槛: RSI(14)=49.80 > 41.0",
+        "未触发右侧买点: 周线未处于多头趋势（需站上W-MA20且趋势走平向上），暂缓买点；低于MA60保护底线(4.78)；MA20未走平拐头；RSI(14)=49.8 < 54（动能偏弱）；量比 0.94 < 1.35"
+      ],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 4.734,
+        "ma10": 4.74,
+        "ma20": 4.733,
+        "ma30": 4.807,
+        "ma60": 4.8271,
+        "ma120": 4.7613,
+        "ma200": 4.8435,
+        "rsi_14": 49.8,
+        "atr_14": 0.0617,
+        "dd_60_pct": -4.98,
+        "vol_ratio": 0.94,
+        "bias_ma20_pct": 0.78,
+        "rs_20_pct": -3.32,
+        "rs_60_pct": 19.25,
+        "weekly_ma20": 4.7636
+      },
+      "market_meta": {
+        "board": "沪市主板",
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 477.0
+      },
+      "holding": null,
+      "chart_path": "charts/cn/601006.SS.json",
+      "chart_markers": [
+        {
+          "time": "2022-10-28",
+          "state": "LEFT_BUY",
+          "price": 5.2082,
+          "reason": "日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；60日回撤 -7.80% 落在左侧区间 [-12.0%, -6.0%]；回踩MA60支撑: 偏离 0.16% <= 2.0% (MA60=5.22)；情绪充分降温: RSI(14)=40.29 <= 41.0 且无恐慌长阴砸盘"
+        },
+        {
+          "time": "2023-05-24",
+          "state": "LEFT_BUY",
+          "price": 5.9054,
+          "reason": "日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；60日回撤 -10.23% 落在左侧区间 [-12.0%, -6.0%]；回踩MA60支撑: 偏离 0.37% <= 2.0% (MA60=5.93)；情绪充分降温: RSI(14)=38.41 <= 41.0 且无恐慌长阴砸盘"
+        },
+        {
+          "time": "2023-09-14",
+          "state": "RIGHT_BUY",
+          "price": 6.3469,
+          "reason": "近10日内曾出现 WATCH_PULLBACK (2023-08-31) 且其后未触发风控退出；日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；站上 MA20 (6.22) 且短期均线拐头向上；量价与动能确认: 量比 1.46 >= 1.35，RSI(14)=65.6 >= 54，MA20乖离 +1.97% <= 2.0%"
+        },
+        {
+          "time": "2023-12-06",
+          "state": "RIGHT_BUY",
+          "price": 6.2098,
+          "reason": "近10日内曾出现 WATCH_PULLBACK (2023-11-23) 且其后未触发风控退出；日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；站上 MA20 (6.12) 且短期均线拐头向上；量价与动能确认: 量比 1.48 >= 1.35，RSI(14)=58.9 >= 54，MA20乖离 +1.49% <= 2.0%"
+        },
+        {
+          "time": "2024-01-26",
+          "state": "RIGHT_BUY",
+          "price": 6.3983,
+          "reason": "近10日内曾出现 WATCH_PULLBACK (2024-01-22) 且其后未触发风控退出；日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；站上 MA20 (6.29) 且短期均线拐头向上；量价与动能确认: 量比 1.37 >= 1.35，RSI(14)=60.9 >= 54，MA20乖离 +1.73% <= 2.0%"
+        },
+        {
+          "time": "2024-08-30",
+          "state": "RISK_EXIT",
+          "price": 5.5292,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 5.53 < 阈值 6.04)，且 MA60 (6.17) < MA200 (6.23) 确认中长期走空，且 MA20 (6.13) < MA60 (6.17) 确认波段走弱"
+        },
+        {
+          "time": "2024-12-25",
+          "state": "RIGHT_BUY",
+          "price": 6.3835,
+          "reason": "近10日内曾出现 WATCH_PULLBACK (2024-12-24) 且其后未触发风控退出；日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；站上 MA20 (6.35) 且短期均线拐头向上；量价与动能确认: 量比 1.96 >= 1.35，RSI(14)=59.2 >= 54，MA20乖离 +0.57% <= 2.0%"
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1212,
+        "left_buy": {
+          "signals_total": 2,
+          "evaluated_10d": 2,
+          "win_rate_10d_pct": 100.0,
+          "avg_return_10d_pct": 2.42,
+          "evaluated_20d": 2,
+          "win_rate_20d_pct": 50.0,
+          "avg_return_20d_pct": 2.24,
+          "avg_max_dd_20d_pct": -1.48
+        },
+        "right_buy": {
+          "signals_total": 4,
+          "evaluated_10d": 4,
+          "win_rate_10d_pct": 25.0,
+          "avg_return_10d_pct": -1.98,
+          "evaluated_20d": 4,
+          "win_rate_20d_pct": 25.0,
+          "avg_return_20d_pct": -2.76,
+          "avg_max_dd_20d_pct": -4.78
+        },
+        "all_buys": {
+          "signals_total": 6,
+          "evaluated_10d": 6,
+          "win_rate_10d_pct": 50.0,
+          "avg_return_10d_pct": -0.52,
+          "evaluated_20d": 6,
+          "win_rate_20d_pct": 33.3,
+          "avg_return_20d_pct": -1.09,
+          "avg_max_dd_20d_pct": -3.68
+        }
+      }
+    },
+    {
+      "ticker": "601919.SS",
+      "name": "中远海控",
+      "sector": "交运与物流红利",
+      "risk_group": "growth_cyclical",
+      "price_raw": 18.33,
+      "adj_factor": 1.0,
+      "daily_change_pct": -0.27,
+      "state": "NEUTRAL",
+      "state_changed": false,
+      "reasons": [
+        "未触发风控、止盈、买卖点或回调观察条件"
+      ],
+      "unmet_checks": [
+        "未进入回调观察: 收盘 18.33 >= MA20 (17.80)",
+        "股价未回调至MA20下方 (18.33 >= 17.80)",
+        "回调位置未到位: 60日回撤 -0.70% 浅于左侧上限 -10.0%；未触及MA60支撑: 偏离 6.49% > 2.0%",
+        "未达左侧超卖降温门槛: RSI(14)=63.06 > 38.0",
+        "未触发右侧买点: 当日非强势收阳；MA20乖离 +2.98% > 2.0%（防追高）；量比 0.64 < 1.35"
+      ],
+      "flags": [
+        "WEEKLY_UPTREND",
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 18.148,
+        "ma10": 17.79,
+        "ma20": 17.8,
+        "ma30": 17.7103,
+        "ma60": 17.2124,
+        "ma120": 16.2512,
+        "ma200": 15.2947,
+        "rsi_14": 63.06,
+        "atr_14": 0.374,
+        "dd_60_pct": -0.7,
+        "vol_ratio": 0.64,
+        "bias_ma20_pct": 2.98,
+        "rs_20_pct": 3.18,
+        "rs_60_pct": 32.79,
+        "weekly_ma20": 16.7162
+      },
+      "market_meta": {
+        "board": "沪市主板",
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 1833.0
+      },
+      "holding": null,
+      "chart_path": "charts/cn/601919.SS.json",
+      "chart_markers": [
+        {
+          "time": "2022-10-28",
+          "state": "RISK_EXIT",
+          "price": 6.3776,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 6.38 < 阈值 7.84)，且 MA60 (7.16) < MA200 (8.08) 确认中长期走空，且 MA20 (6.39) < MA60 (7.16) 确认波段走弱"
+        },
+        {
+          "time": "2024-06-14",
+          "state": "TAKE_PROFIT",
+          "price": 12.292,
+          "reason": "右侧移动止盈触发: 连续2日收盘 12.29 跌破趋势保护线 MA20 (12.34)；短期均线转弱确认: MA5 (12.63) < MA10 (12.87)；当前 RSI(14)=55.19"
+        },
+        {
+          "time": "2026-06-18",
+          "state": "RISK_EXIT",
+          "price": 13.0071,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 13.01 < 阈值 13.52)，且 MA60 (13.78) < MA200 (13.94) 确认中长期走空，且 MA20 (13.66) < MA60 (13.78) 确认波段走弱"
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1212,
+        "left_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        }
+      }
+    },
+    {
+      "ticker": "002352.SZ",
+      "name": "顺丰控股",
+      "sector": "交运与物流红利",
+      "risk_group": "defensive",
+      "price_raw": 34.67,
+      "adj_factor": 1.0,
+      "daily_change_pct": 0.93,
+      "state": "NEUTRAL",
+      "state_changed": false,
+      "reasons": [
+        "未触发风控、止盈、买卖点或回调观察条件"
+      ],
+      "unmet_checks": [
+        "未进入回调观察: 收盘 34.67 >= MA20 (33.33)",
+        "左侧趋势过滤未通过: MA60 (32.70) 尚未站稳 MA200*0.98 (32.77)",
+        "股价未回调至MA20下方 (34.67 >= 33.33)",
+        "回调位置未到位: 60日回撤 -0.23% 浅于左侧上限 -6.0%；未触及MA60支撑: 偏离 6.03% > 2.0%",
+        "未达左侧超卖降温门槛: RSI(14)=65.20 > 41.0",
+        "未触发右侧买点: 近10日内未出现 WATCH_PULLBACK/LEFT_BUY"
+      ],
+      "flags": [
+        "WEEKLY_UPTREND",
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 34.066,
+        "ma10": 33.794,
+        "ma20": 33.3305,
+        "ma30": 33.289,
+        "ma60": 32.6988,
+        "ma120": 32.4813,
+        "ma200": 33.4428,
+        "rsi_14": 65.2,
+        "atr_14": 0.6573,
+        "dd_60_pct": -0.23,
+        "vol_ratio": 0.97,
+        "bias_ma20_pct": 4.02,
+        "rs_20_pct": 6.59,
+        "rs_60_pct": 29.5,
+        "weekly_ma20": 32.2907
+      },
+      "market_meta": {
+        "board": "深市主板",
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 3467.0
+      },
+      "holding": null,
+      "chart_path": "charts/cn/002352.SZ.json",
+      "chart_markers": [
+        {
+          "time": "2022-10-28",
+          "state": "RISK_EXIT",
+          "price": 45.0881,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 45.09 < 阈值 46.39)，且 MA60 (44.16) < MA200 (47.83) 确认中长期走空，且 MA20 (43.94) < MA60 (44.16) 确认波段走弱"
+        },
+        {
+          "time": "2023-01-04",
+          "state": "TAKE_PROFIT",
+          "price": 52.0935,
+          "reason": "右侧移动止盈触发: 连续2日收盘 52.09 跌破趋势保护线 MA20 (52.35)；短期均线转弱确认: MA5 (52.09) < MA10 (52.36)；当前 RSI(14)=54.63"
+        },
+        {
+          "time": "2023-06-02",
+          "state": "RISK_EXIT",
+          "price": 44.1861,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 44.19 < 阈值 46.45)，且 MA60 (47.87) < MA200 (47.88) 确认中长期走空，且 MA20 (44.77) < MA60 (47.87) 确认波段走弱"
+        },
+        {
+          "time": "2024-11-18",
+          "state": "TAKE_PROFIT",
+          "price": 40.3095,
+          "reason": "右侧移动止盈触发: 连续2日收盘 40.31 跌破趋势保护线 MA20 (41.34)；短期均线转弱确认: MA5 (41.71) < MA10 (42.09)；当前 RSI(14)=48.34"
+        },
+        {
+          "time": "2024-12-04",
+          "state": "LEFT_BUY",
+          "price": 38.5855,
+          "reason": "日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；回踩MA60支撑: 偏离 0.35% <= 2.0% (MA60=38.72)；情绪充分降温: RSI(14)=37.86 <= 41.0 且无恐慌长阴砸盘"
+        },
+        {
+          "time": "2025-10-30",
+          "state": "RISK_EXIT",
+          "price": 39.7931,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 39.79 < 阈值 40.58)，且 MA60 (41.74) < MA200 (41.84) 确认中长期走空，且 MA20 (39.33) < MA60 (41.74) 确认波段走弱"
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1212,
+        "left_buy": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": -1.01,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 0.0,
+          "avg_return_20d_pct": -3.53,
+          "avg_max_dd_20d_pct": -4.0
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": -1.01,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 0.0,
+          "avg_return_20d_pct": -3.53,
+          "avg_max_dd_20d_pct": -4.0
+        }
+      }
+    },
+    {
       "ticker": "601225.SS",
       "name": "陕西煤业",
       "sector": "能源与资源红利",
@@ -2069,6 +3589,240 @@
       }
     },
     {
+      "ticker": "600309.SS",
+      "name": "万华化学",
+      "sector": "化工与有色新材料",
+      "risk_group": "growth_cyclical",
+      "price_raw": 66.65,
+      "adj_factor": 1.0,
+      "daily_change_pct": -0.33,
+      "state": "RISK_EXIT",
+      "state_changed": false,
+      "reasons": [
+        "连续3日收盘低于 MA200*0.97 (当日 66.65 < 阈值 71.65)，且 MA60 (68.94) < MA200 (73.86) 确认中长期走空，且 MA20 (68.79) < MA60 (68.94) 确认波段走弱"
+      ],
+      "unmet_checks": [],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 67.634,
+        "ma10": 68.614,
+        "ma20": 68.792,
+        "ma30": 68.8103,
+        "ma60": 68.939,
+        "ma120": 70.8762,
+        "ma200": 73.8612,
+        "rsi_14": 36.96,
+        "atr_14": 1.3928,
+        "dd_60_pct": -9.93,
+        "vol_ratio": 0.66,
+        "bias_ma20_pct": -3.11,
+        "rs_20_pct": -2.7,
+        "rs_60_pct": 7.41,
+        "weekly_ma20": 70.4381
+      },
+      "market_meta": {
+        "board": "沪市主板",
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 6665.0
+      },
+      "holding": null,
+      "chart_path": "charts/cn/600309.SS.json",
+      "chart_markers": [
+        {
+          "time": "2023-06-09",
+          "state": "RISK_EXIT",
+          "price": 81.7409,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 81.74 < 阈值 81.76)，且 MA60 (84.23) < MA200 (84.29) 确认中长期走空，且 MA20 (79.85) < MA60 (84.23) 确认波段走弱"
+        },
+        {
+          "time": "2023-09-20",
+          "state": "LEFT_BUY",
+          "price": 85.8303,
+          "reason": "日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；回踩MA60支撑: 偏离 1.48% <= 2.0% (MA60=87.12)；情绪充分降温: RSI(14)=37.37 <= 38.0 且无恐慌长阴砸盘"
+        },
+        {
+          "time": "2023-10-30",
+          "state": "RISK_EXIT",
+          "price": 82.9387,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 82.94 < 阈值 83.68)，且 MA60 (86.19) < MA200 (86.27) 确认中长期走空，且 MA20 (81.58) < MA60 (86.19) 确认波段走弱"
+        },
+        {
+          "time": "2024-08-28",
+          "state": "RISK_EXIT",
+          "price": 66.2625,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 66.26 < 阈值 73.10)，且 MA60 (75.27) < MA200 (75.37) 确认中长期走空，且 MA20 (68.57) < MA60 (75.27) 确认波段走弱"
+        },
+        {
+          "time": "2026-10-08",
+          "state": "RISK_EXIT",
+          "price": 69.79,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 69.79 < 阈值 74.39)，且 MA60 (72.77) < MA200 (76.69) 确认中长期走空，且 MA20 (72.61) < MA60 (72.77) 确认波段走弱"
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1212,
+        "left_buy": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": -4.92,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 0.0,
+          "avg_return_20d_pct": -6.23,
+          "avg_max_dd_20d_pct": -9.45
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": -4.92,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 0.0,
+          "avg_return_20d_pct": -6.23,
+          "avg_max_dd_20d_pct": -9.45
+        }
+      }
+    },
+    {
+      "ticker": "603993.SS",
+      "name": "洛阳钼业",
+      "sector": "化工与有色新材料",
+      "risk_group": "growth_cyclical",
+      "price_raw": 12.3,
+      "adj_factor": 1.0,
+      "daily_change_pct": -1.76,
+      "state": "RISK_EXIT",
+      "state_changed": false,
+      "reasons": [
+        "连续3日收盘低于 MA200*0.97 (当日 12.30 < 阈值 16.61)，且 MA60 (13.57) < MA200 (17.13) 确认中长期走空，且 MA20 (12.50) < MA60 (13.57) 确认波段走弱"
+      ],
+      "unmet_checks": [],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 12.48,
+        "ma10": 12.47,
+        "ma20": 12.4955,
+        "ma30": 12.356,
+        "ma60": 13.5713,
+        "ma120": 16.0549,
+        "ma200": 17.1271,
+        "rsi_14": 41.43,
+        "atr_14": 0.4072,
+        "dd_60_pct": -29.02,
+        "vol_ratio": 0.56,
+        "bias_ma20_pct": -1.56,
+        "rs_20_pct": 3.21,
+        "rs_60_pct": -19.64,
+        "weekly_ma20": 15.2692
+      },
+      "market_meta": {
+        "board": "沪市主板",
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 1230.0
+      },
+      "holding": null,
+      "chart_path": "charts/cn/603993.SS.json",
+      "chart_markers": [
+        {
+          "time": "2022-10-28",
+          "state": "RISK_EXIT",
+          "price": 3.8335,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 3.83 < 阈值 4.61)，且 MA60 (4.52) < MA200 (4.75) 确认中长期走空，且 MA20 (4.06) < MA60 (4.52) 确认波段走弱"
+        },
+        {
+          "time": "2023-03-17",
+          "state": "LEFT_BUY",
+          "price": 4.9366,
+          "reason": "日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；60日回撤 -14.63% 落在左侧区间 [-20.0%, -10.0%]；回踩MA60支撑: 偏离 0.57% <= 2.0% (MA60=4.97)；情绪充分降温: RSI(14)=34.26 <= 38.0 且无恐慌长阴砸盘"
+        },
+        {
+          "time": "2023-11-23",
+          "state": "RISK_EXIT",
+          "price": 4.9674,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 4.97 < 阈值 5.18)，且 MA60 (5.33) < MA200 (5.34) 确认中长期走空，且 MA20 (4.97) < MA60 (5.33) 确认波段走弱"
+        },
+        {
+          "time": "2024-05-07",
+          "state": "TAKE_PROFIT",
+          "price": 8.2447,
+          "reason": "右侧移动止盈触发: 连续2日收盘 8.24 跌破趋势保护线 MA20 (8.34)；短期均线转弱确认: MA5 (8.39) < MA10 (8.40)；当前 RSI(14)=54.96"
+        },
+        {
+          "time": "2024-11-29",
+          "state": "RISK_EXIT",
+          "price": 6.9184,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 6.92 < 阈值 7.10)，且 MA60 (7.26) < MA200 (7.32) 确认中长期走空，且 MA20 (7.25) < MA60 (7.26) 确认波段走弱"
+        },
+        {
+          "time": "2025-09-19",
+          "state": "TAKE_PROFIT",
+          "price": 12.2727,
+          "reason": "右侧移动止盈触发: 连续2日收盘 12.27 跌破趋势保护线 MA20 (12.48)；短期均线转弱确认: MA5 (12.56) < MA10 (12.57)；当前 RSI(14)=54.93"
+        },
+        {
+          "time": "2026-02-06",
+          "state": "TAKE_PROFIT",
+          "price": 21.5728,
+          "reason": "右侧移动止盈触发: 连续2日收盘 21.57 跌破趋势保护线 MA20 (23.18)；短期均线转弱确认: MA5 (22.18) < MA10 (23.59)；当前 RSI(14)=47.23"
+        },
+        {
+          "time": "2026-09-07",
+          "state": "RISK_EXIT",
+          "price": 18.2779,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 18.28 < 阈值 18.64)，且 MA60 (18.76) < MA200 (19.21) 确认中长期走空，且 MA20 (18.70) < MA60 (18.76) 确认波段走弱"
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1212,
+        "left_buy": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 100.0,
+          "avg_return_10d_pct": 11.55,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 100.0,
+          "avg_return_20d_pct": 18.25,
+          "avg_max_dd_20d_pct": -1.12
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 100.0,
+          "avg_return_10d_pct": 11.55,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 100.0,
+          "avg_return_20d_pct": 18.25,
+          "avg_max_dd_20d_pct": -1.12
+        }
+      }
+    },
+    {
       "ticker": "600519.SS",
       "name": "贵州茅台",
       "sector": "消费与白电白马",
@@ -2139,7 +3893,7 @@
         {
           "time": "2023-12-15",
           "state": "RISK_EXIT",
-          "price": 1452.7188,
+          "price": 1452.7186,
           "reason": "连续3日收盘低于 MA200*0.97 (当日 1452.72 < 阈值 1499.46)，且 MA60 (1545.47) < MA200 (1545.83) 确认中长期走空，且 MA20 (1530.97) < MA60 (1545.47) 确认波段走弱"
         },
         {
@@ -2335,6 +4089,376 @@
           "win_rate_20d_pct": 75.0,
           "avg_return_20d_pct": 1.14,
           "avg_max_dd_20d_pct": -2.2
+        }
+      }
+    },
+    {
+      "ticker": "000858.SZ",
+      "name": "五粮液",
+      "sector": "消费与白电白马",
+      "risk_group": "defensive",
+      "price_raw": 75.68,
+      "adj_factor": 1.0,
+      "daily_change_pct": -0.09,
+      "state": "NEUTRAL",
+      "state_changed": false,
+      "reasons": [
+        "未触发风控、止盈、买卖点或回调观察条件"
+      ],
+      "unmet_checks": [
+        "连续3日低于 MA200*0.97，但 MA20 (75.94) >= MA60 (73.77)，暂不触发破位离场",
+        "未进入回调观察: RSI(14)=51.38 > 45.0 且 60日回撤=-4.73% > -5.0%",
+        "左侧趋势过滤未通过: 收盘 75.68 < MA200*0.98 (77.77)；MA60 (73.77) 尚未站稳 MA200*0.98 (77.77)",
+        "回调位置未到位: 60日回撤 -4.73% 浅于左侧上限 -6.0%；未触及MA60支撑: 偏离 2.59% > 2.0%",
+        "未达左侧超卖降温门槛: RSI(14)=51.38 > 41.0",
+        "未触发右侧买点: 近10日内未出现 WATCH_PULLBACK/LEFT_BUY"
+      ],
+      "flags": [
+        "WEEKLY_UPTREND",
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 75.852,
+        "ma10": 76.461,
+        "ma20": 75.935,
+        "ma30": 74.8297,
+        "ma60": 73.769,
+        "ma120": 73.1268,
+        "ma200": 79.3547,
+        "rsi_14": 51.38,
+        "atr_14": 1.5226,
+        "dd_60_pct": -4.73,
+        "vol_ratio": 0.45,
+        "bias_ma20_pct": -0.34,
+        "rs_20_pct": 5.78,
+        "rs_60_pct": 24.14,
+        "weekly_ma20": 72.841
+      },
+      "market_meta": {
+        "board": "深市主板",
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 7568.0
+      },
+      "holding": null,
+      "chart_path": "charts/cn/000858.SZ.json",
+      "chart_markers": [
+        {
+          "time": "2022-10-28",
+          "state": "RISK_EXIT",
+          "price": 116.9104,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 116.91 < 阈值 144.03)，且 MA60 (139.72) < MA200 (148.49) 确认中长期走空，且 MA20 (132.11) < MA60 (139.72) 确认波段走弱"
+        },
+        {
+          "time": "2023-03-10",
+          "state": "LEFT_BUY",
+          "price": 166.0043,
+          "reason": "日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；60日回撤 -11.21% 落在左侧区间 [-12.0%, -6.0%]；回踩MA60支撑: 偏离 0.80% <= 2.0% (MA60=167.34)；情绪充分降温: RSI(14)=39.24 <= 41.0 且无恐慌长阴砸盘"
+        },
+        {
+          "time": "2023-06-28",
+          "state": "RISK_EXIT",
+          "price": 145.003,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 145.00 < 阈值 145.18)，且 MA60 (148.26) < MA200 (149.67) 确认中长期走空，且 MA20 (144.51) < MA60 (148.26) 确认波段走弱"
+        },
+        {
+          "time": "2025-05-27",
+          "state": "RISK_EXIT",
+          "price": 116.1284,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 116.13 < 阈值 118.48)，且 MA60 (121.43) < MA200 (122.14) 确认中长期走空，且 MA20 (119.87) < MA60 (121.43) 确认波段走弱"
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1212,
+        "left_buy": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": -1.14,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 0.0,
+          "avg_return_20d_pct": -5.42,
+          "avg_max_dd_20d_pct": -8.73
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": -1.14,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 0.0,
+          "avg_return_20d_pct": -5.42,
+          "avg_max_dd_20d_pct": -8.73
+        }
+      }
+    },
+    {
+      "ticker": "600690.SS",
+      "name": "海尔智家",
+      "sector": "消费与白电白马",
+      "risk_group": "defensive",
+      "price_raw": 23.25,
+      "adj_factor": 1.0,
+      "daily_change_pct": 0.96,
+      "state": "NEUTRAL",
+      "state_changed": false,
+      "reasons": [
+        "未触发风控、止盈、买卖点或回调观察条件"
+      ],
+      "unmet_checks": [
+        "未进入回调观察: 收盘 23.25 >= MA20 (22.89)",
+        "股价未回调至MA20下方 (23.25 >= 22.89)",
+        "回调位置未到位: 60日回撤 -3.89% 浅于左侧上限 -6.0%；未触及MA60支撑: 偏离 7.43% > 2.0%",
+        "未达左侧超卖降温门槛: RSI(14)=57.22 > 41.0",
+        "未触发右侧买点: 近10日内未出现 WATCH_PULLBACK/LEFT_BUY"
+      ],
+      "flags": [
+        "WEEKLY_UPTREND",
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 23.168,
+        "ma10": 23.333,
+        "ma20": 22.8855,
+        "ma30": 22.77,
+        "ma60": 21.6417,
+        "ma120": 21.247,
+        "ma200": 20.985,
+        "rsi_14": 57.22,
+        "atr_14": 0.4862,
+        "dd_60_pct": -3.89,
+        "vol_ratio": 0.64,
+        "bias_ma20_pct": 1.59,
+        "rs_20_pct": 2.61,
+        "rs_60_pct": 32.81,
+        "weekly_ma20": 21.4709
+      },
+      "market_meta": {
+        "board": "沪市主板",
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 2325.0
+      },
+      "holding": null,
+      "chart_path": "charts/cn/600690.SS.json",
+      "chart_markers": [
+        {
+          "time": "2022-10-28",
+          "state": "RISK_EXIT",
+          "price": 18.4189,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 18.42 < 阈值 20.84)，且 MA60 (21.05) < MA200 (21.49) 确认中长期走空，且 MA20 (20.63) < MA60 (21.05) 确认波段走弱"
+        },
+        {
+          "time": "2023-04-26",
+          "state": "RISK_EXIT",
+          "price": 19.4219,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 19.42 < 阈值 20.56)，且 MA60 (21.17) < MA200 (21.19) 确认中长期走空，且 MA20 (19.77) < MA60 (21.17) 确认波段走弱"
+        },
+        {
+          "time": "2023-10-10",
+          "state": "LEFT_BUY",
+          "price": 20.5334,
+          "reason": "日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；60日回撤 -6.88% 落在左侧区间 [-12.0%, -6.0%]；回踩MA60支撑: 偏离 0.99% <= 2.0% (MA60=20.74)；情绪充分降温: RSI(14)=38.87 <= 41.0 且无恐慌长阴砸盘"
+        },
+        {
+          "time": "2024-03-21",
+          "state": "LEFT_BUY",
+          "price": 20.6486,
+          "reason": "日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；60日回撤 -7.76% 落在左侧区间 [-12.0%, -6.0%]；情绪充分降温: RSI(14)=40.88 <= 41.0 且无恐慌长阴砸盘"
+        },
+        {
+          "time": "2024-05-23",
+          "state": "TAKE_PROFIT",
+          "price": 26.642,
+          "reason": "右侧移动止盈触发: 连续2日收盘 26.64 跌破趋势保护线 MA20 (27.11)；短期均线转弱确认: MA5 (27.02) < MA10 (27.80)；当前 RSI(14)=52.67"
+        },
+        {
+          "time": "2024-10-29",
+          "state": "TAKE_PROFIT",
+          "price": 27.9668,
+          "reason": "右侧移动止盈触发: 连续2日收盘 27.97 跌破趋势保护线 MA20 (28.50)；短期均线转弱确认: MA5 (28.35) < MA10 (28.42)；当前 RSI(14)=54.51"
+        },
+        {
+          "time": "2025-02-27",
+          "state": "RISK_EXIT",
+          "price": 24.5683,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 24.57 < 阈值 24.76)，且 MA60 (25.51) < MA200 (25.52) 确认中长期走空，且 MA20 (24.52) < MA60 (25.51) 确认波段走弱"
+        },
+        {
+          "time": "2026-01-05",
+          "state": "LEFT_BUY",
+          "price": 25.2422,
+          "reason": "日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；60日回撤 -7.03% 落在左侧区间 [-12.0%, -6.0%]；回踩MA60支撑: 偏离 0.83% <= 2.0% (MA60=25.45)；情绪充分降温: RSI(14)=40.06 <= 41.0 且无恐慌长阴砸盘"
+        },
+        {
+          "time": "2026-03-27",
+          "state": "RISK_EXIT",
+          "price": 21.3197,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 21.32 < 阈值 23.73)，且 MA60 (24.43) < MA200 (24.46) 确认中长期走空，且 MA20 (23.45) < MA60 (24.43) 确认波段走弱"
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1212,
+        "left_buy": {
+          "signals_total": 3,
+          "evaluated_10d": 3,
+          "win_rate_10d_pct": 33.3,
+          "avg_return_10d_pct": 2.4,
+          "evaluated_20d": 3,
+          "win_rate_20d_pct": 33.3,
+          "avg_return_20d_pct": 4.72,
+          "avg_max_dd_20d_pct": -3.95
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 3,
+          "evaluated_10d": 3,
+          "win_rate_10d_pct": 33.3,
+          "avg_return_10d_pct": 2.4,
+          "evaluated_20d": 3,
+          "win_rate_20d_pct": 33.3,
+          "avg_return_20d_pct": 4.72,
+          "avg_max_dd_20d_pct": -3.95
+        }
+      }
+    },
+    {
+      "ticker": "600887.SS",
+      "name": "伊利股份",
+      "sector": "消费与白电白马",
+      "risk_group": "defensive",
+      "price_raw": 34.16,
+      "adj_factor": 1.0,
+      "daily_change_pct": 1.21,
+      "state": "NEUTRAL",
+      "state_changed": false,
+      "reasons": [
+        "未触发风控、止盈、买卖点或回调观察条件"
+      ],
+      "unmet_checks": [
+        "未进入回调观察: 收盘 34.16 >= MA20 (33.66)",
+        "股价未回调至MA20下方 (34.16 >= 33.66)",
+        "回调位置未到位: 60日回撤 -2.41% 浅于左侧上限 -6.0%；未触及MA60支撑: 偏离 10.18% > 2.0%",
+        "未达左侧超卖降温门槛: RSI(14)=61.60 > 41.0",
+        "未触发右侧买点: 近10日内未出现 WATCH_PULLBACK/LEFT_BUY"
+      ],
+      "flags": [
+        "WEEKLY_UPTREND",
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 33.858,
+        "ma10": 33.9372,
+        "ma20": 33.6566,
+        "ma30": 33.264,
+        "ma60": 31.0041,
+        "ma120": 28.458,
+        "ma200": 27.1096,
+        "rsi_14": 61.6,
+        "atr_14": 0.754,
+        "dd_60_pct": -2.41,
+        "vol_ratio": 0.64,
+        "bias_ma20_pct": 1.5,
+        "rs_20_pct": 2.94,
+        "rs_60_pct": 48.2,
+        "weekly_ma20": 29.2651
+      },
+      "market_meta": {
+        "board": "沪市主板",
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 3416.0
+      },
+      "holding": null,
+      "chart_path": "charts/cn/600887.SS.json",
+      "chart_markers": [
+        {
+          "time": "2022-10-28",
+          "state": "RISK_EXIT",
+          "price": 21.5564,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 21.56 < 阈值 29.32)，且 MA60 (28.08) < MA200 (30.23) 确认中长期走空，且 MA20 (26.16) < MA60 (28.08) 确认波段走弱"
+        },
+        {
+          "time": "2024-03-28",
+          "state": "LEFT_BUY",
+          "price": 23.999,
+          "reason": "日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；回踩MA60支撑: 偏离 0.50% <= 2.0% (MA60=23.88)；情绪充分降温: RSI(14)=40.84 <= 41.0 且无恐慌长阴砸盘"
+        },
+        {
+          "time": "2024-08-07",
+          "state": "RISK_EXIT",
+          "price": 21.7166,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 21.72 < 阈值 22.86)，且 MA60 (23.56) < MA200 (23.57) 确认中长期走空，且 MA20 (22.67) < MA60 (23.56) 确认波段走弱"
+        },
+        {
+          "time": "2025-01-10",
+          "state": "LEFT_BUY",
+          "price": 25.6978,
+          "reason": "日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；60日回撤 -6.92% 落在左侧区间 [-12.0%, -6.0%]；回踩MA60支撑: 偏离 1.17% <= 2.0% (MA60=26.00)；情绪充分降温: RSI(14)=40.27 <= 41.0 且无恐慌长阴砸盘"
+        },
+        {
+          "time": "2025-06-12",
+          "state": "LEFT_BUY",
+          "price": 26.4793,
+          "reason": "日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；回踩MA60支撑: 偏离 0.00% <= 2.0% (MA60=26.48)；情绪充分降温: RSI(14)=40.77 <= 41.0 且无恐慌长阴砸盘"
+        },
+        {
+          "time": "2026-03-04",
+          "state": "RISK_EXIT",
+          "price": 24.4536,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 24.45 < 阈值 25.54)，且 MA60 (26.32) < MA200 (26.33) 确认中长期走空，且 MA20 (25.29) < MA60 (26.32) 确认波段走弱"
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1212,
+        "left_buy": {
+          "signals_total": 3,
+          "evaluated_10d": 3,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": -2.27,
+          "evaluated_20d": 3,
+          "win_rate_20d_pct": 33.3,
+          "avg_return_20d_pct": -1.36,
+          "avg_max_dd_20d_pct": -4.73
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 3,
+          "evaluated_10d": 3,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": -2.27,
+          "evaluated_20d": 3,
+          "win_rate_20d_pct": 33.3,
+          "avg_return_20d_pct": -1.36,
+          "avg_max_dd_20d_pct": -4.73
         }
       }
     },
@@ -2839,6 +4963,679 @@
       }
     },
     {
+      "ticker": "601766.SS",
+      "name": "中国中车",
+      "sector": "高端制造与出海",
+      "risk_group": "defensive",
+      "price_raw": 6.73,
+      "adj_factor": 1.0,
+      "daily_change_pct": 1.2,
+      "state": "NEUTRAL",
+      "state_changed": false,
+      "reasons": [
+        "未触发风控、止盈、买卖点或回调观察条件"
+      ],
+      "unmet_checks": [
+        "未进入回调观察: RSI(14)=50.92 > 45.0 且 60日回撤=-3.44% > -5.0%",
+        "回调位置未到位: 60日回撤 -3.44% 浅于左侧上限 -6.0%；未触及MA60支撑: 偏离 2.84% > 2.0%",
+        "未达左侧超卖降温门槛: RSI(14)=50.92 > 41.0",
+        "未触发右侧买点: 近10日内未出现 WATCH_PULLBACK/LEFT_BUY"
+      ],
+      "flags": [
+        "WEEKLY_UPTREND",
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 6.72,
+        "ma10": 6.772,
+        "ma20": 6.7675,
+        "ma30": 6.7443,
+        "ma60": 6.5442,
+        "ma120": 6.1755,
+        "ma200": 5.9956,
+        "rsi_14": 50.92,
+        "atr_14": 0.145,
+        "dd_60_pct": -3.44,
+        "vol_ratio": 0.67,
+        "bias_ma20_pct": -0.55,
+        "rs_20_pct": -0.92,
+        "rs_60_pct": 33.41,
+        "weekly_ma20": 6.3404
+      },
+      "market_meta": {
+        "board": "沪市主板",
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 673.0
+      },
+      "holding": null,
+      "chart_path": "charts/cn/601766.SS.json",
+      "chart_markers": [
+        {
+          "time": "2022-10-28",
+          "state": "RISK_EXIT",
+          "price": 4.0891,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 4.09 < 阈值 4.34)，且 MA60 (4.25) < MA200 (4.47) 确认中长期走空，且 MA20 (4.13) < MA60 (4.25) 确认波段走弱"
+        },
+        {
+          "time": "2022-12-23",
+          "state": "LEFT_BUY",
+          "price": 4.4204,
+          "reason": "日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；60日回撤 -9.46% 落在左侧区间 [-12.0%, -6.0%]；回踩MA60支撑: 偏离 0.20% <= 2.0% (MA60=4.41)；情绪充分降温: RSI(14)=40.98 <= 41.0 且无恐慌长阴砸盘"
+        },
+        {
+          "time": "2023-03-27",
+          "state": "TAKE_PROFIT",
+          "price": 5.2051,
+          "reason": "右侧移动止盈触发: 连续2日收盘 5.21 跌破趋势保护线 MA20 (5.32)；短期均线转弱确认: MA5 (5.28) < MA10 (5.33)；当前 RSI(14)=50.45"
+        },
+        {
+          "time": "2023-10-25",
+          "state": "RISK_EXIT",
+          "price": 4.8371,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 4.84 < 阈值 5.21)，且 MA60 (5.37) < MA200 (5.38) 确认中长期走空，且 MA20 (5.06) < MA60 (5.37) 确认波段走弱"
+        },
+        {
+          "time": "2024-04-30",
+          "state": "TAKE_PROFIT",
+          "price": 6.2846,
+          "reason": "右侧移动止盈触发: 连续2日收盘 6.28 跌破趋势保护线 MA20 (6.46)；短期均线转弱确认: MA5 (6.45) < MA10 (6.65)；当前 RSI(14)=47.91"
+        },
+        {
+          "time": "2024-05-23",
+          "state": "LEFT_BUY",
+          "price": 6.1587,
+          "reason": "日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；回踩MA60支撑: 偏离 0.56% <= 2.0% (MA60=6.19)；情绪充分降温: RSI(14)=40.62 <= 41.0 且无恐慌长阴砸盘"
+        },
+        {
+          "time": "2024-11-25",
+          "state": "LEFT_BUY",
+          "price": 7.2655,
+          "reason": "日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；回踩MA60支撑: 偏离 0.74% <= 2.0% (MA60=7.21)；情绪充分降温: RSI(14)=41.00 <= 41.0 且无恐慌长阴砸盘"
+        },
+        {
+          "time": "2025-03-24",
+          "state": "RISK_EXIT",
+          "price": 6.7393,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 6.74 < 阈值 6.83)，且 MA60 (7.01) < MA200 (7.04) 确认中长期走空，且 MA20 (6.88) < MA60 (7.01) 确认波段走弱"
+        },
+        {
+          "time": "2025-09-26",
+          "state": "LEFT_BUY",
+          "price": 6.9513,
+          "reason": "日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；60日回撤 -8.73% 落在左侧区间 [-12.0%, -6.0%]；回踩MA60支撑: 偏离 1.12% <= 2.0% (MA60=7.03)；情绪充分降温: RSI(14)=38.17 <= 41.0 且无恐慌长阴砸盘"
+        },
+        {
+          "time": "2026-01-26",
+          "state": "RISK_EXIT",
+          "price": 6.3022,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 6.30 < 阈值 6.67)，且 MA60 (6.87) < MA200 (6.88) 确认中长期走空，且 MA20 (6.63) < MA60 (6.87) 确认波段走弱"
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1212,
+        "left_buy": {
+          "signals_total": 4,
+          "evaluated_10d": 4,
+          "win_rate_10d_pct": 100.0,
+          "avg_return_10d_pct": 4.16,
+          "evaluated_20d": 4,
+          "win_rate_20d_pct": 100.0,
+          "avg_return_20d_pct": 4.6,
+          "avg_max_dd_20d_pct": -1.35
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 4,
+          "evaluated_10d": 4,
+          "win_rate_10d_pct": 100.0,
+          "avg_return_10d_pct": 4.16,
+          "evaluated_20d": 4,
+          "win_rate_20d_pct": 100.0,
+          "avg_return_20d_pct": 4.6,
+          "avg_max_dd_20d_pct": -1.35
+        }
+      }
+    },
+    {
+      "ticker": "002028.SZ",
+      "name": "思源电气",
+      "sector": "高端制造与出海",
+      "risk_group": "growth_cyclical",
+      "price_raw": 103.7,
+      "adj_factor": 1.0,
+      "daily_change_pct": -1.68,
+      "state": "RISK_EXIT",
+      "state_changed": false,
+      "reasons": [
+        "连续3日收盘低于 MA200*0.97 (当日 103.70 < 阈值 153.96)，且 MA60 (109.18) < MA200 (158.72) 确认中长期走空，且 MA20 (104.59) < MA60 (109.18) 确认波段走弱"
+      ],
+      "unmet_checks": [],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 102.91,
+        "ma10": 101.4765,
+        "ma20": 104.5893,
+        "ma30": 104.9838,
+        "ma60": 109.1767,
+        "ma120": 131.7468,
+        "ma200": 158.7224,
+        "rsi_14": 48.34,
+        "atr_14": 5.4357,
+        "dd_60_pct": -17.5,
+        "vol_ratio": 0.76,
+        "bias_ma20_pct": -0.85,
+        "rs_20_pct": 2.48,
+        "rs_60_pct": -6.74,
+        "weekly_ma20": 122.3554
+      },
+      "market_meta": {
+        "board": "深市主板",
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 10370.0
+      },
+      "holding": null,
+      "chart_path": "charts/cn/002028.SZ.json",
+      "chart_markers": [
+        {
+          "time": "2023-08-29",
+          "state": "RIGHT_BUY",
+          "price": 49.8109,
+          "reason": "近10日内曾出现 WATCH_PULLBACK (2023-08-28) 且其后未触发风控退出；日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；站上 MA20 (48.88) 且短期均线拐头向上；量价与动能确认: 量比 2.21 >= 1.35，RSI(14)=58.1 >= 54，MA20乖离 +1.91% <= 2.0%"
+        },
+        {
+          "time": "2025-11-24",
+          "state": "TAKE_PROFIT",
+          "price": 135.6573,
+          "reason": "右侧移动止盈触发: 连续2日收盘 135.66 跌破趋势保护线 MA20 (139.61)；短期均线转弱确认: MA5 (138.84) < MA10 (142.10)；当前 RSI(14)=53.09"
+        },
+        {
+          "time": "2026-08-06",
+          "state": "RISK_EXIT",
+          "price": 160.2447,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 160.24 < 阈值 170.57)，且 MA60 (175.46) < MA200 (175.84) 确认中长期走空，且 MA20 (157.67) < MA60 (175.46) 确认波段走弱"
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1212,
+        "left_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "right_buy": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 100.0,
+          "avg_return_10d_pct": 0.2,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 0.0,
+          "avg_return_20d_pct": -3.88,
+          "avg_max_dd_20d_pct": -4.24
+        },
+        "all_buys": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 100.0,
+          "avg_return_10d_pct": 0.2,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 0.0,
+          "avg_return_20d_pct": -3.88,
+          "avg_max_dd_20d_pct": -4.24
+        }
+      }
+    },
+    {
+      "ticker": "300124.SZ",
+      "name": "汇川技术",
+      "sector": "机器人与工控",
+      "risk_group": "growth_cyclical",
+      "price_raw": 59.69,
+      "adj_factor": 1.0,
+      "daily_change_pct": -0.88,
+      "state": "NEUTRAL",
+      "state_changed": false,
+      "reasons": [
+        "未触发风控、止盈、买卖点或回调观察条件"
+      ],
+      "unmet_checks": [
+        "连续3日低于 MA200*0.97，但 MA20 (56.25) >= MA60 (54.09)，暂不触发破位离场",
+        "未进入回调观察: 收盘 59.69 >= MA20 (56.25)",
+        "左侧趋势过滤未通过: 收盘 59.69 < MA200*0.98 (60.86)；MA60 (54.09) 尚未站稳 MA200*0.98 (60.86)",
+        "左侧结构过滤未通过: 周线未处于多头趋势（需站上W-MA20且趋势走平向上），暂缓买点",
+        "股价未回调至MA20下方 (59.69 >= 56.25)",
+        "回调位置未到位: 60日回撤 -2.15% 浅于左侧上限 -10.0%；未触及MA60支撑: 偏离 10.36% > 2.0%",
+        "未达左侧超卖降温门槛: RSI(14)=64.95 > 38.0",
+        "未触发右侧买点: 近10日内未出现 WATCH_PULLBACK/LEFT_BUY"
+      ],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 58.618,
+        "ma10": 57.828,
+        "ma20": 56.2484,
+        "ma30": 55.174,
+        "ma60": 54.089,
+        "ma120": 56.9644,
+        "ma200": 62.1016,
+        "rsi_14": 64.95,
+        "atr_14": 1.7421,
+        "dd_60_pct": -2.15,
+        "vol_ratio": 0.9,
+        "bias_ma20_pct": 6.12,
+        "rs_20_pct": 15.23,
+        "rs_60_pct": 31.26,
+        "weekly_ma20": 55.0251
+      },
+      "market_meta": {
+        "board": "创业板",
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 5969.0
+      },
+      "holding": null,
+      "chart_path": "charts/cn/300124.SZ.json",
+      "chart_markers": [
+        {
+          "time": "2023-05-25",
+          "state": "RISK_EXIT",
+          "price": 58.095,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 58.10 < 阈值 62.27)，且 MA60 (64.13) < MA200 (64.19) 确认中长期走空，且 MA20 (57.33) < MA60 (64.13) 确认波段走弱"
+        },
+        {
+          "time": "2026-04-16",
+          "state": "RISK_EXIT",
+          "price": 66.0831,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 66.08 < 阈值 69.39)，且 MA60 (71.51) < MA200 (71.54) 确认中长期走空，且 MA20 (66.58) < MA60 (71.51) 确认波段走弱"
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1212,
+        "left_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        }
+      }
+    },
+    {
+      "ticker": "002050.SZ",
+      "name": "三花智控",
+      "sector": "机器人与工控",
+      "risk_group": "growth_cyclical",
+      "price_raw": 35.37,
+      "adj_factor": 1.0,
+      "daily_change_pct": -1.86,
+      "state": "NEUTRAL",
+      "state_changed": false,
+      "reasons": [
+        "未触发风控、止盈、买卖点或回调观察条件"
+      ],
+      "unmet_checks": [
+        "连续3日低于 MA200*0.97，但 MA20 (34.42) >= MA60 (33.86)，暂不触发破位离场",
+        "未进入回调观察: 收盘 35.37 >= MA20 (34.42)",
+        "左侧趋势过滤未通过: MA60 趋势下行: 近5日变化 -0.13% < 0.00%；收盘 35.37 < MA200*0.98 (39.06)；MA60 (33.86) 尚未站稳 MA200*0.98 (39.06)",
+        "左侧结构过滤未通过: 周线未处于多头趋势（需站上W-MA20且趋势走平向上），暂缓买点",
+        "股价未回调至MA20下方 (35.37 >= 34.42)",
+        "回调位置未到位: 60日回撤 -4.09% 浅于左侧上限 -10.0%；未触及MA60支撑: 偏离 4.44% > 2.0%",
+        "未达左侧超卖降温门槛: RSI(14)=54.14 > 38.0",
+        "未触发右侧买点: 近10日内出现过 RISK_EXIT 已重置回调观察窗口"
+      ],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 35.288,
+        "ma10": 35.011,
+        "ma20": 34.421,
+        "ma30": 33.8597,
+        "ma60": 33.8648,
+        "ma120": 35.7978,
+        "ma200": 39.8551,
+        "rsi_14": 54.14,
+        "atr_14": 1.6765,
+        "dd_60_pct": -4.09,
+        "vol_ratio": 0.94,
+        "bias_ma20_pct": 2.76,
+        "rs_20_pct": 13.55,
+        "rs_60_pct": 13.78,
+        "weekly_ma20": 34.4934
+      },
+      "market_meta": {
+        "board": "深市主板",
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 3537.0
+      },
+      "holding": null,
+      "chart_path": "charts/cn/002050.SZ.json",
+      "chart_markers": [
+        {
+          "time": "2023-01-05",
+          "state": "RISK_EXIT",
+          "price": 19.9312,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 19.93 < 阈值 21.07)，且 MA60 (21.30) < MA200 (21.72) 确认中长期走空，且 MA20 (21.29) < MA60 (21.30) 确认波段走弱"
+        },
+        {
+          "time": "2024-02-01",
+          "state": "RISK_EXIT",
+          "price": 20.8265,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 20.83 < 阈值 25.21)，且 MA60 (25.99) < MA200 (25.99) 确认中长期走空，且 MA20 (23.02) < MA60 (25.99) 确认波段走弱"
+        },
+        {
+          "time": "2025-02-28",
+          "state": "TAKE_PROFIT",
+          "price": 29.6721,
+          "reason": "右侧移动止盈触发: 连续2日收盘 29.67 跌破趋势保护线 MA20 (32.53)；短期均线转弱确认: MA5 (32.30) < MA10 (32.69)；当前 RSI(14)=45.00"
+        },
+        {
+          "time": "2025-11-05",
+          "state": "TAKE_PROFIT",
+          "price": 46.0519,
+          "reason": "右侧移动止盈触发: 连续2日收盘 46.05 跌破趋势保护线 MA20 (46.63)；短期均线转弱确认: MA5 (48.11) < MA10 (48.83)；当前 RSI(14)=52.14"
+        },
+        {
+          "time": "2026-07-13",
+          "state": "RISK_EXIT",
+          "price": 41.1832,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 41.18 < 阈值 45.09)，且 MA60 (46.40) < MA200 (46.48) 确认中长期走空，且 MA20 (43.73) < MA60 (46.40) 确认波段走弱"
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1212,
+        "left_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        }
+      }
+    },
+    {
+      "ticker": "600760.SS",
+      "name": "中航沈飞",
+      "sector": "国防军工与船舶",
+      "risk_group": "growth_cyclical",
+      "price_raw": 42.6,
+      "adj_factor": 1.0,
+      "daily_change_pct": 0.4,
+      "state": "RISK_EXIT",
+      "state_changed": false,
+      "reasons": [
+        "连续3日收盘低于 MA200*0.97 (当日 42.60 < 阈值 43.97)，且 MA60 (45.23) < MA200 (45.33) 确认中长期走空，且 MA20 (43.58) < MA60 (45.23) 确认波段走弱"
+      ],
+      "unmet_checks": [],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 42.68,
+        "ma10": 42.356,
+        "ma20": 43.5805,
+        "ma30": 43.9537,
+        "ma60": 45.2315,
+        "ma120": 44.5616,
+        "ma200": 45.3335,
+        "rsi_14": 42.19,
+        "atr_14": 1.1575,
+        "dd_60_pct": -14.46,
+        "vol_ratio": 0.75,
+        "bias_ma20_pct": -2.25,
+        "rs_20_pct": 0.47,
+        "rs_60_pct": 11.51,
+        "weekly_ma20": 45.2575
+      },
+      "market_meta": {
+        "board": "沪市主板",
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 4260.0
+      },
+      "holding": null,
+      "chart_path": "charts/cn/600760.SS.json",
+      "chart_markers": [
+        {
+          "time": "2023-02-14",
+          "state": "RISK_EXIT",
+          "price": 39.9654,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 39.97 < 阈值 40.57)，且 MA60 (41.67) < MA200 (41.82) 确认中长期走空，且 MA20 (40.77) < MA60 (41.67) 确认波段走弱"
+        },
+        {
+          "time": "2024-01-09",
+          "state": "RISK_EXIT",
+          "price": 37.6087,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 37.61 < 阈值 39.63)，且 MA60 (40.71) < MA200 (40.86) 确认中长期走空，且 MA20 (40.23) < MA60 (40.71) 确认波段走弱"
+        },
+        {
+          "time": "2024-11-18",
+          "state": "TAKE_PROFIT",
+          "price": 48.5093,
+          "reason": "右侧移动止盈触发: 连续2日收盘 48.51 跌破趋势保护线 MA20 (50.44)；短期均线转弱确认: MA5 (51.51) < MA10 (54.18)；当前 RSI(14)=47.93"
+        },
+        {
+          "time": "2025-04-25",
+          "state": "RISK_EXIT",
+          "price": 42.242,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 42.24 < 阈值 43.12)，且 MA60 (44.14) < MA200 (44.45) 确认中长期走空，且 MA20 (42.95) < MA60 (44.14) 确认波段走弱"
+        },
+        {
+          "time": "2026-02-13",
+          "state": "RISK_EXIT",
+          "price": 55.322,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 55.32 < 阈值 55.49)，且 MA60 (56.75) < MA200 (57.21) 确认中长期走空，且 MA20 (56.23) < MA60 (56.75) 确认波段走弱"
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1212,
+        "left_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        }
+      }
+    },
+    {
+      "ticker": "600150.SS",
+      "name": "中国船舶",
+      "sector": "国防军工与船舶",
+      "risk_group": "growth_cyclical",
+      "price_raw": 36.01,
+      "adj_factor": 1.0,
+      "daily_change_pct": -0.74,
+      "state": "NEUTRAL",
+      "state_changed": false,
+      "reasons": [
+        "未触发风控、止盈、买卖点或回调观察条件"
+      ],
+      "unmet_checks": [
+        "未进入回调观察: 收盘 36.01 >= MA20 (36.01)",
+        "左侧趋势过滤未通过: MA60 趋势下行: 近5日变化 -0.60% < 0.00%",
+        "左侧结构过滤未通过: 周线未处于多头趋势（需站上W-MA20且趋势走平向上），暂缓买点",
+        "股价未回调至MA20下方 (36.01 >= 36.01)",
+        "未达左侧超卖降温门槛: RSI(14)=51.72 > 38.0",
+        "未触发右侧买点: 近10日内未出现 WATCH_PULLBACK/LEFT_BUY"
+      ],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 36.356,
+        "ma10": 36.25,
+        "ma20": 36.007,
+        "ma30": 35.554,
+        "ma60": 35.5713,
+        "ma120": 35.2736,
+        "ma200": 35.15,
+        "rsi_14": 51.72,
+        "atr_14": 0.7496,
+        "dd_60_pct": -11.9,
+        "vol_ratio": 0.74,
+        "bias_ma20_pct": 0.01,
+        "rs_20_pct": 3.58,
+        "rs_60_pct": 9.14,
+        "weekly_ma20": 35.7983
+      },
+      "market_meta": {
+        "board": "沪市主板",
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 3601.0
+      },
+      "holding": null,
+      "chart_path": "charts/cn/600150.SS.json",
+      "chart_markers": [
+        {
+          "time": "2023-11-16",
+          "state": "RISK_EXIT",
+          "price": 24.9097,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 24.91 < 阈值 25.42)，且 MA60 (26.17) < MA200 (26.21) 确认中长期走空，且 MA20 (24.79) < MA60 (26.17) 确认波段走弱"
+        },
+        {
+          "time": "2024-11-29",
+          "state": "RISK_EXIT",
+          "price": 34.1718,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 34.17 < 阈值 34.98)，且 MA60 (36.02) < MA200 (36.06) 确认中长期走空，且 MA20 (35.48) < MA60 (36.02) 确认波段走弱"
+        },
+        {
+          "time": "2026-04-07",
+          "state": "RISK_EXIT",
+          "price": 31.1933,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 31.19 < 阈值 33.02)，且 MA60 (34.01) < MA200 (34.04) 确认中长期走空，且 MA20 (32.08) < MA60 (34.01) 确认波段走弱"
+        },
+        {
+          "time": "2026-08-17",
+          "state": "RISK_EXIT",
+          "price": 33.1969,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 33.20 < 阈值 33.42)，且 MA60 (34.43) < MA200 (34.45) 确认中长期走空，且 MA20 (33.66) < MA60 (34.43) 确认波段走弱"
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1212,
+        "left_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        }
+      }
+    },
+    {
       "ticker": "300760.SZ",
       "name": "迈瑞医疗",
       "sector": "医药与医疗器械",
@@ -2890,7 +5687,7 @@
         {
           "time": "2023-07-06",
           "state": "RISK_EXIT",
-          "price": 269.8312,
+          "price": 269.8313,
           "reason": "连续3日收盘低于 MA200*0.97 (当日 269.83 < 阈值 272.92)，且 MA60 (277.29) < MA200 (281.36) 确认中长期走空，且 MA20 (274.05) < MA60 (277.29) 确认波段走弱"
         },
         {
@@ -3045,6 +5842,236 @@
           "win_rate_20d_pct": 100.0,
           "avg_return_20d_pct": 20.75,
           "avg_max_dd_20d_pct": -1.79
+        }
+      }
+    },
+    {
+      "ticker": "000538.SZ",
+      "name": "云南白药",
+      "sector": "医药与医疗器械",
+      "risk_group": "defensive",
+      "price_raw": 58.54,
+      "adj_factor": 1.0,
+      "daily_change_pct": 1.49,
+      "state": "NEUTRAL",
+      "state_changed": false,
+      "reasons": [
+        "未触发风控、止盈、买卖点或回调观察条件"
+      ],
+      "unmet_checks": [
+        "未进入回调观察: 收盘 58.54 >= MA20 (57.08)",
+        "股价未回调至MA20下方 (58.54 >= 57.08)",
+        "回调位置未到位: 60日回撤 -2.01% 浅于左侧上限 -6.0%；未触及MA60支撑: 偏离 6.57% > 2.0%",
+        "未达左侧超卖降温门槛: RSI(14)=63.10 > 41.0",
+        "未触发右侧买点: 近10日内未出现 WATCH_PULLBACK/LEFT_BUY"
+      ],
+      "flags": [
+        "WEEKLY_UPTREND",
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 57.632,
+        "ma10": 57.809,
+        "ma20": 57.0805,
+        "ma30": 56.6373,
+        "ma60": 54.9293,
+        "ma120": 52.2685,
+        "ma200": 51.6551,
+        "rsi_14": 63.1,
+        "atr_14": 1.0948,
+        "dd_60_pct": -2.01,
+        "vol_ratio": 0.83,
+        "bias_ma20_pct": 2.56,
+        "rs_20_pct": 5.74,
+        "rs_60_pct": 34.23,
+        "weekly_ma20": 52.913
+      },
+      "market_meta": {
+        "board": "深市主板",
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 5854.0
+      },
+      "holding": null,
+      "chart_path": "charts/cn/000538.SZ.json",
+      "chart_markers": [
+        {
+          "time": "2022-10-28",
+          "state": "RISK_EXIT",
+          "price": 46.0383,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 46.04 < 阈值 46.87)，且 MA60 (44.66) < MA200 (48.32) 确认中长期走空，且 MA20 (44.61) < MA60 (44.66) 确认波段走弱"
+        },
+        {
+          "time": "2022-12-22",
+          "state": "LEFT_BUY",
+          "price": 46.4921,
+          "reason": "日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；60日回撤 -8.55% 落在左侧区间 [-12.0%, -6.0%]；回踩MA60支撑: 偏离 0.16% <= 2.0% (MA60=46.57)；情绪充分降温: RSI(14)=39.97 <= 41.0 且无恐慌长阴砸盘"
+        },
+        {
+          "time": "2023-03-06",
+          "state": "RIGHT_BUY",
+          "price": 48.5511,
+          "reason": "近10日内曾出现 WATCH_PULLBACK (2023-02-27) 且其后未触发风控退出；日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；站上 MA20 (47.82) 且短期均线拐头向上；量价与动能确认: 量比 1.42 >= 1.35，RSI(14)=59.0 >= 54，MA20乖离 +1.52% <= 2.0%"
+        },
+        {
+          "time": "2023-10-19",
+          "state": "RISK_EXIT",
+          "price": 42.9197,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 42.92 < 阈值 45.11)，且 MA60 (46.12) < MA200 (46.51) 确认中长期走空，且 MA20 (45.79) < MA60 (46.12) 确认波段走弱"
+        },
+        {
+          "time": "2025-01-09",
+          "state": "LEFT_BUY",
+          "price": 52.3653,
+          "reason": "日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；60日回撤 -6.46% 落在左侧区间 [-12.0%, -6.0%]；回踩MA60支撑: 偏离 1.12% <= 2.0% (MA60=52.96)；情绪充分降温: RSI(14)=39.93 <= 41.0 且无恐慌长阴砸盘"
+        },
+        {
+          "time": "2026-04-24",
+          "state": "RISK_EXIT",
+          "price": 51.7846,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 51.78 < 阈值 51.88)，且 MA60 (53.21) < MA200 (53.48) 确认中长期走空，且 MA20 (52.53) < MA60 (53.21) 确认波段走弱"
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1212,
+        "left_buy": {
+          "signals_total": 2,
+          "evaluated_10d": 2,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": -0.43,
+          "evaluated_20d": 2,
+          "win_rate_20d_pct": 100.0,
+          "avg_return_20d_pct": 3.26,
+          "avg_max_dd_20d_pct": -2.88
+        },
+        "right_buy": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": -9.05,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 0.0,
+          "avg_return_20d_pct": -4.93,
+          "avg_max_dd_20d_pct": -9.12
+        },
+        "all_buys": {
+          "signals_total": 3,
+          "evaluated_10d": 3,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": -3.3,
+          "evaluated_20d": 3,
+          "win_rate_20d_pct": 66.7,
+          "avg_return_20d_pct": 0.53,
+          "avg_max_dd_20d_pct": -4.96
+        }
+      }
+    },
+    {
+      "ticker": "688271.SS",
+      "name": "联影医疗",
+      "sector": "医药与医疗器械",
+      "risk_group": "growth_cyclical",
+      "price_raw": 118.51,
+      "adj_factor": 1.0,
+      "daily_change_pct": -0.43,
+      "state": "NEUTRAL",
+      "state_changed": false,
+      "reasons": [
+        "未触发风控、止盈、买卖点或回调观察条件"
+      ],
+      "unmet_checks": [
+        "未进入回调观察: 收盘 118.51 >= MA20 (116.96)",
+        "股价未回调至MA20下方 (118.51 >= 116.96)",
+        "回调位置未到位: 60日回撤 -2.53% 浅于左侧上限 -10.0%；未触及MA60支撑: 偏离 3.58% > 2.0%",
+        "未达左侧超卖降温门槛: RSI(14)=55.11 > 38.0",
+        "未触发右侧买点: 近10日内未出现 WATCH_PULLBACK/LEFT_BUY"
+      ],
+      "flags": [
+        "WEEKLY_UPTREND",
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 118.176,
+        "ma10": 118.498,
+        "ma20": 116.9645,
+        "ma30": 116.66,
+        "ma60": 114.4118,
+        "ma120": 111.1571,
+        "ma200": 111.9422,
+        "rsi_14": 55.11,
+        "atr_14": 2.9947,
+        "dd_60_pct": -2.53,
+        "vol_ratio": 0.85,
+        "bias_ma20_pct": 1.32,
+        "rs_20_pct": 3.64,
+        "rs_60_pct": 33.8,
+        "weekly_ma20": 111.37
+      },
+      "market_meta": {
+        "board": "科创板",
+        "lot_size": 200,
+        "lot_size_verified": true,
+        "min_lot_cost": 23702.0
+      },
+      "holding": null,
+      "chart_path": "charts/cn/688271.SS.json",
+      "chart_markers": [
+        {
+          "time": "2023-06-21",
+          "state": "RISK_EXIT",
+          "price": 132.5635,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 132.56 < 阈值 162.96)，且 MA60 (144.71) < MA200 (168.00) 确认中长期走空，且 MA20 (135.39) < MA60 (144.71) 确认波段走弱"
+        },
+        {
+          "time": "2024-03-05",
+          "state": "RIGHT_BUY",
+          "price": 141.4208,
+          "reason": "近10日内曾出现 WATCH_PULLBACK (2024-03-04) 且其后未触发风控退出；日/周线多头共振确认（周线收盘 >= W-MA20 且趋势向上）；站上 MA20 (139.63) 且短期均线拐头向上；量价与动能确认: 量比 1.56 >= 1.35，RSI(14)=56.1 >= 54，MA20乖离 +1.28% <= 2.0%"
+        },
+        {
+          "time": "2024-06-19",
+          "state": "RISK_EXIT",
+          "price": 115.1115,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 115.11 < 阈值 121.85)，且 MA60 (125.42) < MA200 (125.62) 确认中长期走空，且 MA20 (120.32) < MA60 (125.42) 确认波段走弱"
+        },
+        {
+          "time": "2026-02-11",
+          "state": "RISK_EXIT",
+          "price": 128.1445,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 128.14 < 阈值 130.73)，且 MA60 (130.85) < MA200 (134.78) 确认中长期走空，且 MA20 (130.81) < MA60 (130.85) 确认波段走弱"
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1054,
+        "left_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "right_buy": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": -4.06,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 0.0,
+          "avg_return_20d_pct": -11.02,
+          "avg_max_dd_20d_pct": -12.1
+        },
+        "all_buys": {
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 0.0,
+          "avg_return_10d_pct": -4.06,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 0.0,
+          "avg_return_20d_pct": -11.02,
+          "avg_max_dd_20d_pct": -12.1
         }
       }
     },
@@ -3368,6 +6395,401 @@
       ],
       "backtest": {
         "lookback_bars": 1060,
+        "left_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        }
+      }
+    },
+    {
+      "ticker": "688012.SS",
+      "name": "中微公司",
+      "sector": "半导体设备与算力",
+      "risk_group": "growth_cyclical",
+      "price_raw": 244.33,
+      "adj_factor": 1.0,
+      "daily_change_pct": -3.46,
+      "state": "WATCH_PULLBACK",
+      "state_changed": false,
+      "reasons": [
+        "收盘 244.33 < MA20 (268.86)",
+        "RSI(14)=40.37 <= 观察阈值 45.0",
+        "60日回撤 -29.07% <= 观察阈值 -5.0%"
+      ],
+      "unmet_checks": [
+        "连续3日低于 MA200*0.97，但 MA20 (268.86) >= MA60 (265.07)，暂不触发破位离场",
+        "未触发右侧买点: 中期趋势未处于多头；周线未处于多头趋势（需站上W-MA20且趋势走平向上），暂缓买点；低于MA60保护底线(262.42)；当日非强势收阳；未站上MA20；RSI(14)=40.4 < 54（动能偏弱）；量比 0.70 < 1.35",
+        "左侧趋势过滤未通过: MA60 趋势下行: 近5日变化 -2.90% < 0.00%；收盘 244.33 < MA200*0.98 (291.42)；MA60 (265.07) 尚未站稳 MA200*0.98 (291.42)",
+        "左侧结构过滤未通过: 周线未处于多头趋势（需站上W-MA20且趋势走平向上），暂缓买点",
+        "已跌破MA60支撑底线 (244.33 < 261.10)，暂缓左侧抄底",
+        "回调位置未到位: 60日回撤 -29.07% 超出左侧买点下限 -20.0%（防深跌接飞刀）；未触及MA60支撑: 偏离 7.83% > 2.0%",
+        "未达左侧超卖降温门槛: RSI(14)=40.37 > 38.0",
+        "当日大阴线加速下挫 (-3.46%)，暂缓左侧接飞刀"
+      ],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 254.596,
+        "ma10": 262.799,
+        "ma20": 268.8555,
+        "ma30": 262.06,
+        "ma60": 265.0723,
+        "ma120": 316.3973,
+        "ma200": 297.3663,
+        "rsi_14": 40.37,
+        "atr_14": 15.0997,
+        "dd_60_pct": -29.07,
+        "vol_ratio": 0.7,
+        "bias_ma20_pct": -9.12,
+        "rs_20_pct": 8.43,
+        "rs_60_pct": -19.3,
+        "weekly_ma20": 298.2625
+      },
+      "market_meta": {
+        "board": "科创板",
+        "lot_size": 200,
+        "lot_size_verified": true,
+        "min_lot_cost": 48866.0
+      },
+      "holding": null,
+      "chart_path": "charts/cn/688012.SS.json",
+      "chart_markers": [
+        {
+          "time": "2022-11-09",
+          "state": "RISK_EXIT",
+          "price": 71.8682,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 71.87 < 阈值 75.81)，且 MA60 (77.35) < MA200 (78.16) 确认中长期走空，且 MA20 (67.24) < MA60 (77.35) 确认波段走弱"
+        },
+        {
+          "time": "2023-05-05",
+          "state": "TAKE_PROFIT",
+          "price": 113.5569,
+          "reason": "右侧移动止盈触发: 连续2日收盘 113.56 跌破趋势保护线 MA20 (118.86)；短期均线转弱确认: MA5 (116.54) < MA10 (120.28)；当前 RSI(14)=52.30"
+        },
+        {
+          "time": "2024-01-24",
+          "state": "RISK_EXIT",
+          "price": 88.1421,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 88.14 < 阈值 100.64)，且 MA60 (103.72) < MA200 (103.76) 确认中长期走空，且 MA20 (94.78) < MA60 (103.72) 确认波段走弱"
+        },
+        {
+          "time": "2024-11-25",
+          "state": "TAKE_PROFIT",
+          "price": 136.1822,
+          "reason": "右侧移动止盈触发: 连续2日收盘 136.18 跌破趋势保护线 MA20 (141.25)；短期均线转弱确认: MA5 (141.56) < MA10 (147.55)；当前 RSI(14)=50.55"
+        },
+        {
+          "time": "2025-06-17",
+          "state": "RISK_EXIT",
+          "price": 114.4244,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 114.42 < 阈值 119.00)，且 MA60 (122.53) < MA200 (122.68) 确认中长期走空，且 MA20 (116.96) < MA60 (122.53) 确认波段走弱"
+        },
+        {
+          "time": "2025-10-20",
+          "state": "TAKE_PROFIT",
+          "price": 176.1929,
+          "reason": "右侧移动止盈触发: 连续2日收盘 176.19 跌破趋势保护线 MA20 (181.88)；短期均线转弱确认: MA5 (180.55) < MA10 (191.58)；当前 RSI(14)=51.37"
+        },
+        {
+          "time": "2026-01-30",
+          "state": "TAKE_PROFIT",
+          "price": 233.2547,
+          "reason": "右侧移动止盈触发: 连续2日收盘 233.25 跌破趋势保护线 MA20 (237.26)；短期均线转弱确认: MA5 (237.86) < MA10 (241.56)；当前 RSI(14)=54.34"
+        },
+        {
+          "time": "2026-06-02",
+          "state": "TAKE_PROFIT",
+          "price": 282.8,
+          "reason": "右侧移动止盈触发: 连续2日收盘 282.80 跌破趋势保护线 MA20 (288.92)；短期均线转弱确认: MA5 (292.46) < MA10 (306.08)；当前 RSI(14)=52.20"
+        },
+        {
+          "time": "2026-07-16",
+          "state": "TAKE_PROFIT",
+          "price": 361.42,
+          "reason": "右侧移动止盈触发: 连续2日收盘 361.42 跌破趋势保护线 MA20 (412.26)；短期均线转弱确认: MA5 (400.22) < MA10 (414.94)；当前 RSI(14)=44.57"
+        },
+        {
+          "time": "2026-11-26",
+          "state": "RISK_EXIT",
+          "price": 224.25,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 224.25 < 阈值 284.91)，且 MA60 (292.02) < MA200 (293.72) 确认中长期走空，且 MA20 (242.09) < MA60 (292.02) 确认波段走弱"
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1212,
+        "left_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        }
+      }
+    },
+    {
+      "ticker": "601138.SS",
+      "name": "工业富联",
+      "sector": "半导体设备与算力",
+      "risk_group": "growth_cyclical",
+      "price_raw": 35.36,
+      "adj_factor": 1.0,
+      "daily_change_pct": -3.52,
+      "state": "RISK_EXIT",
+      "state_changed": false,
+      "reasons": [
+        "连续3日收盘低于 MA200*0.97 (当日 35.36 < 阈值 55.37)，且 MA60 (43.53) < MA200 (57.08) 确认中长期走空，且 MA20 (39.08) < MA60 (43.53) 确认波段走弱"
+      ],
+      "unmet_checks": [],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 36.972,
+        "ma10": 37.376,
+        "ma20": 39.0815,
+        "ma30": 39.039,
+        "ma60": 43.5348,
+        "ma120": 53.1206,
+        "ma200": 57.0801,
+        "rsi_14": 35.96,
+        "atr_14": 1.9134,
+        "dd_60_pct": -42.03,
+        "vol_ratio": 0.62,
+        "bias_ma20_pct": -9.52,
+        "rs_20_pct": -14.17,
+        "rs_60_pct": -35.22,
+        "weekly_ma20": 50.7585
+      },
+      "market_meta": {
+        "board": "沪市主板",
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 3536.0
+      },
+      "holding": null,
+      "chart_path": "charts/cn/601138.SS.json",
+      "chart_markers": [
+        {
+          "time": "2022-10-28",
+          "state": "RISK_EXIT",
+          "price": 7.5791,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 7.58 < 阈值 8.46)，且 MA60 (8.28) < MA200 (8.73) 确认中长期走空，且 MA20 (7.69) < MA60 (8.28) 确认波段走弱"
+        },
+        {
+          "time": "2023-04-27",
+          "state": "TAKE_PROFIT",
+          "price": 14.7372,
+          "reason": "右侧移动止盈触发: 连续2日收盘 14.74 跌破趋势保护线 MA20 (16.36)；短期均线转弱确认: MA5 (16.18) < MA10 (16.46)；当前 RSI(14)=46.35"
+        },
+        {
+          "time": "2023-11-27",
+          "state": "RISK_EXIT",
+          "price": 13.9684,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 13.97 < 阈值 15.89)，且 MA60 (16.35) < MA200 (16.38) 确认中长期走空，且 MA20 (14.55) < MA60 (16.35) 确认波段走弱"
+        },
+        {
+          "time": "2025-01-14",
+          "state": "RISK_EXIT",
+          "price": 19.8349,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 19.83 < 阈值 21.53)，且 MA60 (22.15) < MA200 (22.20) 确认中长期走空，且 MA20 (20.70) < MA60 (22.15) 确认波段走弱"
+        },
+        {
+          "time": "2025-10-15",
+          "state": "TAKE_PROFIT",
+          "price": 62.3133,
+          "reason": "右侧移动止盈触发: 连续2日收盘 62.31 跌破趋势保护线 MA20 (63.08)；短期均线转弱确认: MA5 (63.21) < MA10 (64.49)；当前 RSI(14)=54.87"
+        },
+        {
+          "time": "2026-06-11",
+          "state": "TAKE_PROFIT",
+          "price": 68.723,
+          "reason": "右侧移动止盈触发: 连续2日收盘 68.72 跌破趋势保护线 MA20 (71.08)；短期均线转弱确认: MA5 (71.16) < MA10 (73.81)；当前 RSI(14)=48.68"
+        },
+        {
+          "time": "2026-10-15",
+          "state": "RISK_EXIT",
+          "price": 46.9,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 46.90 < 阈值 59.51)，且 MA60 (61.17) < MA200 (61.35) 确认中长期走空，且 MA20 (58.74) < MA60 (61.17) 确认波段走弱"
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1212,
+        "left_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "right_buy": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        },
+        "all_buys": {
+          "signals_total": 0,
+          "evaluated_10d": 0,
+          "win_rate_10d_pct": null,
+          "avg_return_10d_pct": null,
+          "evaluated_20d": 0,
+          "win_rate_20d_pct": null,
+          "avg_return_20d_pct": null,
+          "avg_max_dd_20d_pct": null
+        }
+      }
+    },
+    {
+      "ticker": "002463.SZ",
+      "name": "沪电股份",
+      "sector": "半导体设备与算力",
+      "risk_group": "growth_cyclical",
+      "price_raw": 66.56,
+      "adj_factor": 1.0,
+      "daily_change_pct": -2.96,
+      "state": "RISK_EXIT",
+      "state_changed": false,
+      "reasons": [
+        "连续3日收盘低于 MA200*0.97 (当日 66.56 < 阈值 103.44)，且 MA60 (90.41) < MA200 (106.64) 确认中长期走空，且 MA20 (80.38) < MA60 (90.41) 确认波段走弱"
+      ],
+      "unmet_checks": [],
+      "flags": [
+        "MARKET_WEAK"
+      ],
+      "metrics": {
+        "ma5": 71.352,
+        "ma10": 75.655,
+        "ma20": 80.3765,
+        "ma30": 80.421,
+        "ma60": 90.411,
+        "ma120": 105.913,
+        "ma200": 106.6423,
+        "rsi_14": 33.32,
+        "atr_14": 5.1997,
+        "dd_60_pct": -46.21,
+        "vol_ratio": 0.7,
+        "bias_ma20_pct": -17.19,
+        "rs_20_pct": -18.31,
+        "rs_60_pct": -40.05,
+        "weekly_ma20": 101.189
+      },
+      "market_meta": {
+        "board": "深市主板",
+        "lot_size": 100,
+        "lot_size_verified": true,
+        "min_lot_cost": 6656.0
+      },
+      "holding": null,
+      "chart_path": "charts/cn/002463.SZ.json",
+      "chart_markers": [
+        {
+          "time": "2022-10-28",
+          "state": "RISK_EXIT",
+          "price": 10.1687,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 10.17 < 阈值 12.84)，且 MA60 (11.19) < MA200 (13.24) 确认中长期走空，且 MA20 (9.98) < MA60 (11.19) 确认波段走弱"
+        },
+        {
+          "time": "2023-04-28",
+          "state": "TAKE_PROFIT",
+          "price": 21.1481,
+          "reason": "右侧移动止盈触发: 连续2日收盘 21.15 跌破趋势保护线 MA20 (22.52)；短期均线转弱确认: MA5 (22.16) < MA10 (22.55)；当前 RSI(14)=49.59"
+        },
+        {
+          "time": "2024-01-31",
+          "state": "RISK_EXIT",
+          "price": 19.0072,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 19.01 < 阈值 19.91)，且 MA60 (20.51) < MA200 (20.53) 确认中长期走空，且 MA20 (20.34) < MA60 (20.51) 确认波段走弱"
+        },
+        {
+          "time": "2024-04-03",
+          "state": "TAKE_PROFIT",
+          "price": 28.5639,
+          "reason": "右侧移动止盈触发: 连续2日收盘 28.56 跌破趋势保护线 MA20 (29.82)；短期均线转弱确认: MA5 (29.47) < MA10 (29.68)；当前 RSI(14)=50.48"
+        },
+        {
+          "time": "2025-04-10",
+          "state": "RISK_EXIT",
+          "price": 26.6901,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 26.69 < 阈值 35.20)，且 MA60 (36.21) < MA200 (36.29) 确认中长期走空，且 MA20 (31.79) < MA60 (36.21) 确认波段走弱"
+        },
+        {
+          "time": "2025-10-14",
+          "state": "TAKE_PROFIT",
+          "price": 65.495,
+          "reason": "右侧移动止盈触发: 连续2日收盘 65.50 跌破趋势保护线 MA20 (71.55)；短期均线转弱确认: MA5 (70.97) < MA10 (72.65)；当前 RSI(14)=44.58"
+        },
+        {
+          "time": "2026-05-20",
+          "state": "TAKE_PROFIT",
+          "price": 103.58,
+          "reason": "右侧移动止盈触发: 连续2日收盘 103.58 跌破趋势保护线 MA20 (104.40)；短期均线转弱确认: MA5 (104.09) < MA10 (106.65)；当前 RSI(14)=55.57"
+        },
+        {
+          "time": "2026-11-26",
+          "state": "RISK_EXIT",
+          "price": 81.09,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 81.09 < 阈值 102.61)，且 MA60 (105.41) < MA200 (105.78) 确认中长期走空，且 MA20 (81.45) < MA60 (105.41) 确认波段走弱"
+        }
+      ],
+      "backtest": {
+        "lookback_bars": 1212,
         "left_buy": {
           "signals_total": 0,
           "evaluated_10d": 0,

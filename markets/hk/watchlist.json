@@ -59,6 +59,14 @@
       "lot_size_verified": true
     },
     {
+      "ticker": "9618.HK",
+      "name": "京东集团-SW",
+      "sector": "科技互联网",
+      "risk_group": "growth_cyclical",
+      "lot_size": 50,
+      "lot_size_verified": true
+    },
+    {
       "ticker": "0981.HK",
       "name": "中芯国际",
       "sector": "国产半导体",
@@ -131,6 +139,14 @@
       "lot_size_verified": true
     },
     {
+      "ticker": "0175.HK",
+      "name": "吉利汽车",
+      "sector": "新能源与智驾",
+      "risk_group": "growth_cyclical",
+      "lot_size": 1000,
+      "lot_size_verified": true
+    },
+    {
       "ticker": "9961.HK",
       "name": "携程集团-S",
       "sector": "旅游与免税",
@@ -152,6 +168,14 @@
       "sector": "旅游与免税",
       "risk_group": "growth_cyclical",
       "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "0027.HK",
+      "name": "银河娱乐",
+      "sector": "旅游与免税",
+      "risk_group": "growth_cyclical",
+      "lot_size": 1000,
       "lot_size_verified": true
     },
     {
@@ -187,6 +211,46 @@
       "lot_size_verified": true
     },
     {
+      "ticker": "0291.HK",
+      "name": "华润啤酒",
+      "sector": "新消费与蓝筹",
+      "risk_group": "defensive",
+      "lot_size": 500,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "1929.HK",
+      "name": "周大福",
+      "sector": "新消费与蓝筹",
+      "risk_group": "growth_cyclical",
+      "lot_size": 200,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "0669.HK",
+      "name": "创科实业",
+      "sector": "出口制造与光学",
+      "risk_group": "growth_cyclical",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "2313.HK",
+      "name": "申洲国际",
+      "sector": "出口制造与光学",
+      "risk_group": "growth_cyclical",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "2382.HK",
+      "name": "舜宇光学科技",
+      "sector": "出口制造与光学",
+      "risk_group": "growth_cyclical",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
       "ticker": "6160.HK",
       "name": "百济神州",
       "sector": "创新药与CXO",
@@ -216,6 +280,14 @@
       "sector": "创新药与CXO",
       "risk_group": "growth_cyclical",
       "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "9926.HK",
+      "name": "康方生物",
+      "sector": "创新药与CXO",
+      "risk_group": "growth_cyclical",
+      "lot_size": 1000,
       "lot_size_verified": true
     },
     {
@@ -254,6 +326,78 @@
       "ticker": "2318.HK",
       "name": "中国平安",
       "sector": "金融与保险",
+      "risk_group": "defensive",
+      "lot_size": 500,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "2388.HK",
+      "name": "中银香港",
+      "sector": "金融与保险",
+      "risk_group": "defensive",
+      "lot_size": 500,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "2888.HK",
+      "name": "渣打集团",
+      "sector": "金融与保险",
+      "risk_group": "defensive",
+      "lot_size": 50,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "1299.HK",
+      "name": "友邦保险",
+      "sector": "金融与保险",
+      "risk_group": "defensive",
+      "lot_size": 200,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "0002.HK",
+      "name": "中电控股",
+      "sector": "香港公用与基建",
+      "risk_group": "defensive",
+      "lot_size": 500,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "0836.HK",
+      "name": "华润电力",
+      "sector": "香港公用与基建",
+      "risk_group": "defensive",
+      "lot_size": 2000,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "1038.HK",
+      "name": "长江基建集团",
+      "sector": "香港公用与基建",
+      "risk_group": "defensive",
+      "lot_size": 500,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "0006.HK",
+      "name": "电能实业",
+      "sector": "香港公用与基建",
+      "risk_group": "defensive",
+      "lot_size": 500,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "0016.HK",
+      "name": "新鸿基地产",
+      "sector": "香港地产与综合",
+      "risk_group": "defensive",
+      "lot_size": 500,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "0001.HK",
+      "name": "长和",
+      "sector": "香港地产与综合",
       "risk_group": "defensive",
       "lot_size": 500,
       "lot_size_verified": true
