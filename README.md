@@ -3,8 +3,8 @@
 面向波段交易者的**美港股板块龙头技术面回调与买卖点辅助工具**，采用 **“同仓、分治”** 架构：
 
 - **每日自动扫描（代码与数据解耦）**：GitHub Actions 在港股收盘后（北京时间 16:30）与美股收盘后（自动适配冬夏令时）定时拉取数据，并以**单提交孤立 `data` 分支**保存快照与冷却状态（`main` 代码分支零历史膨胀、永不冲突），自动合并发布至 GitHub Pages，零服务器成本。
-- **交互式 K 线看板**：静态单页部署在 GitHub Pages（内置本地 TradingView Lightweight Charts，支持离线/内网服务器直接部署，Pages 发布自动注入 `?v=<commit>` 静态资源版本号，避免新版页面命中旧版 CSS/JS 缓存），支持美/港股切换、大盘状态灯、**按 20 日相对大盘强弱 (`RS20`) 自动排序的板块筛选栏**、**日/周线多头共振标签 (`周线多头`) 与首页「周线多头 / 今日新触发 / 仅看持仓」一键筛选**、**网页端「全池体检」弹窗（5 年加权胜率总览、板块强弱×胜率对照表与可点击直达 K 线的 Top/Bottom 榜）**、**近 5 年日/周/月交互式 K 线** + **`MA5/10/20/30/60/120/200`** + **历史买卖点/离场点标注（悬停或点击历史信号直接展示当天触发原因）** + **纯浏览器本地持仓成本/自定义止损/ATR 止损画线（含 JSON 导出/导入备份，不上传服务器）**。
-- **低打扰手机推送**：支持钉钉群机器人（关键词 / 加签）、企业微信群机器人、Server酱（Turbo / Server酱³）、Bark，3 个交易日防刷屏冷却，新买点/风控离场可立即突破冷却，无信号不打扰；推送正文附带 `RS20` 相对强弱与板块强弱排位，并自动将「买点 + 周线多头」置顶标注 `[日周共振]`。
+- **交互式 K 线看板**：静态单页部署在 GitHub Pages（内置本地 TradingView Lightweight Charts，支持离线/内网服务器直接部署，Pages 发布自动注入 `?v=<commit>` 静态资源版本号，避免新版页面命中旧版 CSS/JS 缓存），支持美/港股切换、大盘状态灯、**按 20 日相对大盘强弱 (`RS20`) 自动排序的板块筛选栏**、**日/周线多头共振标签 (`周线多头`) 与首页「★ 关注 / 周线多头 / 今日新触发 / 仅看持仓」一键筛选**、**网页端「全池体检」弹窗（5 年加权胜率总览、板块强弱×胜率对照表与可点击直达 K 线的 Top/Bottom 榜）**、**近 5 年零抖动日/周/月交互式 K 线** + **`MA5/10/20/30/60/120/200`** + **可选联动 `MACD` 与 `RS 相对强弱` 副图** + **历史买卖点/离场点标注（悬停或点击历史信号展示当天触发原因）** + **纯浏览器本地持仓成本/自定义止损/ATR 止损画线及个人星标/复盘笔记/目标关注价画线（统一 JSON 导出/导入备份，不上传服务器）**。
+- **低打扰手机推送 + 周末板块轮动周报**：支持钉钉群机器人（关键词 / 加签）、企业微信群机器人、Server酱（Turbo / Server酱³）、Bark，3 个交易日防刷屏冷却，新买点/风控离场可立即突破冷却，无信号不打扰；推送正文附带 `RS20` 相对强弱与板块强弱排位，并自动将「买点 + 周线多头」置顶标注 `[日周共振]`；每周六上午 09:30 自动推送「美港股板块轮动与未来 7 日财报预警周报」。
 - **`core/` 零市场硬编码**：所有市场差异（交易日历、币种、时区、阈值、风控组与专属元数据）均通过 `markets/{market}/config.json` 与 `adapter.py` 注入。
 
 ---
@@ -13,10 +13,11 @@
 
 ```text
 stock-swing-radar/
-├── .github/workflows/          # GitHub Actions 定时跑批与 Pages 自动部署
+├── .github/workflows/          # GitHub Actions 定时跑批、周报推送与 Pages 自动部署
 │   ├── scan-us.yml             # 美股收盘扫描（自动适配冬夏令时）
 │   ├── scan-hk.yml             # 港股收盘扫描
-│   └── deploy-pages.yml        # 自动发布 public/ 到 GitHub Pages
+│   ├── weekly-digest.yml       # 每周六 09:30 板块轮动与下周财报预警周报
+│   └── deploy-pages.yml        # build → deploy 两段式发布 public/ 到 GitHub Pages
 ├── core/                       # 市场无关核心引擎（零 US/HK 硬编码）
 │   ├── models.py               # 数据模型与 BaseMarketAdapter
 │   ├── indicators.py           # 纯 pandas/numpy 复权与技术指标
@@ -33,6 +34,7 @@ stock-swing-radar/
 ├── scripts/
 │   ├── scan.py                 # 唯一 CLI 扫描入口
 │   ├── backtest_report.py      # 美/港全池 5 年历史信号胜率与板块 RS 强弱体检 CLI
+│   ├── weekly_report.py        # 美/港周末板块轮动与未来 7 日财报预警周报 CLI
 │   └── sync_data_branch.py     # 单提交孤立 data 分支同步、Pages 发布守卫与静态资源版本号注入
 ├── state/                      # 各市场推送去重冷却状态
 ├── public/                     # 静态看板 + 基线数据快照（线上自动扫描结果存放在孤立 data 分支，发布 Pages 时自动合并）
@@ -92,7 +94,10 @@ python -m venv .venv
 # 4. 生成美/港全池 5 年历史胜率与板块 RS 强弱体检报告（可选）
 .\.venv\Scripts\python -m scripts.backtest_report --market all
 
-# 5. 本地浏览器打开交互式看板
+# 5. 本地演练预览周末板块轮动与财报预警周报（可选）
+.\.venv\Scripts\python -m scripts.weekly_report --market all --dry-run
+
+# 6. 本地浏览器打开交互式看板
 .\.venv\Scripts\python -m http.server 8000 --directory public
 # 访问 http://127.0.0.1:8000
 ```

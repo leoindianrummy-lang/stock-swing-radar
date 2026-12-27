@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Cache-Control" content="no-cache" />
   <title>Stock Swing Radar · 美港股板块龙头波段雷达</title>
-  <link rel="stylesheet" href="./assets/styles.css?v=1.4.0" />
+  <link rel="stylesheet" href="./assets/styles.css?v=1.5.0" />
   <script
     src="./assets/lightweight-charts.standalone.production.js?v=4.2.1"
     onerror="this.onerror=null;this.src='https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js';"
@@ -37,7 +37,7 @@
       <div class="topbar-actions">
         <div class="meta-clock" id="meta-clock">数据加载中...</div>
         <button class="icon-btn" id="btn-pool-audit" title="查看当前市场全池5年胜率与板块强弱榜">全池体检</button>
-        <button class="icon-btn" id="btn-holdings-backup" title="管理与导入/导出本地持仓">我的持仓</button>
+        <button class="icon-btn" id="btn-holdings-backup" title="管理与导入/导出本地持仓与复盘笔记">持仓与笔记</button>
         <button class="icon-btn" id="btn-guide" title="策略与状态说明">策略说明</button>
         <button class="icon-btn" id="btn-theme" title="切换浅色/深色主题">浅色</button>
       </div>
@@ -82,6 +82,10 @@
           <option value="change">按当日涨跌幅</option>
           <option value="winrate">按历史20日胜率</option>
         </select>
+        <button class="quick-filter-btn starred-filter-btn" id="btn-starred-only" aria-pressed="false" title="仅显示已标星重点关注的标的">
+          <span>★ 关注</span>
+          <span class="filter-count" id="starred-count">0</span>
+        </button>
         <button class="quick-filter-btn weekly-filter-btn" id="btn-weekly-only" aria-pressed="false" title="仅显示周线多头共振标的">
           <span>周线多头</span>
           <span class="filter-count" id="weekly-count">0</span>
@@ -110,7 +114,7 @@
 
     <footer class="footer">
       <span>数据来源：Yahoo Finance 前复权日线（价格展示与港股每手门槛采用原始未复权收盘价）</span>
-      <span><span id="app-version">v1.4.0</span> · 仅供个人技术面辅助复盘，不构成任何投资建议</span>
+      <span><span id="app-version">v1.5.0</span> · 仅供个人技术面辅助复盘，不构成任何投资建议</span>
     </footer>
   </div>
 
@@ -123,6 +127,7 @@
             <h2 id="modal-title" class="modal-title">-</h2>
             <span id="modal-state-badge" class="state-badge">-</span>
             <span id="modal-changed-badge" class="new-badge hidden">今日新触发</span>
+            <button type="button" class="star-toggle-btn" id="btn-toggle-star" aria-pressed="false" title="收藏/取消星标重点关注">☆ 关注</button>
           </div>
           <div id="modal-subtitle" class="modal-subtitle">-</div>
         </div>
@@ -160,11 +165,21 @@
               <label class="toggle-chip"><input type="checkbox" id="chk-ma120" checked /> <span class="dot-ma120"></span>MA120</label>
               <label class="toggle-chip"><input type="checkbox" id="chk-ma200" checked /> <span class="dot-ma200"></span>MA200</label>
               <label class="toggle-chip"><input type="checkbox" id="chk-markers" checked /> 历史买卖点标注</label>
-              <label class="toggle-chip"><input type="checkbox" id="chk-holding-lines" checked /> 持仓线</label>
+              <label class="toggle-chip"><input type="checkbox" id="chk-holding-lines" checked /> 持仓/目标线</label>
+              <label class="toggle-chip"><input type="checkbox" id="chk-macd" /> MACD 副图</label>
+              <label class="toggle-chip"><input type="checkbox" id="chk-rs" /> RS 强弱曲线</label>
             </div>
           </div>
           <div class="chart-legend" id="chart-legend">前复权 K 线加载中...</div>
           <div id="chart-container" class="chart-container"></div>
+          <div id="macd-pane" class="subchart-pane hidden">
+            <div class="subchart-legend" id="macd-legend">MACD (12, 26, 9)</div>
+            <div id="macd-container" class="subchart-container"></div>
+          </div>
+          <div id="rs-pane" class="subchart-pane hidden">
+            <div class="subchart-legend" id="rs-legend">RS 相对强弱曲线</div>
+            <div id="rs-container" class="subchart-container"></div>
+          </div>
           <div id="chart-fallback" class="chart-fallback hidden"></div>
           <div class="chart-marker-banner hidden" id="chart-marker-banner"></div>
           <div class="marker-history-bar hidden" id="marker-history-bar"></div>
@@ -192,6 +207,28 @@
             <div class="holding-form-actions">
               <button class="primary-btn" id="btn-save-holding" type="button">保存并画线</button>
               <button class="icon-btn" id="btn-clear-holding" type="button">清除</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Local Personal Review Note & Target Watch Price -->
+        <div class="detail-box note-editor-box">
+          <div class="section-head-row">
+            <h3>个人复盘笔记与目标关注价（仅存于本机浏览器，不上传）</h3>
+            <span class="holding-live-summary" id="note-live-summary">未设置目标价或笔记</span>
+          </div>
+          <div class="note-form-row">
+            <label class="holding-field">
+              <span>目标关注价 (可选)</span>
+              <input type="number" id="note-target-price" class="control-input holding-input" step="0.01" min="0" placeholder="如 115.00" />
+            </label>
+            <label class="holding-field note-text-field">
+              <span>复盘备忘 (最多 300 字)</span>
+              <input type="text" id="note-text" class="control-input note-text-input" maxlength="300" placeholder="如：等财报落地后回踩 MA60 再分批看右侧" />
+            </label>
+            <div class="holding-form-actions">
+              <button class="primary-btn" id="btn-save-note" type="button">保存笔记</button>
+              <button class="icon-btn" id="btn-clear-note" type="button">清除</button>
             </div>
           </div>
         </div>
@@ -273,10 +310,10 @@
     <div class="modal-panel modal-panel-sm">
       <div class="modal-header">
         <div>
-          <h2 id="holdings-modal-title" class="modal-title">本地持仓管理与备份</h2>
-          <div class="modal-subtitle">全部持仓数据仅存于当前浏览器 localStorage，绝不会上传至 GitHub 或任何服务器</div>
+          <h2 id="holdings-modal-title" class="modal-title">本地持仓与复盘笔记管理</h2>
+          <div class="modal-subtitle">全部持仓、星标关注与复盘笔记仅存于当前浏览器 localStorage，绝不会上传至 GitHub 或任何服务器</div>
         </div>
-        <button class="close-btn" id="btn-close-holdings" aria-label="关闭持仓管理">&times;</button>
+        <button class="close-btn" id="btn-close-holdings" aria-label="关闭持仓与笔记管理">&times;</button>
       </div>
       <div class="modal-body">
         <div class="holdings-io-bar">
@@ -305,6 +342,6 @@
     </div>
   </div>
 
-  <script src="./assets/app.js?v=1.4.0"></script>
+  <script src="./assets/app.js?v=1.5.0"></script>
 </body>
 </html>

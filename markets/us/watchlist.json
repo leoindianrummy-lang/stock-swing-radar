@@ -137,8 +137,8 @@
       "adr": false
     },
     {
-      "ticker": "GE",
-      "name": "GE航空航天",
+      "ticker": "ETN",
+      "name": "伊顿",
       "sector": "工业与AI电力基建",
       "risk_group": "growth_cyclical",
       "adr": false
@@ -179,8 +179,8 @@
       "adr": false
     },
     {
-      "ticker": "UNH",
-      "name": "联合健康",
+      "ticker": "MRK",
+      "name": "默沙东",
       "sector": "医疗保健",
       "risk_group": "defensive",
       "adr": false

@@ -530,8 +530,42 @@ def compute_weekly_trend(adj_df: pd.DataFrame | None) -> dict[str, Any]:
     }
 
 
+def compute_rs_line(
+    stock_close: pd.Series | None,
+    benchmark_close: pd.Series | None,
+) -> pd.Series:
+    """Compute lookahead-free relative strength ratio series (stock / benchmark) aligned on common dates."""
+    if stock_close is None or stock_close.empty:
+        return pd.Series(dtype=float)
+    empty = pd.Series(np.nan, index=stock_close.index, dtype=float)
+    if benchmark_close is None or benchmark_close.empty:
+        return empty
+
+    s_vals = pd.to_numeric(stock_close, errors="coerce")
+    b_vals = pd.to_numeric(benchmark_close, errors="coerce")
+    s_vals = s_vals[~s_vals.index.duplicated(keep="last")]
+    b_vals = b_vals[~b_vals.index.duplicated(keep="last")]
+    common_idx = s_vals.index.intersection(b_vals.index).sort_values()
+    if common_idx.empty:
+        return empty
+
+    s_al = s_vals.loc[common_idx]
+    b_al = b_vals.loc[common_idx]
+    valid = np.isfinite(s_al) & np.isfinite(b_al) & (s_al > 0.0) & (b_al > 0.0)
+    if not valid.any():
+        return empty
+
+    ratio = (s_al.loc[valid] / b_al.loc[valid]).astype(float)
+    base = float(ratio.iloc[0])
+    if not (math.isfinite(base) and base > 0.0):
+        return empty
+
+    norm = (ratio / base) * 100.0
+    return norm.reindex(stock_close.index)
+
+
 def _clean_float(val: Any, ndigits: int = 4) -> float | None:
-    if val is None:
+    if val is None or isinstance(val, bool):
         return None
     try:
         fval = float(val)
@@ -539,11 +573,12 @@ def _clean_float(val: Any, ndigits: int = 4) -> float | None:
         return None
     if not math.isfinite(fval):
         return None
-    return round(fval, ndigits)
+    r = round(fval, ndigits)
+    return 0.0 if r == 0.0 else r
 
 
 def _clean_int(val: Any) -> int | None:
-    if val is None:
+    if val is None or isinstance(val, bool):
         return None
     try:
         fval = float(val)
@@ -554,30 +589,44 @@ def _clean_int(val: Any) -> int | None:
     return int(round(fval))
 
 
-def build_chart_series(ind_df: pd.DataFrame, chart_days: int = 180) -> list[dict[str, Any]]:
+def build_chart_series(
+    ind_df: pd.DataFrame,
+    chart_days: int = 180,
+    rs_line: pd.Series | None = None,
+) -> list[dict[str, Any]]:
     """Build Lightweight Charts compatible ascending daily series (forward-adjusted)."""
     if ind_df is None or ind_df.empty:
         return []
 
     tail = ind_df.tail(chart_days)
+    rs_tail: pd.Series | None = None
+    if rs_line is not None and not rs_line.empty:
+        aligned = pd.to_numeric(rs_line.reindex(tail.index), errors="coerce")
+        valid_rs = aligned[np.isfinite(aligned) & (aligned > 0.0)]
+        if not valid_rs.empty:
+            base = float(valid_rs.iloc[0])
+            if math.isfinite(base) and base > 0.0:
+                rs_tail = (aligned / base) * 100.0
+
     points: list[dict[str, Any]] = []
     for ts, row in tail.iterrows():
         time_str = pd.Timestamp(ts).strftime("%Y-%m-%d")
-        points.append(
-            {
-                "time": time_str,
-                "open": _clean_float(row.get("adj_open"), 4),
-                "high": _clean_float(row.get("adj_high"), 4),
-                "low": _clean_float(row.get("adj_low"), 4),
-                "close": _clean_float(row.get("adj_close"), 4),
-                "volume": _clean_int(row.get("volume")),
-                "ma5": _clean_float(row.get("ma5"), 4),
-                "ma10": _clean_float(row.get("ma10"), 4),
-                "ma20": _clean_float(row.get("ma20"), 4),
-                "ma30": _clean_float(row.get("ma30"), 4),
-                "ma60": _clean_float(row.get("ma60"), 4),
-                "ma120": _clean_float(row.get("ma120"), 4),
-                "ma200": _clean_float(row.get("ma200"), 4),
-            }
-        )
+        point: dict[str, Any] = {
+            "time": time_str,
+            "open": _clean_float(row.get("adj_open"), 4),
+            "high": _clean_float(row.get("adj_high"), 4),
+            "low": _clean_float(row.get("adj_low"), 4),
+            "close": _clean_float(row.get("adj_close"), 4),
+            "volume": _clean_int(row.get("volume")),
+            "ma5": _clean_float(row.get("ma5"), 4),
+            "ma10": _clean_float(row.get("ma10"), 4),
+            "ma20": _clean_float(row.get("ma20"), 4),
+            "ma30": _clean_float(row.get("ma30"), 4),
+            "ma60": _clean_float(row.get("ma60"), 4),
+            "ma120": _clean_float(row.get("ma120"), 4),
+            "ma200": _clean_float(row.get("ma200"), 4),
+        }
+        if rs_tail is not None:
+            point["rs"] = _clean_float(rs_tail.loc[ts], 3)
+        points.append(point)
     return points

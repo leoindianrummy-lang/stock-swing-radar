@@ -203,11 +203,11 @@
       "lot_size_verified": true
     },
     {
-      "ticker": "2359.HK",
-      "name": "药明康德",
+      "ticker": "3692.HK",
+      "name": "翰森制药",
       "sector": "创新药与CXO",
       "risk_group": "growth_cyclical",
-      "lot_size": 100,
+      "lot_size": 2000,
       "lot_size_verified": true
     },
     {

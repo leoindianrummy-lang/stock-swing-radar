@@ -71,15 +71,19 @@ const MA_CONFIGS = [
 ];
 
 const LOCAL_HOLDINGS_KEY = "ssr_local_holdings_v1";
+const LOCAL_NOTES_KEY = "ssr_local_notes_v1";
+const SUBCHART_PREFS_KEY = "ssr_subchart_prefs";
 
 const appState = {
   snapshots: { us: null, hk: null },
   chartCache: new Map(),
   localHoldings: { us: {}, hk: {} },
+  localNotes: { us: {}, hk: {} },
   market: "us",
   stateFilter: "ALL",
   sectorFilter: "ALL",
   riskFilter: "ALL",
+  starredOnly: false,
   weeklyOnly: false,
   changedOnly: false,
   holdingsOnly: false,
@@ -88,6 +92,7 @@ const appState = {
   viewMode: "cards",
   activeItem: null,
   activeChart: null,
+  activeSubCharts: [],
   activeChartSeries: {},
   activeChartData: [],
   detailRequestSeq: 0,
@@ -167,14 +172,18 @@ function formatUtcToLocal(utcStr) {
   });
 }
 
+function _isPlainObject(v) {
+  return Boolean(v) && typeof v === "object" && !Array.isArray(v);
+}
+
 function sanitizeHoldingRecord(raw) {
-  if (!raw || typeof raw !== "object") return null;
-  const avgCost = Number(raw.avg_cost);
-  if (!Number.isFinite(avgCost) || avgCost <= 0) return null;
-  const sharesRaw = raw.shares !== null && raw.shares !== undefined && raw.shares !== "" ? Number(raw.shares) : null;
-  const shares = sharesRaw !== null && Number.isFinite(sharesRaw) && sharesRaw > 0 ? sharesRaw : null;
-  const stopRaw = raw.custom_stop !== null && raw.custom_stop !== undefined && raw.custom_stop !== "" ? Number(raw.custom_stop) : null;
-  const customStop = stopRaw !== null && Number.isFinite(stopRaw) && stopRaw > 0 ? stopRaw : null;
+  if (!_isPlainObject(raw)) return null;
+  const avgCost = _toFiniteOrNull(raw.avg_cost);
+  if (avgCost === null || avgCost <= 0) return null;
+  const sharesRaw = _toFiniteOrNull(raw.shares);
+  const shares = sharesRaw !== null && sharesRaw > 0 ? sharesRaw : null;
+  const stopRaw = _toFiniteOrNull(raw.custom_stop);
+  const customStop = stopRaw !== null && stopRaw > 0 ? stopRaw : null;
   return { avg_cost: avgCost, shares, custom_stop: customStop };
 }
 
@@ -182,10 +191,10 @@ function loadLocalHoldings() {
   const out = { us: {}, hk: {} };
   try {
     const raw = JSON.parse(localStorage.getItem(LOCAL_HOLDINGS_KEY) || "{}");
-    if (raw && typeof raw === "object") {
+    if (_isPlainObject(raw)) {
       for (const m of ["us", "hk"]) {
         const bucket = raw[m];
-        if (!bucket || typeof bucket !== "object") continue;
+        if (!_isPlainObject(bucket)) continue;
         for (const [tk, rec] of Object.entries(bucket)) {
           const clean = sanitizeHoldingRecord(rec);
           if (clean) out[m][String(tk).toUpperCase()] = clean;
@@ -204,6 +213,61 @@ function saveLocalHoldings() {
   } catch {
     // Ignore storage quota errors in restricted browsing modes.
   }
+}
+
+function sanitizeNoteRecord(raw) {
+  if (!_isPlainObject(raw)) return null;
+  const starred = Boolean(raw.starred);
+  const tpRaw = _toFiniteOrNull(raw.target_price);
+  const targetPrice = tpRaw !== null && tpRaw > 0 ? tpRaw : null;
+  const note = typeof raw.note === "string" ? raw.note.trim().slice(0, 300) : "";
+  if (!starred && targetPrice === null && !note) return null;
+  return { starred, target_price: targetPrice, note };
+}
+
+function loadLocalNotes() {
+  const out = { us: {}, hk: {} };
+  try {
+    const raw = JSON.parse(localStorage.getItem(LOCAL_NOTES_KEY) || "{}");
+    if (_isPlainObject(raw)) {
+      for (const m of ["us", "hk"]) {
+        const bucket = raw[m];
+        if (!_isPlainObject(bucket)) continue;
+        for (const [tk, rec] of Object.entries(bucket)) {
+          const clean = sanitizeNoteRecord(rec);
+          if (clean) out[m][String(tk).toUpperCase()] = clean;
+        }
+      }
+    }
+  } catch {
+    // Ignore malformed localStorage payload.
+  }
+  appState.localNotes = out;
+}
+
+function saveLocalNotes() {
+  try {
+    localStorage.setItem(LOCAL_NOTES_KEY, JSON.stringify(appState.localNotes));
+  } catch {
+    // Ignore storage quota errors in restricted browsing modes.
+  }
+}
+
+function getNoteRecord(ticker, market = appState.market) {
+  if (!ticker) return null;
+  return appState.localNotes[market]?.[String(ticker).toUpperCase()] || null;
+}
+
+function setNoteRecord(ticker, record, market = appState.market) {
+  const tkKey = String(ticker || "").toUpperCase();
+  if (!tkKey) return;
+  const clean = sanitizeNoteRecord(record);
+  if (clean) {
+    appState.localNotes[market][tkKey] = clean;
+  } else {
+    delete appState.localNotes[market][tkKey];
+  }
+  saveLocalNotes();
 }
 
 function getEffectiveHolding(item, market = appState.market, snapshot = appState.snapshots[market]) {
@@ -274,13 +338,22 @@ function updateHoldingsCounter() {
 
 function updateQuickFilterCounters(snapshot = appState.snapshots[appState.market]) {
   const items = Array.isArray(snapshot?.items) ? snapshot.items : [];
+  let starredCount = 0;
   let weeklyCount = 0;
   let changedCount = 0;
   for (const it of items) {
     const flags = it.flags || [];
+    if (getNoteRecord(it.ticker, appState.market)?.starred) starredCount += 1;
     if (flags.includes("FETCH_FAILED")) continue;
     if (flags.includes("WEEKLY_UPTREND")) weeklyCount += 1;
     if (it.state_changed) changedCount += 1;
+  }
+  const starEl = $("starred-count");
+  if (starEl) starEl.textContent = String(starredCount);
+  const starBtn = $("btn-starred-only");
+  if (starBtn) {
+    starBtn.classList.toggle("active", appState.starredOnly);
+    starBtn.setAttribute("aria-pressed", String(appState.starredOnly));
   }
   const wkEl = $("weekly-count");
   if (wkEl) wkEl.textContent = String(weeklyCount);
@@ -345,6 +418,7 @@ function getFilteredItems(snapshot) {
     if (appState.stateFilter !== "ALL" && item.state !== appState.stateFilter) return false;
     if (appState.sectorFilter !== "ALL" && item.sector !== appState.sectorFilter) return false;
     if (appState.riskFilter !== "ALL" && item.risk_group !== appState.riskFilter) return false;
+    if (appState.starredOnly && !getNoteRecord(item.ticker, appState.market)?.starred) return false;
     if (appState.weeklyOnly && ((item.flags || []).includes("FETCH_FAILED") || !(item.flags || []).includes("WEEKLY_UPTREND"))) return false;
     if (appState.changedOnly && ((item.flags || []).includes("FETCH_FAILED") || !item.state_changed)) return false;
     if (appState.holdingsOnly && !getEffectiveHolding(item, appState.market, snapshot)) return false;
@@ -581,7 +655,9 @@ function renderItems(snapshot) {
   const tableWrap = $("table-wrap");
 
   if (!items.length) {
-    if (appState.holdingsOnly) {
+    if (appState.starredOnly) {
+      banner.textContent = "当前市场尚未标星关注任何标的，点开任意股票详情页点击「☆ 关注」即可加入自选星标。";
+    } else if (appState.holdingsOnly) {
       banner.textContent = "当前筛选条件下没有匹配的本地持仓标的，可在详情弹窗录入成本价或关闭其他筛选。";
     } else if (appState.changedOnly) {
       banner.textContent = "当前筛选条件下今日暂无新触发状态切换的标的，可取消「今日新触发」查看全部存量信号。";
@@ -608,6 +684,20 @@ function renderItems(snapshot) {
         const reasons = (item.reasons || []).slice(0, 2);
         const metaLine = formatMarketMetaSummary(item, currency);
         const holding = getEffectiveHolding(item, appState.market, snapshot);
+        const noteRec = getNoteRecord(item.ticker, appState.market);
+        const starTag = noteRec?.starred ? '<span class="star-badge" title="已标星重点关注">★</span>' : "";
+        const priceNum = _toFiniteOrNull(item.price_raw);
+        const targetHit =
+          Boolean(noteRec?.target_price) &&
+          !(item.flags || []).includes("FETCH_FAILED") &&
+          priceNum !== null &&
+          priceNum <= noteRec.target_price;
+        const targetTag = noteRec?.target_price
+          ? `<span class="${targetHit ? "target-hit-pill" : "target-pill"}" title="浏览器本地目标关注价">${targetHit ? "已到目标 " : "目标 "}${fmtNum(noteRec.target_price, 2)}</span>`
+          : "";
+        const noteLineHtml = noteRec?.note
+          ? `<div class="card-note-preview" title="${escapeHtml(noteRec.note)}">📝 ${escapeHtml(noteRec.note)}</div>`
+          : "";
         const holdingTag = holding
           ? `<span class="holding-pill ${chgClass(holding.unrealized_pnl_pct)}">持仓 ${fmtPct(holding.unrealized_pnl_pct)}</span>`
           : "";
@@ -624,10 +714,12 @@ function renderItems(snapshot) {
           <div class="card-head">
             <div>
               <div class="card-ticker-row">
+                ${starTag}
                 <span class="card-ticker">${escapeHtml(item.ticker)}</span>
                 <span class="card-name">${escapeHtml(item.name)}</span>
                 ${item.state_changed ? '<span class="new-badge">新触发</span>' : ""}
                 ${holdingTag}
+                ${targetTag}
               </div>
               <div class="card-tags">
                 <span class="mini-tag">${escapeHtml(item.sector)}</span>
@@ -663,6 +755,7 @@ function renderItems(snapshot) {
               ${metaLine ? `<span class="meta-chip">${escapeHtml(metaLine)}</span>` : ""}
             </div>
             <div class="bt-chip">${escapeHtml(formatBacktestChip(item))}</div>
+            ${noteLineHtml}
           </div>
         </article>`;
       })
@@ -697,6 +790,8 @@ function renderItems(snapshot) {
             const n20 = btAll?.evaluated_20d;
             const wrText = wr !== null && wr !== undefined && n20 ? `${fmtNum(wr, 0)}% (${n20})` : "-";
             const holding = getEffectiveHolding(item, appState.market, snapshot);
+            const noteRec = getNoteRecord(item.ticker, appState.market);
+            const starBadge = noteRec?.starred ? '<span class="star-badge">★</span> ' : "";
             const holdBadge = holding
               ? ` <span class="holding-pill ${chgClass(holding.unrealized_pnl_pct)}">持仓 ${fmtPct(holding.unrealized_pnl_pct)}</span>`
               : "";
@@ -707,7 +802,7 @@ function renderItems(snapshot) {
               ? ' <span class="flag-chip flag-positive">周线多头</span>'
               : "";
             return `<tr data-ticker="${escapeHtml(item.ticker)}">
-              <td><strong>${escapeHtml(item.ticker)}</strong> <span class="card-name">${escapeHtml(item.name)}</span>${holdBadge}${stopBadge}</td>
+              <td>${starBadge}<strong>${escapeHtml(item.ticker)}</strong> <span class="card-name">${escapeHtml(item.name)}</span>${holdBadge}${stopBadge}</td>
               <td>${escapeHtml(item.sector)}</td>
               <td><span class="state-badge state-${item.state}">${st.label}</span> ${item.state_changed ? '<span class="new-badge">新</span>' : ""}${wkBadge}</td>
               <td><strong>${fmtNum(item.price_raw, 2)}</strong></td>
@@ -771,6 +866,37 @@ function populateHoldingEditor(item, snapshot) {
   summary.textContent = parts.join(" · ");
 }
 
+function populateNoteEditor(item, snapshot) {
+  const currency = snapshot?.currency || "";
+  const rec = getNoteRecord(item?.ticker, appState.market);
+  const starred = Boolean(rec?.starred);
+  const starBtn = $("btn-toggle-star");
+  if (starBtn) {
+    starBtn.classList.toggle("active", starred);
+    starBtn.setAttribute("aria-pressed", String(starred));
+    starBtn.textContent = starred ? "★ 已关注" : "☆ 关注";
+  }
+  $("note-target-price").value = rec?.target_price != null ? String(rec.target_price) : "";
+  $("note-text").value = rec?.note || "";
+
+  const summary = $("note-live-summary");
+  if (!rec || (rec.target_price === null && !rec.note)) {
+    summary.className = "holding-live-summary";
+    summary.textContent = starred ? "已加入星标关注（可补充目标关注价与复盘备忘）" : "未设置目标价或笔记";
+    return;
+  }
+  const parts = [];
+  let hit = false;
+  if (rec.target_price !== null) {
+    const p = _toFiniteOrNull(item?.price_raw);
+    hit = p !== null && p <= rec.target_price;
+    parts.push(`目标价 ${fmtNum(rec.target_price, 2)} ${currency}${hit ? " (已触达)" : ""}`);
+  }
+  if (rec.note) parts.push("已记录备忘");
+  summary.className = `holding-live-summary ${hit ? "chg-pos" : ""}`;
+  summary.textContent = parts.join(" · ");
+}
+
 async function openDetailModal(ticker) {
   const snapshot = appState.snapshots[appState.market];
   if (!snapshot) return;
@@ -813,8 +939,9 @@ async function openDetailModal(ticker) {
   // Backtest
   renderBacktestPanel(item.backtest);
 
-  // Local holding editor + Metrics
+  // Local holding & note editors + Metrics
   populateHoldingEditor(item, snapshot);
+  populateNoteEditor(item, snapshot);
   renderMetricsPanel(item, currency, snapshot);
 
   // Open modal then load chart (always reset scroll to top)
@@ -975,11 +1102,120 @@ function showChartFallback(msg) {
 }
 
 function destroyActiveChart() {
+  for (const sub of appState.activeSubCharts || []) {
+    try {
+      sub.chart.remove();
+    } catch {
+      // Ignore already-removed sub-charts.
+    }
+  }
+  appState.activeSubCharts = [];
   if (appState.activeChart) {
     appState.activeChart.remove();
     appState.activeChart = null;
     appState.activeChartSeries = {};
   }
+  $("macd-pane")?.classList.add("hidden");
+  $("rs-pane")?.classList.add("hidden");
+}
+
+function _computeMacd(bars) {
+  const closes = bars.map((b) => _toFiniteOrNull(b.close));
+  const ema = (vals, period) => {
+    const out = new Array(vals.length).fill(null);
+    const k = 2 / (period + 1);
+    let seedSum = 0;
+    let seedCnt = 0;
+    let prev = null;
+    for (let i = 0; i < vals.length; i++) {
+      const v = vals[i];
+      if (v === null) continue;
+      if (prev === null) {
+        seedSum += v;
+        seedCnt += 1;
+        if (seedCnt === period) {
+          prev = seedSum / period;
+          out[i] = prev;
+        }
+      } else {
+        prev = v * k + prev * (1 - k);
+        out[i] = prev;
+      }
+    }
+    return out;
+  };
+
+  const ema12 = ema(closes, 12);
+  const ema26 = ema(closes, 26);
+  const dif = bars.map((_, i) =>
+    ema12[i] !== null && ema26[i] !== null ? ema12[i] - ema26[i] : null
+  );
+  const dea = ema(dif, 9);
+  const byTime = new Map();
+  const difData = [];
+  const deaData = [];
+  const histData = [];
+  for (let i = 0; i < bars.length; i++) {
+    const t = bars[i].time;
+    const d = dif[i];
+    const e = dea[i];
+    const h = d !== null && e !== null ? (d - e) * 2 : null;
+    // Emit Lightweight Charts whitespace { time } on warmup bars so sub-pane logical
+    // indices match the primary candlestick chart 1:1 with zero horizontal offset.
+    difData.push(d !== null ? { time: t, value: Number(d.toFixed(4)) } : { time: t });
+    deaData.push(e !== null ? { time: t, value: Number(e.toFixed(4)) } : { time: t });
+    histData.push(
+      h !== null
+        ? {
+            time: t,
+            value: Number(h.toFixed(4)),
+            color: h >= 0 ? "rgba(16, 185, 129, 0.55)" : "rgba(244, 63, 94, 0.55)",
+          }
+        : { time: t }
+    );
+    byTime.set(t, { dif: d, dea: e, hist: h });
+  }
+  return { difData, deaData, histData, byTime };
+}
+
+function _computeRsSeries(bars) {
+  const rsVals = bars.map((b) => _toFiniteOrNull(b.rs));
+  const rsData = [];
+  const rsMa20Data = [];
+  const byTime = new Map();
+  let sum = 0;
+  let validCnt = 0;
+  let hasValidRs = false;
+  let hasValidRsMa20 = false;
+  for (let i = 0; i < bars.length; i++) {
+    const t = bars[i].time;
+    const v = rsVals[i];
+    if (v !== null) {
+      sum += v;
+      validCnt += 1;
+      hasValidRs = true;
+      rsData.push({ time: t, value: Number(v.toFixed(3)) });
+    } else {
+      rsData.push({ time: t });
+    }
+    if (i >= 20) {
+      const old = rsVals[i - 20];
+      if (old !== null) {
+        sum -= old;
+        validCnt -= 1;
+      }
+    }
+    // Allow up to 2 benchmark holiday gaps in a 20-bar window so RS_MA20 stays continuous.
+    const ma20 = i + 1 >= 20 && validCnt >= 18 ? Number((sum / validCnt).toFixed(3)) : null;
+    if (ma20 !== null) {
+      hasValidRsMa20 = true;
+      rsMa20Data.push({ time: t, value: ma20 });
+    } else {
+      rsMa20Data.push({ time: t });
+    }
+    byTime.set(t, { rs: v, rsMa20: ma20 });
+  }
+  return { rsData, rsMa20Data, byTime, hasValidRs, hasValidRsMa20 };
 }
 
 function _isoWeekKey(dateStr) {
@@ -1037,6 +1273,7 @@ function resampleBars(dailyBars, timeframe) {
         low: b.low,
         close: b.close,
         volume: b.volume || 0,
+        rs: _toFiniteOrNull(b.rs),
         dates: [b.time],
       };
       groups.set(k, g);
@@ -1046,6 +1283,8 @@ function resampleBars(dailyBars, timeframe) {
       g.low = Math.min(g.low, b.low);
       g.close = b.close;
       g.volume += b.volume || 0;
+      const curRs = _toFiniteOrNull(b.rs);
+      if (curRs !== null) g.rs = curRs;
       g.dates.push(b.time);
     }
   }
@@ -1063,6 +1302,7 @@ function resampleBars(dailyBars, timeframe) {
       low: Number(g.low.toFixed(4)),
       close: Number(g.close.toFixed(4)),
       volume: Math.round(g.volume),
+      rs: g.rs,
     });
   }
 
@@ -1125,6 +1365,7 @@ function renderDetailChart(item, dailyBars, options = {}) {
     },
     rightPriceScale: {
       borderColor: isLight ? "#cbd5e1" : "#2b3b59",
+      minimumWidth: 68,
       scaleMargins: { top: 0.08, bottom: 0.22 },
     },
     timeScale: {
@@ -1309,7 +1550,7 @@ function renderDetailChart(item, dailyBars, options = {}) {
     activeHoldingLines = [];
     if (!$("chk-holding-lines").checked) return;
     const holding = getEffectiveHolding(item, appState.market, snapshot);
-    if (!holding) return;
+    const noteRec = getNoteRecord(item.ticker, appState.market);
 
     const addLine = (rawPrice, title, color, lineStyle) => {
       if (rawPrice === null || rawPrice === undefined || !Number.isFinite(rawPrice) || rawPrice <= 0) {
@@ -1326,12 +1567,17 @@ function renderDetailChart(item, dailyBars, options = {}) {
       activeHoldingLines.push(pl);
     };
 
-    addLine(holding.avg_cost, `成本 ${fmtNum(holding.avg_cost, 2)}`, "#38bdf8", 2);
-    if (holding.custom_stop !== null) {
-      addLine(holding.custom_stop, `止损 ${fmtNum(holding.custom_stop, 2)}`, "#f43f5e", 0);
+    if (holding) {
+      addLine(holding.avg_cost, `成本 ${fmtNum(holding.avg_cost, 2)}`, "#38bdf8", 2);
+      if (holding.custom_stop !== null) {
+        addLine(holding.custom_stop, `止损 ${fmtNum(holding.custom_stop, 2)}`, "#f43f5e", 0);
+      }
+      if (holding.atr_stop !== null && holding.atr_stop > 0) {
+        addLine(holding.atr_stop, `ATR止损 ${fmtNum(holding.atr_stop, 2)}`, "#f59e0b", 1);
+      }
     }
-    if (holding.atr_stop !== null && holding.atr_stop > 0) {
-      addLine(holding.atr_stop, `ATR止损 ${fmtNum(holding.atr_stop, 2)}`, "#f59e0b", 1);
+    if (noteRec?.target_price && noteRec.target_price > 0) {
+      addLine(noteRec.target_price, `目标 ${fmtNum(noteRec.target_price, 2)}`, "#a855f7", 2);
     }
   };
   syncHoldingPriceLines();
@@ -1412,6 +1658,142 @@ function renderDetailChart(item, dailyBars, options = {}) {
       .join("");
   };
 
+  // Optional synchronized MACD & RS sub-panes (default OFF for uncluttered primary chart).
+  const showMacd = Boolean($("chk-macd")?.checked);
+  const showRs = Boolean($("chk-rs")?.checked);
+  const subChartEntries = [];
+  const makeSubChartOptions = (el) => ({
+    width: el.clientWidth,
+    height: el.clientHeight,
+    layout: {
+      background: { type: "solid", color: isLight ? "#f8fafd" : "#182235" },
+      textColor: isLight ? "#334155" : "#93a4be",
+    },
+    grid: {
+      vertLines: { color: isLight ? "#e2e8f0" : "#223049" },
+      horzLines: { color: isLight ? "#e2e8f0" : "#223049" },
+    },
+    rightPriceScale: {
+      borderColor: isLight ? "#cbd5e1" : "#2b3b59",
+      minimumWidth: 68,
+    },
+    timeScale: {
+      borderColor: isLight ? "#cbd5e1" : "#2b3b59",
+      timeVisible: false,
+      rightOffset: 5,
+    },
+    crosshair: {
+      mode: 0,
+      vertLine: {
+        color: isLight ? "rgba(71, 85, 105, 0.42)" : "rgba(148, 163, 184, 0.36)",
+        width: 1,
+        style: 2,
+        labelVisible: false,
+      },
+      horzLine: {
+        color: isLight ? "rgba(71, 85, 105, 0.3)" : "rgba(148, 163, 184, 0.25)",
+        width: 1,
+        style: 2,
+        labelBackgroundColor: isLight ? "#334155" : "#25334d",
+      },
+    },
+  });
+
+  let macdModel = null;
+  if (showMacd) {
+    $("macd-pane").classList.remove("hidden");
+    const mcEl = $("macd-container");
+    macdModel = _computeMacd(bars);
+    const macdChart = window.LightweightCharts.createChart(mcEl, makeSubChartOptions(mcEl));
+    const histS = macdChart.addHistogramSeries({
+      priceLineVisible: false,
+      lastValueVisible: false,
+    });
+    histS.setData(macdModel.histData);
+    const difS = macdChart.addLineSeries({
+      color: "#38bdf8",
+      lineWidth: 1.5,
+      priceLineVisible: false,
+      lastValueVisible: false,
+      crosshairMarkerVisible: false,
+    });
+    difS.setData(macdModel.difData);
+    const deaS = macdChart.addLineSeries({
+      color: "#f59e0b",
+      lineWidth: 1.4,
+      priceLineVisible: false,
+      lastValueVisible: false,
+      crosshairMarkerVisible: false,
+    });
+    deaS.setData(macdModel.deaData);
+    subChartEntries.push({ chart: macdChart, el: mcEl });
+  } else {
+    $("macd-pane").classList.add("hidden");
+  }
+
+  let rsModel = null;
+  const benchName = snapshot?.primary_benchmark || "基准指数";
+  if (showRs) {
+    $("rs-pane").classList.remove("hidden");
+    const rsEl = $("rs-container");
+    rsModel = _computeRsSeries(bars);
+    if (rsModel.hasValidRs) {
+      rsEl.classList.remove("hidden");
+      const rsChart = window.LightweightCharts.createChart(rsEl, makeSubChartOptions(rsEl));
+      const rsLineS = rsChart.addLineSeries({
+        color: "#06b6d4",
+        lineWidth: 1.7,
+        priceLineVisible: false,
+        lastValueVisible: true,
+        crosshairMarkerVisible: false,
+      });
+      rsLineS.setData(rsModel.rsData);
+      if (rsModel.hasValidRsMa20) {
+        const rsMaS = rsChart.addLineSeries({
+          color: "#f59e0b",
+          lineWidth: 1.3,
+          priceLineVisible: false,
+          lastValueVisible: false,
+          crosshairMarkerVisible: false,
+        });
+        rsMaS.setData(rsModel.rsMa20Data);
+      }
+      subChartEntries.push({ chart: rsChart, el: rsEl });
+    } else {
+      rsEl.classList.add("hidden");
+      $("rs-legend").textContent = `RS 相对强弱曲线 (vs ${benchName})：当前历史图表暂未包含 RS 序列，重新扫描后自动展示`;
+    }
+  } else {
+    $("rs-pane").classList.add("hidden");
+  }
+  appState.activeSubCharts = subChartEntries;
+
+  const updateSubLegends = (barTime) => {
+    if (macdModel) {
+      const mv = macdModel.byTime.get(barTime);
+      if (mv && mv.dif !== null) {
+        const hCls = chgClass(mv.hist);
+        $("macd-legend").innerHTML =
+          `<strong>MACD(12,26,9)</strong> &nbsp; <span style="color:#38bdf8">DIF ${fmtNum(mv.dif, 3)}</span> &nbsp; <span style="color:#f59e0b">DEA ${fmtNum(mv.dea, 3)}</span> &nbsp; <span class="${hCls}">柱 ${fmtSignedNum(mv.hist, 3)}</span>`;
+      } else {
+        $("macd-legend").textContent = "MACD(12,26,9) 数据预热中";
+      }
+    }
+    if (rsModel && rsModel.hasValidRs) {
+      const rv = rsModel.byTime.get(barTime);
+      if (rv && rv.rs !== null) {
+        const maPart =
+          rv.rsMa20 !== null
+            ? ` &nbsp; <span style="color:#f59e0b">RS_MA20 ${fmtNum(rv.rsMa20, 2)}</span> (${rv.rs >= rv.rsMa20 ? '<span class="chg-pos">强于均线</span>' : '<span class="chg-neg">弱于均线</span>'})`
+            : "";
+        $("rs-legend").innerHTML =
+          `<strong>RS 相对强弱 (vs ${escapeHtml(benchName)}，起点=100)</strong> &nbsp; <span style="color:#06b6d4">RS ${fmtNum(rv.rs, 2)}</span>${maPart}`;
+      } else {
+        $("rs-legend").textContent = `RS 相对强弱 (vs ${benchName})：该交易日基准缺失`;
+      }
+    }
+  };
+
   const tfLabel = { daily: "日线", weekly: "周线", monthly: "月线" }[appState.chartTimeframe] || "日线";
   let hoveredEntry =
     (pinnedMarkerTime && barMap.get(pinnedMarkerTime)) || barMap.get(bars[bars.length - 1].time);
@@ -1443,22 +1825,51 @@ function renderDetailChart(item, dailyBars, options = {}) {
     $("chart-legend").innerHTML =
       `<div class="legend-ohlc-row"><strong>[${tfLabel}] ${escapeHtml(bar.time)}</strong> &nbsp; 开 ${fmtNum(bar.open, 2)} 高 ${fmtNum(bar.high, 2)} 低 ${fmtNum(bar.low, 2)} 收 <strong>${fmtNum(bar.close, 2)}</strong>${chgHtml}${volHtml}</div>${maHtml}`;
     renderMarkerBanner(bar.time, force);
+    updateSubLegends(bar.time);
   };
   updateLegend(hoveredEntry, true);
 
-  chart.subscribeCrosshairMove((param) => {
-    if (!param || !param.time) {
-      updateLegend(barMap.get(bars[bars.length - 1].time));
-      return;
-    }
-    const entry = barMap.get(String(param.time));
-    if (entry) updateLegend(entry);
-  });
+  const allCharts = [chart, ...subChartEntries.map((s) => s.chart)];
+  let syncingRange = false;
+  for (const c of allCharts) {
+    c.timeScale().subscribeVisibleLogicalRangeChange((range) => {
+      if (syncingRange || !range) return;
+      syncingRange = true;
+      for (const other of allCharts) {
+        if (other !== c) {
+          try {
+            other.timeScale().setVisibleLogicalRange(range);
+          } catch {
+            // Ignore transient range mismatch on sparse series.
+          }
+        }
+      }
+      syncingRange = false;
+    });
+    c.subscribeCrosshairMove((param) => {
+      if (!param || !param.time) {
+        updateLegend(barMap.get(bars[bars.length - 1].time));
+        return;
+      }
+      const entry = barMap.get(String(param.time));
+      if (entry) updateLegend(entry);
+    });
+  }
 
   if (options.preserveLogicalRange) {
     chart.timeScale().setVisibleLogicalRange(options.preserveLogicalRange);
   } else {
     applyChartVisibleRange(chart, candleData.length);
+  }
+  const initRange = chart.timeScale().getVisibleLogicalRange();
+  if (initRange) {
+    for (const s of subChartEntries) {
+      try {
+        s.chart.timeScale().setVisibleLogicalRange(initRange);
+      } catch {
+        // Ignore sparse initial range.
+      }
+    }
   }
   appState.activeChart = chart;
   appState.activeChartSeries = {
@@ -1501,7 +1912,8 @@ function closeDetailModal() {
 
 function renderHoldingsManagerList() {
   const container = $("holdings-list");
-  const rows = [];
+  const holdingRows = [];
+  const noteRows = [];
   for (const m of ["us", "hk"]) {
     const snap = appState.snapshots[m];
     const currency = snap?.currency || m.toUpperCase();
@@ -1509,33 +1921,73 @@ function renderHoldingsManagerList() {
     for (const [tk, rec] of Object.entries(appState.localHoldings[m] || {})) {
       const item = itemMap.get(tk);
       const eff = item ? getEffectiveHolding(item, m, snap) : null;
-      rows.push({ market: m, ticker: tk, name: item?.name || tk, currency, rec, eff });
+      holdingRows.push({ market: m, ticker: tk, name: item?.name || tk, currency, rec, eff });
+    }
+    for (const [tk, rec] of Object.entries(appState.localNotes[m] || {})) {
+      const item = itemMap.get(tk);
+      noteRows.push({ market: m, ticker: tk, name: item?.name || tk, currency, rec, item });
     }
   }
-  if (!rows.length) {
-    container.innerHTML = `<div class="status-banner">尚未录入任何本地持仓。点击任意股票卡片后，在详情页即可录入成本与自定义止损并自动画线。</div>`;
+  if (!holdingRows.length && !noteRows.length) {
+    container.innerHTML = `<div class="status-banner">尚未录入任何本地持仓、星标关注或复盘笔记。点击任意股票卡片后，在详情页即可维护并自动在 K 线画线。</div>`;
     return;
   }
-  container.innerHTML = rows
-    .map((r) => {
-      const pnlHtml = r.eff?.unrealized_pnl_pct != null
-        ? `<span class="chg-val ${chgClass(r.eff.unrealized_pnl_pct)}">${fmtPct(r.eff.unrealized_pnl_pct)}</span>`
-        : "";
-      const stopTxt = r.rec.custom_stop ? ` · 止损 ${fmtNum(r.rec.custom_stop, 2)}` : "";
-      const sharesTxt = r.rec.shares ? ` · ${r.rec.shares}股` : "";
-      return `<div class="holding-row-item" data-market="${r.market}" data-ticker="${escapeHtml(r.ticker)}">
-        <div>
-          <strong>[${r.market.toUpperCase()}] ${escapeHtml(r.ticker)}</strong>
-          <span class="card-name">${escapeHtml(r.name)}</span>
-          <div class="hint-text">成本 ${fmtNum(r.rec.avg_cost, 2)} ${escapeHtml(r.currency)}${sharesTxt}${stopTxt}</div>
-        </div>
-        <div class="holding-row-right">
-          ${pnlHtml}
-          <button type="button" class="icon-btn holding-jump-btn" data-market="${r.market}" data-ticker="${escapeHtml(r.ticker)}">看图</button>
-        </div>
-      </div>`;
-    })
-    .join("");
+
+  const sections = [];
+  if (holdingRows.length) {
+    sections.push(
+      `<div class="local-mgr-heading">我的持仓 (${holdingRows.length})</div>` +
+        holdingRows
+          .map((r) => {
+            const pnlHtml =
+              r.eff?.unrealized_pnl_pct != null
+                ? `<span class="chg-val ${chgClass(r.eff.unrealized_pnl_pct)}">${fmtPct(r.eff.unrealized_pnl_pct)}</span>`
+                : "";
+            const stopTxt = r.rec.custom_stop ? ` · 止损 ${fmtNum(r.rec.custom_stop, 2)}` : "";
+            const sharesTxt = r.rec.shares ? ` · ${r.rec.shares}股` : "";
+            return `<div class="holding-row-item" data-market="${r.market}" data-ticker="${escapeHtml(r.ticker)}">
+              <div>
+                <strong>[${r.market.toUpperCase()}] ${escapeHtml(r.ticker)}</strong>
+                <span class="card-name">${escapeHtml(r.name)}</span>
+                <div class="hint-text">成本 ${fmtNum(r.rec.avg_cost, 2)} ${escapeHtml(r.currency)}${sharesTxt}${stopTxt}</div>
+              </div>
+              <div class="holding-row-right">
+                ${pnlHtml}
+                <button type="button" class="icon-btn holding-jump-btn" data-market="${r.market}" data-ticker="${escapeHtml(r.ticker)}">看图</button>
+              </div>
+            </div>`;
+          })
+          .join("")
+    );
+  }
+
+  if (noteRows.length) {
+    sections.push(
+      `<div class="local-mgr-heading">星标关注与复盘笔记 (${noteRows.length})</div>` +
+        noteRows
+          .map((r) => {
+            const starHtml = r.rec.starred ? '<span class="star-badge">★</span> ' : "";
+            const tpTxt = r.rec.target_price
+              ? `目标关注价 ${fmtNum(r.rec.target_price, 2)} ${escapeHtml(r.currency)}`
+              : "";
+            const noteTxt = r.rec.note ? `📝 ${escapeHtml(r.rec.note)}` : "";
+            const metaLine = [tpTxt, noteTxt].filter(Boolean).join(" · ") || "已标星重点关注";
+            return `<div class="holding-row-item" data-market="${r.market}" data-ticker="${escapeHtml(r.ticker)}">
+              <div>
+                ${starHtml}<strong>[${r.market.toUpperCase()}] ${escapeHtml(r.ticker)}</strong>
+                <span class="card-name">${escapeHtml(r.name)}</span>
+                <div class="hint-text">${metaLine}</div>
+              </div>
+              <div class="holding-row-right">
+                <button type="button" class="icon-btn holding-jump-btn" data-market="${r.market}" data-ticker="${escapeHtml(r.ticker)}">看图</button>
+              </div>
+            </div>`;
+          })
+          .join("")
+    );
+  }
+
+  container.innerHTML = sections.join("");
 }
 
 function showHoldingsIoStatus(msg, isError = false) {
@@ -1546,7 +1998,7 @@ function showHoldingsIoStatus(msg, isError = false) {
 }
 
 function _toFiniteOrNull(v) {
-  if (v === null || v === undefined || typeof v === "boolean") return null;
+  if (v === null || v === undefined || v === "" || typeof v === "boolean") return null;
   const n = Number(v);
   return Number.isFinite(n) ? n : null;
 }
@@ -1907,6 +2359,12 @@ function bindEvents() {
     renderItems(appState.snapshots[appState.market]);
   });
 
+  $("btn-starred-only").addEventListener("click", () => {
+    appState.starredOnly = !appState.starredOnly;
+    updateQuickFilterCounters(appState.snapshots[appState.market]);
+    renderItems(appState.snapshots[appState.market]);
+  });
+
   $("btn-weekly-only").addEventListener("click", () => {
     appState.weeklyOnly = !appState.weeklyOnly;
     updateQuickFilterCounters(appState.snapshots[appState.market]);
@@ -1949,6 +2407,7 @@ function bindEvents() {
       closePoolAuditModal();
       appState.stateFilter = "ALL";
       appState.riskFilter = "ALL";
+      appState.starredOnly = false;
       appState.weeklyOnly = false;
       appState.changedOnly = false;
       appState.holdingsOnly = false;
@@ -2010,7 +2469,12 @@ function bindEvents() {
 
   $("btn-export-holdings").addEventListener("click", () => {
     const payload = JSON.stringify(
-      { version: 1, exported_at: new Date().toISOString(), holdings: appState.localHoldings },
+      {
+        version: 2,
+        exported_at: new Date().toISOString(),
+        holdings: appState.localHoldings,
+        notes: appState.localNotes,
+      },
       null,
       2
     );
@@ -2018,12 +2482,12 @@ function bindEvents() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `stock-swing-radar-holdings-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `stock-swing-radar-backup-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(a);
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    showHoldingsIoStatus("已导出本地持仓 JSON 备份文件。");
+    showHoldingsIoStatus("已导出本地持仓与复盘笔记 JSON 备份文件。");
   });
 
   $("btn-import-holdings").addEventListener("click", () => {
@@ -2036,53 +2500,156 @@ function bindEvents() {
     if (!file) return;
     try {
       const parsed = JSON.parse(await file.text());
-      const src = parsed?.holdings && typeof parsed.holdings === "object" ? parsed.holdings : parsed;
-      const merged = { us: { ...appState.localHoldings.us }, hk: { ...appState.localHoldings.hk } };
-      let imported = 0;
+      if (!_isPlainObject(parsed)) {
+        showHoldingsIoStatus("导入失败：JSON 根节点必须为对象。", true);
+        return;
+      }
+      const srcHoldings = _isPlainObject(parsed.holdings) ? parsed.holdings : parsed;
+      const srcNotes = _isPlainObject(parsed.notes) ? parsed.notes : null;
+      const mergedHoldings = {
+        us: { ...appState.localHoldings.us },
+        hk: { ...appState.localHoldings.hk },
+      };
+      const mergedNotes = {
+        us: { ...appState.localNotes.us },
+        hk: { ...appState.localNotes.hk },
+      };
+      let importedHoldings = 0;
+      let importedNotes = 0;
       for (const m of ["us", "hk"]) {
-        if (!src?.[m] || typeof src[m] !== "object") continue;
-        for (const [tk, rec] of Object.entries(src[m])) {
-          const clean = sanitizeHoldingRecord(rec);
-          if (clean) {
-            merged[m][String(tk).toUpperCase()] = clean;
-            imported += 1;
+        if (_isPlainObject(srcHoldings?.[m])) {
+          for (const [tk, rec] of Object.entries(srcHoldings[m])) {
+            const clean = sanitizeHoldingRecord(rec);
+            if (clean) {
+              mergedHoldings[m][String(tk).toUpperCase()] = clean;
+              importedHoldings += 1;
+            }
+          }
+        }
+        if (_isPlainObject(srcNotes?.[m])) {
+          for (const [tk, rec] of Object.entries(srcNotes[m])) {
+            const clean = sanitizeNoteRecord(rec);
+            if (clean) {
+              mergedNotes[m][String(tk).toUpperCase()] = clean;
+              importedNotes += 1;
+            }
           }
         }
       }
-      if (!imported) {
-        showHoldingsIoStatus("未在文件中找到有效的持仓记录（需包含 us/hk 下大于 0 的 avg_cost）。", true);
+      if (!importedHoldings && !importedNotes) {
+        showHoldingsIoStatus("未在文件中找到有效的持仓或笔记记录。", true);
         return;
       }
-      appState.localHoldings = merged;
+      appState.localHoldings = mergedHoldings;
+      appState.localNotes = mergedNotes;
       saveLocalHoldings();
+      saveLocalNotes();
       renderHoldingsManagerList();
+      updateQuickFilterCounters(appState.snapshots[appState.market]);
       updateHoldingsCounter();
       renderItems(appState.snapshots[appState.market]);
       if (appState.activeItem) {
         const snap = appState.snapshots[appState.market];
         populateHoldingEditor(appState.activeItem, snap);
+        populateNoteEditor(appState.activeItem, snap);
         renderMetricsPanel(appState.activeItem, snap?.currency || "", snap);
         appState.activeChartSeries.syncHoldingPriceLines?.();
       }
-      showHoldingsIoStatus(`成功导入 ${imported} 条持仓记录。`);
+      showHoldingsIoStatus(`成功导入 ${importedHoldings} 条持仓与 ${importedNotes} 条星标/笔记记录。`);
     } catch (err) {
       showHoldingsIoStatus(`导入失败：${err.message}`, true);
     }
   });
 
   $("btn-clear-all-holdings").addEventListener("click", () => {
+    const hasAny =
+      Object.keys(appState.localHoldings.us || {}).length +
+        Object.keys(appState.localHoldings.hk || {}).length +
+        Object.keys(appState.localNotes.us || {}).length +
+        Object.keys(appState.localNotes.hk || {}).length >
+      0;
+    if (
+      hasAny &&
+      !window.confirm(
+        "确定要清空浏览器中保存的全部本地持仓、星标关注、目标关注价和复盘笔记吗？此操作不可撤销（建议先导出 JSON 备份）。"
+      )
+    ) {
+      return;
+    }
     appState.localHoldings = { us: {}, hk: {} };
+    appState.localNotes = { us: {}, hk: {} };
     saveLocalHoldings();
+    saveLocalNotes();
     renderHoldingsManagerList();
+    updateQuickFilterCounters(appState.snapshots[appState.market]);
     updateHoldingsCounter();
     renderItems(appState.snapshots[appState.market]);
     if (appState.activeItem) {
       const snap = appState.snapshots[appState.market];
       populateHoldingEditor(appState.activeItem, snap);
+      populateNoteEditor(appState.activeItem, snap);
       renderMetricsPanel(appState.activeItem, snap?.currency || "", snap);
       appState.activeChartSeries.syncHoldingPriceLines?.();
     }
-    showHoldingsIoStatus("已清空全部浏览器本地持仓。");
+    showHoldingsIoStatus("已清空全部浏览器本地持仓与复盘笔记。");
+  });
+
+  $("btn-toggle-star").addEventListener("click", () => {
+    const item = appState.activeItem;
+    const snap = appState.snapshots[appState.market];
+    if (!item || !snap) return;
+    const cur = getNoteRecord(item.ticker, appState.market) || {
+      starred: false,
+      target_price: null,
+      note: "",
+    };
+    setNoteRecord(item.ticker, { ...cur, starred: !cur.starred }, appState.market);
+    populateNoteEditor(item, snap);
+    updateQuickFilterCounters(snap);
+    renderItems(snap);
+  });
+
+  $("btn-save-note").addEventListener("click", () => {
+    const item = appState.activeItem;
+    const snap = appState.snapshots[appState.market];
+    if (!item || !snap) return;
+    const rawTp = $("note-target-price").value;
+    if (rawTp !== "" && (!Number.isFinite(Number(rawTp)) || Number(rawTp) <= 0)) {
+      const summary = $("note-live-summary");
+      summary.className = "holding-live-summary chg-neg";
+      summary.textContent = "目标关注价须大于 0（留空则不画线）";
+      return;
+    }
+    const cur = getNoteRecord(item.ticker, appState.market);
+    setNoteRecord(
+      item.ticker,
+      {
+        starred: Boolean(cur?.starred),
+        target_price: rawTp === "" ? null : Number(rawTp),
+        note: $("note-text").value,
+      },
+      appState.market
+    );
+    populateNoteEditor(item, snap);
+    updateQuickFilterCounters(snap);
+    renderItems(snap);
+    appState.activeChartSeries.syncHoldingPriceLines?.();
+  });
+
+  $("btn-clear-note").addEventListener("click", () => {
+    const item = appState.activeItem;
+    const snap = appState.snapshots[appState.market];
+    if (!item || !snap) return;
+    const cur = getNoteRecord(item.ticker, appState.market);
+    setNoteRecord(
+      item.ticker,
+      { starred: Boolean(cur?.starred), target_price: null, note: "" },
+      appState.market
+    );
+    populateNoteEditor(item, snap);
+    updateQuickFilterCounters(snap);
+    renderItems(snap);
+    appState.activeChartSeries.syncHoldingPriceLines?.();
   });
 
   $("btn-save-holding").addEventListener("click", () => {
@@ -2253,6 +2820,41 @@ function bindEvents() {
     appState.activeChartSeries.syncHoldingPriceLines?.();
   });
 
+  const saveSubchartPrefs = () => {
+    try {
+      localStorage.setItem(
+        SUBCHART_PREFS_KEY,
+        JSON.stringify({
+          macd: Boolean($("chk-macd")?.checked),
+          rs: Boolean($("chk-rs")?.checked),
+        })
+      );
+    } catch {
+      // Ignore storage errors.
+    }
+  };
+  try {
+    const savedSub = JSON.parse(localStorage.getItem(SUBCHART_PREFS_KEY) || "{}");
+    if (typeof savedSub.macd === "boolean") $("chk-macd").checked = savedSub.macd;
+    if (typeof savedSub.rs === "boolean") $("chk-rs").checked = savedSub.rs;
+  } catch {
+    // Ignore malformed localStorage entries.
+  }
+
+  for (const subId of ["chk-macd", "chk-rs"]) {
+    $(subId).addEventListener("change", () => {
+      saveSubchartPrefs();
+      if (appState.activeItem && appState.activeChartData.length) {
+        const prevRange = appState.activeChart?.timeScale().getVisibleLogicalRange() || null;
+        const prevPinned = appState.activeChartSeries?.getPinnedTime?.() || null;
+        renderDetailChart(appState.activeItem, appState.activeChartData, {
+          preserveLogicalRange: prevRange,
+          preservePinnedTime: prevPinned,
+        });
+      }
+    });
+  }
+
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       if (!$("detail-modal").classList.contains("hidden")) {
@@ -2272,11 +2874,17 @@ function bindEvents() {
       const c = $("chart-container");
       appState.activeChart.applyOptions({ width: c.clientWidth, height: c.clientHeight });
     }
+    for (const sub of appState.activeSubCharts || []) {
+      if (sub.chart && sub.el && sub.el.clientWidth > 0) {
+        sub.chart.applyOptions({ width: sub.el.clientWidth, height: sub.el.clientHeight });
+      }
+    }
   });
 }
 
 async function init() {
   loadLocalHoldings();
+  loadLocalNotes();
   const savedTheme = localStorage.getItem("ssr_theme") || "dark";
   setTheme(savedTheme);
   bindEvents();

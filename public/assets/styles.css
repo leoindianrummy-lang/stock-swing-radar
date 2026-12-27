@@ -1586,6 +1586,124 @@ body {
   gap: 6px;
 }
 
+/* Sub-panes (MACD / RS Curve), Star & Personal Notes (v1.5.0) */
+.starred-filter-btn.active {
+  border-color: var(--c-tp-text);
+  background: var(--c-tp-bg);
+  color: var(--c-tp-text);
+}
+
+.starred-filter-btn.active .filter-count {
+  background: var(--c-tp-text);
+  color: var(--c-tp-badge-fg);
+}
+
+.star-badge {
+  color: var(--c-tp-text);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.star-toggle-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.star-toggle-btn:hover {
+  border-color: var(--c-tp-text);
+  color: var(--text);
+}
+
+.star-toggle-btn.active {
+  border-color: var(--c-tp-text);
+  background: var(--c-tp-bg);
+  color: var(--c-tp-text);
+}
+
+.target-pill,
+.target-hit-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.target-pill {
+  background: rgba(168, 85, 247, 0.12);
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  color: var(--c-watch);
+}
+
+.target-hit-pill {
+  background: var(--c-right-bg);
+  border: 1px solid var(--c-right);
+  color: var(--c-right);
+}
+
+.card-note-preview {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  background: var(--surface-elevated);
+  border-radius: 6px;
+  padding: 3px 7px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.subchart-pane {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+}
+
+.subchart-legend {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 4px;
+}
+
+.subchart-legend strong {
+  color: var(--text);
+}
+
+.subchart-container {
+  width: 100%;
+  height: 125px;
+}
+
+.note-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.note-text-field {
+  flex: 1;
+  min-width: 240px;
+}
+
+.note-text-input {
+  width: 100%;
+}
+
+.local-mgr-heading {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
 @media (max-width: 780px) {
   .app-shell { padding: 14px 12px 32px; }
   .regime-strip { grid-template-columns: 1fr; }
@@ -1593,7 +1711,9 @@ body {
   .holding-field { width: 100%; }
   .holding-input { width: 100%; }
   .holding-form-actions { margin-left: 0; width: 100%; }
+  .note-text-field { min-width: 100%; }
   .chart-container { height: 280px; }
+  .subchart-container { height: 105px; }
   .modal-backdrop { padding: 8px; }
   .modal-header { padding: 12px 14px; gap: 8px; }
   .modal-title { font-size: 16px; }

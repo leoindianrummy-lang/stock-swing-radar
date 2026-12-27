@@ -20,6 +20,7 @@ from core.indicators import (
     build_chart_series,
     compute_indicators,
     compute_relative_strength,
+    compute_rs_line,
     compute_weekly_trend,
     prepare_adjusted_ohlcv,
 )
@@ -687,6 +688,7 @@ def run_scan(
         earnings_date = adapter.extract_earnings_date(market_meta)
 
         rs_map = compute_relative_strength(ind_df["adj_close"], primary_bench_close)
+        rs_line = compute_rs_line(ind_df["adj_close"], primary_bench_close)
         weekly_info = compute_weekly_trend(ind_df)
 
         evaluation = evaluate_stock_signals(
@@ -718,7 +720,11 @@ def run_scan(
             weekly_ma20=weekly_info.get("weekly_ma20"),
         )
 
-        charts[stock.ticker] = build_chart_series(ind_df, chart_days=config.chart_days)
+        charts[stock.ticker] = build_chart_series(
+            ind_df,
+            chart_days=config.chart_days,
+            rs_line=rs_line,
+        )
 
         items.append(
             {

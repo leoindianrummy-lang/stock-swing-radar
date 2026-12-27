@@ -4,7 +4,7 @@
   "currency": "HKD",
   "primary_benchmark": "2800.HK",
   "holding_atr_stop_mult": 2.0,
-  "generated_at_utc": "2026-12-27T05:04:37Z",
+  "generated_at_utc": "2026-12-27T09:15:04Z",
   "as_of": "2026-12-24",
   "regime": "RISK_OFF",
   "benchmarks": [
@@ -34,9 +34,9 @@
       "sector": "创新药与CXO",
       "count": 4,
       "valid_count": 4,
-      "avg_rs_20_pct": 13.49,
-      "avg_rs_60_pct": 17.8,
-      "weekly_uptrend_count": 2,
+      "avg_rs_20_pct": 13.2,
+      "avg_rs_60_pct": 18.87,
+      "weekly_uptrend_count": 3,
       "actionable_buy_count": 0,
       "risk_exit_count": 0,
       "strength_tier": "STRONG"
@@ -158,34 +158,34 @@
     "min_samples": 3,
     "pool": {
       "left_buy": {
-        "signals_total": 105,
-        "evaluated_10d": 103,
-        "win_rate_10d_pct": 52.4,
-        "avg_return_10d_pct": 0.5,
-        "evaluated_20d": 101,
-        "win_rate_20d_pct": 64.4,
-        "avg_return_20d_pct": 1.66,
-        "avg_max_dd_20d_pct": -5.16
+        "signals_total": 107,
+        "evaluated_10d": 105,
+        "win_rate_10d_pct": 54.3,
+        "avg_return_10d_pct": 0.76,
+        "evaluated_20d": 103,
+        "win_rate_20d_pct": 66.0,
+        "avg_return_20d_pct": 1.98,
+        "avg_max_dd_20d_pct": -4.98
       },
       "right_buy": {
-        "signals_total": 43,
-        "evaluated_10d": 43,
-        "win_rate_10d_pct": 53.5,
-        "avg_return_10d_pct": 0.04,
-        "evaluated_20d": 43,
-        "win_rate_20d_pct": 60.5,
-        "avg_return_20d_pct": 3.4,
-        "avg_max_dd_20d_pct": -5.8
+        "signals_total": 44,
+        "evaluated_10d": 44,
+        "win_rate_10d_pct": 54.6,
+        "avg_return_10d_pct": 0.08,
+        "evaluated_20d": 44,
+        "win_rate_20d_pct": 59.1,
+        "avg_return_20d_pct": 3.21,
+        "avg_max_dd_20d_pct": -6.01
       },
       "all_buys": {
-        "signals_total": 138,
-        "evaluated_10d": 136,
-        "win_rate_10d_pct": 52.9,
-        "avg_return_10d_pct": 0.37,
-        "evaluated_20d": 134,
-        "win_rate_20d_pct": 61.9,
-        "avg_return_20d_pct": 2.08,
-        "avg_max_dd_20d_pct": -5.49
+        "signals_total": 141,
+        "evaluated_10d": 139,
+        "win_rate_10d_pct": 54.7,
+        "avg_return_10d_pct": 0.57,
+        "evaluated_20d": 137,
+        "win_rate_20d_pct": 62.8,
+        "avg_return_20d_pct": 2.27,
+        "avg_max_dd_20d_pct": -5.42
       }
     },
     "sectors": [
@@ -193,14 +193,14 @@
         "sector": "创新药与CXO",
         "count": 4,
         "valid_count": 4,
-        "avg_rs_20_pct": 13.49,
-        "avg_rs_60_pct": 17.8,
-        "weekly_uptrend_count": 2,
+        "avg_rs_20_pct": 13.2,
+        "avg_rs_60_pct": 18.87,
+        "weekly_uptrend_count": 3,
         "strength_tier": "STRONG",
-        "evaluated_20d": 5,
-        "win_rate_20d_pct": 20.0,
-        "avg_return_20d_pct": -5.52,
-        "avg_max_dd_20d_pct": -10.58
+        "evaluated_20d": 8,
+        "win_rate_20d_pct": 50.0,
+        "avg_return_20d_pct": 0.5,
+        "avg_max_dd_20d_pct": -7.52
       },
       {
         "sector": "AI硬件",
@@ -491,6 +491,19 @@
         "avg_max_dd_20d_pct": -5.31
       },
       {
+        "ticker": "3692.HK",
+        "name": "翰森制药",
+        "sector": "创新药与CXO",
+        "state": "WATCH_PULLBACK",
+        "rs_20_pct": 4.76,
+        "rs_60_pct": 10.07,
+        "weekly_uptrend": true,
+        "evaluated_20d": 6,
+        "win_rate_20d_pct": 50.0,
+        "avg_return_20d_pct": 0.05,
+        "avg_max_dd_20d_pct": -7.74
+      },
+      {
         "ticker": "1810.HK",
         "name": "小米集团-W",
         "sector": "科技互联网",
@@ -554,19 +567,6 @@
         "win_rate_20d_pct": 33.3,
         "avg_return_20d_pct": -3.27,
         "avg_max_dd_20d_pct": -12.56
-      },
-      {
-        "ticker": "2359.HK",
-        "name": "药明康德",
-        "sector": "创新药与CXO",
-        "state": "NEUTRAL",
-        "rs_20_pct": 5.95,
-        "rs_60_pct": 5.8,
-        "weekly_uptrend": false,
-        "evaluated_20d": 3,
-        "win_rate_20d_pct": 0.0,
-        "avg_return_20d_pct": -10.44,
-        "avg_max_dd_20d_pct": -13.06
       }
     ],
     "low_sample_stocks": [
@@ -1496,7 +1496,7 @@
         {
           "time": "2024-04-15",
           "state": "RISK_EXIT",
-          "price": 144.3575,
+          "price": 144.3576,
           "reason": "连续3日收盘低于 MA200*0.97 (当日 144.36 < 阈值 154.86)，且 MA20 (158.14) < MA60 (159.56) 确认波段走弱"
         },
         {
@@ -3414,10 +3414,10 @@
       "chart_path": "charts/hk/1179.HK.json",
       "chart_markers": [
         {
-          "time": "2022-07-11",
+          "time": "2022-07-07",
           "state": "TAKE_PROFIT",
-          "price": 28.6762,
-          "reason": "右侧移动止盈触发: 收盘 28.68 跌破短期趋势保护线 MA10 (29.77)；当前 RSI(14)=55.35"
+          "price": 29.1182,
+          "reason": "右侧移动止盈触发: 收盘 29.12 跌破短期趋势保护线 MA10 (29.12)；当前 RSI(14)=58.18"
         },
         {
           "time": "2022-10-20",
@@ -3482,7 +3482,7 @@
         {
           "time": "2026-01-20",
           "state": "RIGHT_BUY",
-          "price": 39.016,
+          "price": 39.0161,
           "reason": "近10日内曾出现 WATCH_PULLBACK (2026-01-16) 且其后未触发风控退出；站上 MA20 (38.04) 且短期均线拐头向上；量价与动能确认: 量比 1.92 >= 1.20，RSI(14)=59.8 >= 54，MA20乖离 +2.58% <= 3.0%"
         },
         {
@@ -4817,182 +4817,216 @@
       }
     },
     {
-      "ticker": "2359.HK",
-      "name": "药明康德",
+      "ticker": "3692.HK",
+      "name": "翰森制药",
       "sector": "创新药与CXO",
       "risk_group": "growth_cyclical",
-      "price_raw": 201.8,
+      "price_raw": 34.04,
       "adj_factor": 1.0,
-      "daily_change_pct": 1.71,
-      "state": "NEUTRAL",
+      "daily_change_pct": -0.53,
+      "state": "WATCH_PULLBACK",
       "state_changed": false,
       "reasons": [
-        "未触发风控、止盈、买卖点或回调观察条件"
+        "收盘 34.04 < MA20 (35.21)",
+        "60日回撤 -8.64% <= 观察阈值 -5.0%"
       ],
       "unmet_checks": [
-        "未进入回调观察: 收盘 201.80 >= MA20 (193.20)",
-        "左侧趋势过滤未通过: MA60 趋势下行: 近5日变化 -0.42% < 0.00%",
-        "股价未回调至MA20下方 (201.80 >= 193.20)",
-        "回调位置未到位: 60日回撤 -7.94% 浅于左侧上限 -10.0%；未触及MA60支撑: 偏离 3.45% > 2.0%",
-        "未达左侧超卖降温门槛: RSI(14)=59.24 > 38.0",
-        "未触发右侧买点: 中期趋势未处于多头；当日非强势收阳；MA20乖离 +4.45% > 3.0%（防追高）；量比 N/A < 1.20"
+        "未触发右侧买点: 当日非强势收阳；未站上MA20；RSI(14)=45.4 < 54（动能偏弱）；量比 N/A < 1.20",
+        "未达左侧超卖降温门槛: RSI(14)=45.35 > 38.0"
       ],
       "flags": [
+        "WEEKLY_UPTREND",
         "MARKET_WEAK"
       ],
       "metrics": {
-        "ma5": 197.28,
-        "ma10": 191.78,
-        "ma20": 193.2,
-        "ma30": 191.55,
-        "ma60": 195.0667,
-        "ma120": 189.8471,
-        "ma200": 164.2944,
-        "rsi_14": 59.24,
-        "atr_14": 7.7164,
-        "dd_60_pct": -7.94,
+        "ma5": 34.628,
+        "ma10": 35.264,
+        "ma20": 35.213,
+        "ma30": 34.2733,
+        "ma60": 33.7307,
+        "ma120": 33.4764,
+        "ma200": 33.4561,
+        "rsi_14": 45.35,
+        "atr_14": 1.3016,
+        "dd_60_pct": -8.64,
         "vol_ratio": null,
-        "bias_ma20_pct": 4.45,
-        "rs_20_pct": 5.95,
-        "rs_60_pct": 5.8,
-        "weekly_ma20": 195.4764
+        "bias_ma20_pct": -3.33,
+        "rs_20_pct": 4.76,
+        "rs_60_pct": 10.07,
+        "weekly_ma20": 33.8063
       },
       "market_meta": {
-        "lot_size": 100,
+        "lot_size": 2000,
         "lot_size_verified": true,
-        "min_lot_cost": 20180.0
+        "min_lot_cost": 68080.0
       },
       "holding": null,
-      "chart_path": "charts/hk/2359.HK.json",
+      "chart_path": "charts/hk/3692.HK.json",
       "chart_markers": [
+        {
+          "time": "2022-07-11",
+          "state": "TAKE_PROFIT",
+          "price": 15.1495,
+          "reason": "右侧移动止盈触发: 收盘 15.15 跌破短期趋势保护线 MA10 (15.24)；当前 RSI(14)=61.27"
+        },
         {
           "time": "2022-10-20",
           "state": "RISK_EXIT",
-          "price": 61.5602,
-          "reason": "连续3日收盘低于 MA200*0.97 (当日 61.56 < 阈值 89.65)，且 MA20 (60.49) < MA60 (73.63) 确认波段走弱"
+          "price": 13.0842,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 13.08 < 阈值 13.58)，且 MA20 (11.74) < MA60 (13.31) 确认波段走弱"
         },
         {
-          "time": "2023-01-31",
+          "time": "2023-01-17",
           "state": "TAKE_PROFIT",
-          "price": 94.3861,
-          "reason": "右侧移动止盈触发: 收盘 94.39 跌破短期趋势保护线 MA10 (96.91)；当前 RSI(14)=60.95"
+          "price": 15.8109,
+          "reason": "右侧移动止盈触发: 收盘 15.81 跌破短期趋势保护线 MA10 (16.16)；当前 RSI(14)=59.57"
         },
         {
-          "time": "2023-02-17",
+          "time": "2023-02-16",
           "state": "LEFT_BUY",
-          "price": 83.0877,
-          "reason": "回踩MA60支撑: 偏离 1.66% <= 2.0% (MA60=81.73)；情绪充分降温: RSI(14)=37.53 <= 38.0 且无恐慌长阴砸盘"
+          "price": 13.8227,
+          "reason": "60日回撤 -19.78% 落在左侧区间 [-20.0%, -10.0%]；情绪充分降温: RSI(14)=35.35 <= 38.0 且无恐慌长阴砸盘"
         },
         {
-          "time": "2023-03-09",
+          "time": "2023-03-14",
           "state": "RISK_EXIT",
-          "price": 75.4159,
-          "reason": "连续3日收盘低于 MA200*0.97 (当日 75.42 < 阈值 78.31)，且 MA20 (81.49) < MA60 (83.51) 确认波段走弱"
+          "price": 13.0463,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 13.05 < 阈值 13.43)，且 MA20 (13.85) < MA60 (14.60) 确认波段走弱"
         },
         {
-          "time": "2023-04-21",
+          "time": "2023-05-15",
           "state": "RISK_EXIT",
-          "price": 73.1841,
-          "reason": "连续3日收盘低于 MA200*0.97 (当日 73.18 < 阈值 76.27)，且 MA20 (78.00) < MA60 (81.79) 确认波段走弱"
+          "price": 12.4025,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 12.40 < 阈值 13.37)，且 MA20 (13.53) < MA60 (13.60) 确认波段走弱"
         },
         {
-          "time": "2023-12-06",
+          "time": "2023-11-09",
+          "state": "TAKE_PROFIT",
+          "price": 13.8978,
+          "reason": "右侧移动止盈触发: 收盘 13.90 跌破短期趋势保护线 MA10 (14.02)；当前 RSI(14)=71.96"
+        },
+        {
+          "time": "2024-01-23",
+          "state": "RISK_EXIT",
+          "price": 11.5049,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 11.50 < 阈值 11.90)，且 MA20 (13.14) < MA60 (13.82) 确认波段走弱"
+        },
+        {
+          "time": "2024-05-09",
+          "state": "TAKE_PROFIT",
+          "price": 16.9032,
+          "reason": "右侧移动止盈触发: 收盘 16.90 跌破短期趋势保护线 MA10 (17.00)；当前 RSI(14)=63.67"
+        },
+        {
+          "time": "2024-05-30",
           "state": "LEFT_BUY",
-          "price": 78.3218,
-          "reason": "60日回撤 -19.88% 落在左侧区间 [-20.0%, -10.0%]；情绪充分降温: RSI(14)=34.50 <= 38.0 且无恐慌长阴砸盘"
+          "price": 15.3143,
+          "reason": "60日回撤 -14.71% 落在左侧区间 [-20.0%, -10.0%]；回踩MA60支撑: 偏离 0.83% <= 2.0% (MA60=15.44)；情绪充分降温: RSI(14)=37.19 <= 38.0 且无恐慌长阴砸盘"
         },
         {
-          "time": "2024-01-04",
-          "state": "RISK_EXIT",
-          "price": 70.9614,
-          "reason": "连续3日收盘低于 MA200*0.97 (当日 70.96 < 阈值 73.04)，且 MA20 (74.42) < MA60 (84.47) 确认波段走弱"
-        },
-        {
-          "time": "2024-01-30",
-          "state": "RISK_EXIT",
-          "price": 53.1267,
-          "reason": "连续3日收盘低于 MA200*0.97 (当日 53.13 < 阈值 72.60)，且 MA20 (70.02) < MA60 (78.37) 确认波段走弱"
-        },
-        {
-          "time": "2024-10-10",
-          "state": "TAKE_PROFIT",
-          "price": 54.8541,
-          "reason": "右侧移动止盈触发: 收盘 54.85 跌破短期趋势保护线 MA10 (56.40)；当前 RSI(14)=60.62"
-        },
-        {
-          "time": "2025-02-25",
-          "state": "TAKE_PROFIT",
-          "price": 59.2424,
-          "reason": "右侧移动止盈触发: 收盘 59.24 跌破短期趋势保护线 MA10 (61.35)；当前 RSI(14)=52.20"
-        },
-        {
-          "time": "2025-03-26",
-          "state": "TAKE_PROFIT",
-          "price": 65.2398,
-          "reason": "右侧移动止盈触发: 收盘 65.24 跌破短期趋势保护线 MA10 (66.29)；当前 RSI(14)=55.32"
-        },
-        {
-          "time": "2025-06-18",
-          "state": "TAKE_PROFIT",
-          "price": 73.4621,
-          "reason": "右侧移动止盈触发: 收盘 73.46 跌破短期趋势保护线 MA10 (73.81)；当前 RSI(14)=60.39"
-        },
-        {
-          "time": "2025-08-04",
-          "state": "TAKE_PROFIT",
-          "price": 98.3745,
-          "reason": "右侧移动止盈触发: 收盘 98.37 跌破短期趋势保护线 MA10 (99.21)；当前 RSI(14)=62.34"
-        },
-        {
-          "time": "2026-05-08",
-          "state": "TAKE_PROFIT",
-          "price": 132.9566,
-          "reason": "右侧移动止盈触发: 收盘 132.96 跌破短期趋势保护线 MA10 (133.17)；当前 RSI(14)=58.57"
-        },
-        {
-          "time": "2026-08-24",
-          "state": "TAKE_PROFIT",
-          "price": 197.7,
-          "reason": "右侧移动止盈触发: 收盘 197.70 跌破短期趋势保护线 MA10 (201.64)；当前 RSI(14)=63.14"
-        },
-        {
-          "time": "2026-10-23",
+          "time": "2024-06-24",
           "state": "LEFT_BUY",
-          "price": 186.0,
-          "reason": "60日回撤 -15.15% 落在左侧区间 [-20.0%, -10.0%]；情绪充分降温: RSI(14)=33.97 <= 38.0 且无恐慌长阴砸盘"
+          "price": 15.4793,
+          "reason": "60日回撤 -13.79% 落在左侧区间 [-20.0%, -10.0%]；情绪充分降温: RSI(14)=37.18 <= 38.0 且无恐慌长阴砸盘"
+        },
+        {
+          "time": "2025-01-06",
+          "state": "RISK_EXIT",
+          "price": 16.162,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 16.16 < 阈值 16.72)，且 MA20 (17.49) < MA60 (18.18) 确认波段走弱"
+        },
+        {
+          "time": "2025-04-07",
+          "state": "TAKE_PROFIT",
+          "price": 20.1294,
+          "reason": "右侧移动止盈触发: 收盘 20.13 跌破短期趋势保护线 MA10 (22.02)；当前 RSI(14)=48.21"
+        },
+        {
+          "time": "2025-06-17",
+          "state": "TAKE_PROFIT",
+          "price": 27.5865,
+          "reason": "右侧移动止盈触发: 收盘 27.59 跌破短期趋势保护线 MA10 (27.62)；当前 RSI(14)=61.29"
+        },
+        {
+          "time": "2025-07-24",
+          "state": "TAKE_PROFIT",
+          "price": 33.4386,
+          "reason": "右侧移动止盈触发: 收盘 33.44 跌破短期趋势保护线 MA10 (33.47)；当前 RSI(14)=63.87"
+        },
+        {
+          "time": "2025-08-25",
+          "state": "RIGHT_BUY",
+          "price": 36.6797,
+          "reason": "近10日内曾出现 WATCH_PULLBACK (2025-08-20) 且其后未触发风控退出；站上 MA20 (35.71) 且短期均线拐头向上；量价与动能确认: 量比 1.52 >= 1.20，RSI(14)=58.5 >= 54，MA20乖离 +2.73% <= 3.0%"
+        },
+        {
+          "time": "2025-12-24",
+          "state": "LEFT_BUY",
+          "price": 36.7663,
+          "reason": "60日回撤 -15.65% 落在左侧区间 [-20.0%, -10.0%]；情绪充分降温: RSI(14)=36.66 <= 38.0 且无恐慌长阴砸盘"
+        },
+        {
+          "time": "2026-02-04",
+          "state": "LEFT_BUY",
+          "price": 36.3523,
+          "reason": "60日回撤 -16.60% 落在左侧区间 [-20.0%, -10.0%]；情绪充分降温: RSI(14)=35.70 <= 38.0 且无恐慌长阴砸盘"
+        },
+        {
+          "time": "2026-03-05",
+          "state": "RISK_EXIT",
+          "price": 32.035,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 32.03 < 阈值 33.79)，且 MA20 (35.22) < MA60 (37.95) 确认波段走弱"
+        },
+        {
+          "time": "2026-05-28",
+          "state": "RISK_EXIT",
+          "price": 30.9507,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 30.95 < 阈值 35.36)，且 MA20 (34.90) < MA60 (34.95) 确认波段走弱"
+        },
+        {
+          "time": "2026-10-16",
+          "state": "RISK_EXIT",
+          "price": 31.74,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 31.74 < 阈值 33.22)，且 MA20 (33.32) < MA60 (33.33) 确认波段走弱"
+        },
+        {
+          "time": "2026-11-23",
+          "state": "RISK_EXIT",
+          "price": 32.0,
+          "reason": "连续3日收盘低于 MA200*0.97 (当日 32.00 < 阈值 32.52)，且 MA20 (33.31) < MA60 (33.64) 确认波段走弱"
         }
       ],
       "backtest": {
         "lookback_bars": 1229,
         "left_buy": {
-          "signals_total": 3,
-          "evaluated_10d": 3,
-          "win_rate_10d_pct": 33.3,
-          "avg_return_10d_pct": -1.96,
-          "evaluated_20d": 3,
-          "win_rate_20d_pct": 0.0,
-          "avg_return_20d_pct": -10.44,
-          "avg_max_dd_20d_pct": -13.06
+          "signals_total": 5,
+          "evaluated_10d": 5,
+          "win_rate_10d_pct": 80.0,
+          "avg_return_10d_pct": 4.31,
+          "evaluated_20d": 5,
+          "win_rate_20d_pct": 60.0,
+          "avg_return_20d_pct": 1.05,
+          "avg_max_dd_20d_pct": -6.24
         },
         "right_buy": {
-          "signals_total": 0,
-          "evaluated_10d": 0,
-          "win_rate_10d_pct": null,
-          "avg_return_10d_pct": null,
-          "evaluated_20d": 0,
-          "win_rate_20d_pct": null,
-          "avg_return_20d_pct": null,
-          "avg_max_dd_20d_pct": null
+          "signals_total": 1,
+          "evaluated_10d": 1,
+          "win_rate_10d_pct": 100.0,
+          "avg_return_10d_pct": 2.03,
+          "evaluated_20d": 1,
+          "win_rate_20d_pct": 0.0,
+          "avg_return_20d_pct": -4.98,
+          "avg_max_dd_20d_pct": -15.27
         },
         "all_buys": {
-          "signals_total": 3,
-          "evaluated_10d": 3,
-          "win_rate_10d_pct": 33.3,
-          "avg_return_10d_pct": -1.96,
-          "evaluated_20d": 3,
-          "win_rate_20d_pct": 0.0,
-          "avg_return_20d_pct": -10.44,
-          "avg_max_dd_20d_pct": -13.06
+          "signals_total": 6,
+          "evaluated_10d": 6,
+          "win_rate_10d_pct": 83.3,
+          "avg_return_10d_pct": 3.93,
+          "evaluated_20d": 6,
+          "win_rate_20d_pct": 50.0,
+          "avg_return_20d_pct": 0.05,
+          "avg_max_dd_20d_pct": -7.74
         }
       }
     },
@@ -5575,12 +5609,12 @@
           "time": "2023-01-16",
           "state": "TAKE_PROFIT",
           "price": 321.8496,
-          "reason": "右侧移动止盈触发: 收盘 321.85 跌破短期趋势保护线 MA10 (322.51)；当前 RSI(14)=62.45"
+          "reason": "右侧移动止盈触发: 收盘 321.85 跌破短期趋势保护线 MA10 (322.50)；当前 RSI(14)=62.45"
         },
         {
           "time": "2023-02-06",
           "state": "LEFT_BUY",
-          "price": 298.9995,
+          "price": 298.9996,
           "reason": "60日回撤 -11.72% 落在左侧区间 [-12.0%, -6.0%]；情绪充分降温: RSI(14)=39.74 <= 41.0 且无恐慌长阴砸盘"
         },
         {
@@ -5616,7 +5650,7 @@
         {
           "time": "2024-10-09",
           "state": "TAKE_PROFIT",
-          "price": 303.0039,
+          "price": 303.004,
           "reason": "右侧移动止盈触发: 收盘 303.00 跌破短期趋势保护线 MA10 (315.09)；当前 RSI(14)=59.31"
         },
         {
@@ -5646,7 +5680,7 @@
         {
           "time": "2025-10-16",
           "state": "LEFT_BUY",
-          "price": 410.458,
+          "price": 410.4579,
           "reason": "60日回撤 -7.78% 落在左侧区间 [-12.0%, -6.0%]；情绪充分降温: RSI(14)=40.94 <= 41.0 且无恐慌长阴砸盘"
         },
         {
@@ -5843,13 +5877,13 @@
         {
           "time": "2026-06-17",
           "state": "RIGHT_BUY",
-          "price": 147.198,
+          "price": 147.1979,
           "reason": "近10日内曾出现 WATCH_PULLBACK (2026-06-11) 且其后未触发风控退出；站上 MA20 (143.03) 且短期均线拐头向上；量价与动能确认: 量比 1.22 >= 1.20，RSI(14)=60.0 >= 54，MA20乖离 +2.91% <= 3.0%"
         },
         {
           "time": "2026-08-05",
           "state": "TAKE_PROFIT",
-          "price": 161.2216,
+          "price": 161.2215,
           "reason": "右侧移动止盈触发: 收盘 161.22 跌破短期趋势保护线 MA10 (163.30)；当前 RSI(14)=58.88"
         },
         {
@@ -6029,7 +6063,7 @@
         {
           "time": "2025-07-31",
           "state": "TAKE_PROFIT",
-          "price": 50.1764,
+          "price": 50.1763,
           "reason": "右侧移动止盈触发: 收盘 50.18 跌破短期趋势保护线 MA10 (50.87)；当前 RSI(14)=56.52"
         },
         {
@@ -6191,7 +6225,7 @@
         {
           "time": "2024-09-03",
           "state": "LEFT_BUY",
-          "price": 4.6561,
+          "price": 4.656,
           "reason": "60日回撤 -8.19% 落在左侧区间 [-12.0%, -6.0%]；回踩MA60支撑: 偏离 1.24% <= 2.0% (MA60=4.71)；情绪充分降温: RSI(14)=39.01 <= 41.0 且无恐慌长阴砸盘"
         },
         {
@@ -6456,7 +6490,7 @@
           "time": "2025-08-18",
           "state": "LEFT_BUY",
           "price": 5.4458,
-          "reason": "60日回撤 -8.12% 落在左侧区间 [-12.0%, -6.0%]；情绪充分降温: RSI(14)=38.26 <= 41.0 且无恐慌长阴砸盘"
+          "reason": "60日回撤 -8.13% 落在左侧区间 [-12.0%, -6.0%]；情绪充分降温: RSI(14)=38.26 <= 41.0 且无恐慌长阴砸盘"
         },
         {
           "time": "2025-12-05",

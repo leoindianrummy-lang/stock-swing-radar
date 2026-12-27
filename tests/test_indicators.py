@@ -10,6 +10,7 @@ from core.indicators import (
     build_chart_series,
     compute_indicators,
     compute_relative_strength,
+    compute_rs_line,
     compute_vol_ratio,
     compute_weekly_trend,
     flatten_ohlcv_columns,
@@ -270,3 +271,47 @@ def test_compute_weekly_trend_uptrend_and_downtrend() -> None:
     mid_info = compute_weekly_trend(mid_df)
     assert mid_info["weekly_ma20"] is not None
     assert mid_info["weekly_uptrend"] is None
+
+
+def test_compute_rs_line_and_chart_series_rebasing() -> None:
+    dates = pd.bdate_range("2026-01-02", periods=30)
+    stock_close = pd.Series(np.linspace(100.0, 150.0, 30), index=dates)
+    bench_close = pd.Series(np.linspace(100.0, 120.0, 30), index=dates)
+    # Drop one benchmark holiday date to verify NaN alignment without lookahead.
+    bench_gapped = bench_close.drop(dates[15])
+
+    rs_line = compute_rs_line(stock_close, bench_gapped)
+    assert rs_line.iloc[0] == pytest.approx(100.0)
+    assert np.isnan(rs_line.iloc[15])
+    expected_end = ((150.0 / 120.0) / (100.0 / 100.0)) * 100.0
+    assert rs_line.iloc[-1] == pytest.approx(expected_end)
+
+    raw_df = pd.DataFrame(
+        {
+            "Open": stock_close * 0.995,
+            "High": stock_close * 1.005,
+            "Low": stock_close * 0.99,
+            "Close": stock_close,
+            "Adj Close": stock_close,
+            "Volume": np.full(30, 1_000_000.0),
+        },
+        index=dates,
+    )
+    ind_df = compute_indicators(prepare_adjusted_ohlcv(raw_df))
+
+    # Chart window of last 10 bars rebases first valid rs in window cleanly to 100.0.
+    pts = build_chart_series(ind_df, chart_days=10, rs_line=rs_line)
+    assert len(pts) == 10
+    assert pts[0]["rs"] == pytest.approx(100.0)
+    assert pts[-1]["rs"] > 100.0
+
+    # Without rs_line, "rs" key is omitted for clean backwards compatibility.
+    pts_no_rs = build_chart_series(ind_df, chart_days=10)
+    assert "rs" not in pts_no_rs[0]
+
+    # Empty, non-positive, or mismatched inputs safely return NaN series without crashing.
+    empty_rs = compute_rs_line(pd.Series(dtype=float), bench_close)
+    assert empty_rs.empty
+    bad_bench = pd.Series([0.0, -5.0, np.nan], index=dates[:3])
+    bad_rs = compute_rs_line(stock_close.iloc[:3], bad_bench)
+    assert bad_rs.isna().all()
