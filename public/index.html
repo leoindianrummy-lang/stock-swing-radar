@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Cache-Control" content="no-cache" />
-  <title>Stock Swing Radar · 美港股板块龙头波段雷达</title>
-  <link rel="stylesheet" href="./assets/styles.css?v=2.0.0" />
+  <title>Stock Swing Radar · 美/港/A股板块龙头波段雷达</title>
+  <link rel="stylesheet" href="./assets/styles.css?v=2.1.0" />
   <script
     src="./assets/lightweight-charts.standalone.production.js?v=4.2.1"
     onerror="this.onerror=null;this.src='https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js';"
@@ -19,7 +19,7 @@
         <div class="brand-logo" aria-hidden="true">SR</div>
         <div>
           <h1 class="brand-title">Stock Swing Radar</h1>
-          <p class="brand-subtitle">美港股板块龙头 · 技术面回调与买卖点辅助看板</p>
+          <p class="brand-subtitle">美/港/A股板块龙头 · 技术面回调与买卖点辅助看板</p>
         </div>
       </div>
 
@@ -32,6 +32,10 @@
           <span>港股 HK</span>
           <span class="tab-badge" id="badge-hk">-</span>
         </button>
+        <button class="market-tab" data-market="cn" role="tab" aria-selected="false" title="数字代表当前可操作信号数（离场/买点/止盈）">
+          <span>A股 CN</span>
+          <span class="tab-badge" id="badge-cn">-</span>
+        </button>
       </div>
 
       <div class="topbar-actions">
@@ -39,6 +43,7 @@
         <button class="icon-btn" id="btn-pool-audit" title="查看当前市场全池5年胜率与板块强弱榜">全池体检</button>
         <button class="icon-btn" id="btn-holdings-backup" title="管理与导入/导出本地持仓与复盘笔记">持仓与笔记</button>
         <button class="icon-btn" id="btn-guide" title="策略与状态说明">策略说明</button>
+        <button class="icon-btn" id="btn-color-scheme" aria-pressed="false" title="当前：绿涨红跌（点击切换为红涨绿跌）">绿涨红跌</button>
         <button class="icon-btn" id="btn-theme" title="切换浅色/深色主题">浅色</button>
       </div>
     </header>
@@ -66,7 +71,7 @@
           type="search"
           id="search-input"
           class="control-input"
-          placeholder="搜索代码 / 名称 (NVDA / 腾讯)"
+          placeholder="搜索代码 / 名称 (NVDA / 腾讯 / 茅台)"
           autocomplete="off"
         />
         <select id="risk-filter" class="control-select" aria-label="风控分组筛选">
@@ -113,8 +118,8 @@
     </main>
 
     <footer class="footer">
-      <span>数据来源：Yahoo Finance 前复权日线（价格展示与港股每手门槛采用原始未复权收盘价）</span>
-      <span><span id="app-version">v2.0.0</span> · 仅供个人技术面辅助复盘，不构成任何投资建议</span>
+      <span>数据来源：Yahoo Finance 前复权日线（价格展示与港/A股每手门槛采用原始未复权收盘价）</span>
+      <span><span id="app-version">v2.1.0</span> · 仅供个人技术面辅助复盘，不构成任何投资建议</span>
     </footer>
   </div>
 
@@ -276,7 +281,7 @@
       <div class="modal-body guide-content">
         <div class="guide-item">
           <span class="state-badge state-RISK_EXIT">风控离场</span>
-          <p><strong>趋势破位尾部防线</strong>：美/港统一要求连续 3 日收盘低于 MA200 × 0.97，且均线呈空头排列（MA20 &lt; MA60 &lt; MA200），或持仓触发自定义/ATR 止损。该信号定位为防范腰斩级中长期走空的风控防线；触发后需重新站稳 <strong>MA200 × 1.05 且 MA60 &gt; MA200</strong>（冷却 30 交易日）才重新武装，彻底消除年线横盘震荡时的反复刷屏。</p>
+          <p><strong>趋势破位尾部防线</strong>：美/港/A 股统一要求连续 3 日收盘低于 MA200 × 0.97，且均线呈空头排列（MA20 &lt; MA60 &lt; MA200），或持仓触发自定义/ATR 止损。该信号定位为防范腰斩级中长期走空的风控防线；触发后需重新站稳 <strong>MA200 × 1.05 且 MA60 &gt; MA200</strong>（冷却 30 交易日）才重新武装，彻底消除年线横盘震荡时的反复刷屏。</p>
         </div>
         <div class="guide-item">
           <span class="state-badge state-TAKE_PROFIT">止盈区</span>
@@ -284,11 +289,11 @@
         </div>
         <div class="guide-item">
           <span class="state-badge state-RIGHT_BUY">右侧买点</span>
-          <p><strong>宁缺毋滥 · 日周共振右侧确认</strong>：要求处于中期多头 + <strong>周线多头共振</strong>（收盘 ≥ 20 周均线且走平向上），且过滤主升末期高位接盘（美股 MA200 乖离 ≤ 30% / 120 日涨幅 ≤ 65%，港股 ≤ 28% / 60%）；回调后放量企稳（量比 ≥ 1.2、RSI ≥ 54、强势阳线）：美股站上 <strong>MA10</strong>（乖离 ≤ 4.5%），港股站上 <strong>MA20</strong> 且 MA20 走平向上（乖离 ≤ 3%、单日涨幅 ≤ 4.5%）。</p>
+          <p><strong>宁缺毋滥 · 日周共振右侧确认</strong>：要求中期多头 + <strong>周线多头共振</strong>（收盘 ≥ 20 周均线、走平向上且 W-MA10 ≥ W-MA20 × 0.99），并过滤主升末期高位接盘（美股 MA200 乖离 ≤ 30% / 120 日涨幅 ≤ 65%，港/A 股 ≤ 28% / 60%）；回调后放量企稳（RSI ≥ 54、强势阳线）：美股站上 <strong>MA10</strong>（量比 ≥ 1.2、乖离 ≤ 4.5%），港股站上 <strong>MA20</strong> 且 MA20 走平向上（量比 ≥ 1.2、乖离 ≤ 3%、单日涨幅 ≤ 4.5%），A 股进一步收紧防追阳吃面（量比 ≥ 1.35、乖离 ≤ 2%、单日涨幅 ≤ 3.5%）。</p>
         </div>
         <div class="guide-item">
           <span class="state-badge state-LEFT_BUY">左侧买点</span>
-          <p><strong>宁缺毋滥 · 生命线低吸</strong>：同样要求日/周线多头共振、MA20 ≥ MA60 × 0.99、未处主升末期高位，回调至 MA20 下方并守住 MA60 支撑底线（美股 ≥ MA60 × 0.99，港股 ≥ MA60 × 0.985），同时 RSI 充分降温（防守 ≤ 41 / 成长 ≤ 38）且无恐慌长阴砸盘。</p>
+          <p><strong>宁缺毋滥 · 生命线低吸</strong>：同样要求日/周线多头共振、MA20 ≥ MA60 × 0.99、未处主升末期高位，回调至 MA20 下方并守住 MA60 支撑底线（美股 ≥ MA60 × 0.99，港/A 股 ≥ MA60 × 0.985），同时 RSI 充分降温（防守 ≤ 41 / 成长 ≤ 38）且无恐慌长阴砸盘。</p>
         </div>
         <div class="guide-item">
           <span class="state-badge state-WATCH_PULLBACK">回调观察</span>
@@ -299,7 +304,7 @@
           <p>走势平稳或暂未进入回调/破位区间，耐心等待即可；若带有 <code>高位强势·盯止盈线</code> 标签，说明处于主升浪运行中，持仓可上移止盈保护线。</p>
         </div>
         <div class="guide-note">
-          <strong>共振标签、副图与本地笔记：</strong><code>周线多头</code>（绿色）与板块 <strong>RS20 相对大盘强弱排行</strong> 帮助你优先锁定强势主线；K 线详情页支持开启联动 <code>MACD 副图</code> 与 <code>RS 强弱曲线</code> 辅助观察背离与超额强度，并可在浏览器本地维护<strong>星标关注、目标关注价画线、个人持仓止损线与复盘笔记</strong>（点击顶部「持仓与笔记」可导出 JSON 备份）。当出现 <code>大盘偏弱</code> 或 <code>财报临近</code> 标签时，请审慎控制单笔仓位。
+          <strong>共振标签、副图、配色与本地笔记：</strong><code>周线多头</code>（绿色）与板块 <strong>RS20 相对大盘强弱排行</strong> 帮助你优先锁定强势主线；右上角支持一键切换 <code>绿涨红跌 / 红涨绿跌</code>（同步切换 K 线、量柱、MACD 柱与涨跌幅配色）；K 线详情页支持联动 <code>MACD 副图</code> 与 <code>RS 强弱曲线</code>，并可在浏览器本地维护<strong>星标关注、目标关注价画线、个人持仓止损线与复盘笔记</strong>（顶部「持仓与笔记」可导出 JSON 备份）。A 股科创板标的按规则以 200 股计算最低买入一手门槛。
         </div>
       </div>
     </div>
@@ -342,6 +347,6 @@
     </div>
   </div>
 
-  <script src="./assets/app.js?v=2.0.0"></script>
+  <script src="./assets/app.js?v=2.1.0"></script>
 </body>
 </html>

@@ -1,0 +1,221 @@
+{
+  "benchmarks": [
+    {
+      "ticker": "510300.SS",
+      "name": "沪深300 ETF"
+    },
+    {
+      "ticker": "159915.SZ",
+      "name": "创业板 ETF"
+    }
+  ],
+  "stocks": [
+    {
+      "ticker": "600900.SS",
+      "name": "长江电力",
+      "sector": "水电与公用红利",
+      "risk_group": "defensive",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "600025.SS",
+      "name": "华能水电",
+      "sector": "水电与公用红利",
+      "risk_group": "defensive",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "601985.SS",
+      "name": "中国核电",
+      "sector": "水电与公用红利",
+      "risk_group": "defensive",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "600886.SS",
+      "name": "国投电力",
+      "sector": "水电与公用红利",
+      "risk_group": "defensive",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "600036.SS",
+      "name": "招商银行",
+      "sector": "银行与金融",
+      "risk_group": "defensive",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "601288.SS",
+      "name": "农业银行",
+      "sector": "银行与金融",
+      "risk_group": "defensive",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "601166.SS",
+      "name": "兴业银行",
+      "sector": "银行与金融",
+      "risk_group": "defensive",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "601328.SS",
+      "name": "交通银行",
+      "sector": "银行与金融",
+      "risk_group": "defensive",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "601225.SS",
+      "name": "陕西煤业",
+      "sector": "能源与资源红利",
+      "risk_group": "defensive",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "601857.SS",
+      "name": "中国石油",
+      "sector": "能源与资源红利",
+      "risk_group": "defensive",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "600028.SS",
+      "name": "中国石化",
+      "sector": "能源与资源红利",
+      "risk_group": "defensive",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "600547.SS",
+      "name": "山东黄金",
+      "sector": "能源与资源红利",
+      "risk_group": "growth_cyclical",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "600519.SS",
+      "name": "贵州茅台",
+      "sector": "消费与白电白马",
+      "risk_group": "defensive",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "000651.SZ",
+      "name": "格力电器",
+      "sector": "消费与白电白马",
+      "risk_group": "defensive",
+      "board": "深市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "600660.SS",
+      "name": "福耀玻璃",
+      "sector": "高端制造与出海",
+      "risk_group": "defensive",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "600406.SS",
+      "name": "国电南瑞",
+      "sector": "高端制造与出海",
+      "risk_group": "defensive",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "300750.SZ",
+      "name": "宁德时代",
+      "sector": "高端制造与出海",
+      "risk_group": "growth_cyclical",
+      "board": "创业板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "600031.SS",
+      "name": "三一重工",
+      "sector": "高端制造与出海",
+      "risk_group": "growth_cyclical",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "300760.SZ",
+      "name": "迈瑞医疗",
+      "sector": "医药与医疗器械",
+      "risk_group": "defensive",
+      "board": "创业板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "600276.SS",
+      "name": "恒瑞医药",
+      "sector": "医药与医疗器械",
+      "risk_group": "growth_cyclical",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "002371.SZ",
+      "name": "北方华创",
+      "sector": "半导体设备与算力",
+      "risk_group": "growth_cyclical",
+      "board": "深市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "300308.SZ",
+      "name": "中际旭创",
+      "sector": "半导体设备与算力",
+      "risk_group": "growth_cyclical",
+      "board": "创业板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "688041.SS",
+      "name": "海光信息",
+      "sector": "半导体设备与算力",
+      "risk_group": "growth_cyclical",
+      "board": "科创板",
+      "lot_size": 200,
+      "lot_size_verified": true
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 """Manage a single-commit orphan `data` branch for automated market snapshots and notify state.
 
 Decouples daily ~16 MB chart JSON commits from the `main` code branch so repository history
-stays lightweight forever while keeping US/HK snapshots and cooldown state atomic and consistent.
+stays lightweight forever while keeping US/HK/CN snapshots and cooldown state atomic and consistent.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ import sys
 import tempfile
 from typing import Sequence
 
-SUPPORTED_MARKETS = ("us", "hk")
+SUPPORTED_MARKETS = ("us", "hk", "cn")
 DEFAULT_BOT_NAME = "github-actions[bot]"
 DEFAULT_BOT_EMAIL = "41898282+github-actions[bot]@users.noreply.github.com"
 _SAFE_VERSION_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
@@ -126,6 +126,22 @@ def _extract_tree_path(repo_root: Path, commit_ref: str, rel_dir: str, dest_dir:
     return True
 
 
+def _extract_blob_file(repo_root: Path, commit_ref: str, rel_path: str, dest_file: Path) -> bool:
+    """Write a single blob from commit_ref:rel_path to dest_file if present in tree."""
+    blob_sha = _get_tree_sha(repo_root, f"{commit_ref}:{rel_path}")
+    if not blob_sha:
+        return False
+    dest_file.parent.mkdir(parents=True, exist_ok=True)
+    blob = subprocess.run(
+        ["git", "cat-file", "blob", blob_sha],
+        cwd=str(repo_root),
+        capture_output=True,
+        check=True,
+    )
+    dest_file.write_bytes(blob.stdout)
+    return True
+
+
 def restore_from_data_branch(
     repo_root: Path,
     *,
@@ -134,25 +150,49 @@ def restore_from_data_branch(
     include_state: bool = True,
     commit_sha: str | None = None,
 ) -> bool:
-    """Overlay persisted public/data (and optionally state/) from remote data branch if it exists."""
+    """Overlay persisted public/data (and optionally state/) per-market from remote data branch.
+
+    Markets that exist in the data branch replace their local snapshot, charts directory, and
+    notify state cleanly (removing stale tickers), while brand-new markets not yet published to
+    the data branch preserve their baseline files from main without temporary breakage.
+    """
     target_sha = commit_sha or _fetch_remote_branch(repo_root, remote, branch)
     if not target_sha:
         print(f"Remote branch {remote}/{branch} does not exist yet; keeping baseline files.")
         return False
 
-    restored_data = _extract_tree_path(
-        repo_root, target_sha, "public/data", repo_root / "public" / "data"
-    )
-    restored_state = False
-    if include_state:
-        restored_state = _extract_tree_path(
-            repo_root, target_sha, "state", repo_root / "state"
+    restored_markets: list[str] = []
+    restored_states: list[str] = []
+    for market_slug in SUPPORTED_MARKETS:
+        snap_ok = _extract_blob_file(
+            repo_root,
+            target_sha,
+            f"public/data/{market_slug}.json",
+            repo_root / "public" / "data" / f"{market_slug}.json",
         )
+        charts_ok = _extract_tree_path(
+            repo_root,
+            target_sha,
+            f"public/data/charts/{market_slug}",
+            repo_root / "public" / "data" / "charts" / market_slug,
+        )
+        if snap_ok or charts_ok:
+            restored_markets.append(market_slug)
+        if include_state:
+            st_ok = _extract_blob_file(
+                repo_root,
+                target_sha,
+                f"state/{market_slug}_notify_state.json",
+                repo_root / "state" / f"{market_slug}_notify_state.json",
+            )
+            if st_ok:
+                restored_states.append(market_slug)
+
     print(
         f"Restored from {remote}/{branch} ({target_sha[:8]}): "
-        f"public/data={restored_data}, state={restored_state}"
+        f"public/data={restored_markets}, state={restored_states}"
     )
-    return restored_data or restored_state
+    return bool(restored_markets or restored_states)
 
 
 def _stage_file_into_index(

@@ -31,7 +31,7 @@ from core.signals import (
 )
 from core.storage import load_json_if_exists
 
-SUPPORTED_MARKETS = ("us", "hk")
+SUPPORTED_MARKETS = ("us", "hk", "cn")
 EXIT_CODE_OK = 0
 EXIT_CODE_NO_DATA = 1
 EXIT_CODE_NOTIFY_FAILED = 3
@@ -214,8 +214,8 @@ def format_weekly_markdown(
 ) -> tuple[str, str]:
     """Render mobile-friendly Markdown weekly rotation digest (includes DingTalk keyword '波段')."""
     ref_str = digest["reference_date"]
-    title = f"[波段周报] 美港股一周板块轮动与财报预警 ({ref_str})"
-    lines: list[str] = [f"### 美港股波段板块轮动周报 ({ref_str})"]
+    title = f"[波段周报] 美/港/A股一周板块轮动与财报预警 ({ref_str})"
+    lines: list[str] = [f"### 美/港/A股波段板块轮动周报 ({ref_str})"]
 
     for sec in digest.get("markets") or []:
         regime = sec["regime"]
@@ -274,7 +274,7 @@ def format_weekly_markdown(
 
     if dashboard_url and dashboard_url.strip():
         lines.append("")
-        lines.append(f"[打开美港股波段雷达看板]({dashboard_url.strip()})")
+        lines.append(f"[打开美/港/A股波段雷达看板]({dashboard_url.strip()})")
 
     return title, "\n".join(lines)
 
@@ -282,7 +282,7 @@ def format_weekly_markdown(
 def format_weekly_plain(digest: dict[str, Any]) -> tuple[str, str]:
     """Render concise plain-text weekly digest for Bark."""
     ref_str = digest["reference_date"]
-    title = f"[波段周报] 美港板块轮动 ({ref_str})"
+    title = f"[波段周报] 美/港/A股板块轮动 ({ref_str})"
     lines: list[str] = []
     for sec in digest.get("markets") or []:
         regime_cn = _REGIME_CN.get(sec["regime"], sec["regime"])
@@ -353,13 +353,13 @@ def dispatch_weekly_digest(
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Generate and optionally push weekend US/HK sector rotation & earnings digest"
+        description="Generate and optionally push weekend US/HK/CN sector rotation & earnings digest"
     )
     parser.add_argument(
         "--market",
         default="all",
         type=str.lower,
-        choices=("us", "hk", "all"),
+        choices=("us", "hk", "cn", "all"),
         help="Target market(s) to include (default: all)",
     )
     parser.add_argument(

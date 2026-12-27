@@ -7,7 +7,7 @@ on:
       - "public/**"
       - ".github/workflows/deploy-pages.yml"
   workflow_run:
-    workflows: ["Scan US Market", "Scan HK Market"]
+    workflows: ["Scan US Market", "Scan HK Market", "Scan CN Market"]
     types: [completed]
   workflow_dispatch:
 

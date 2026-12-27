@@ -28,6 +28,10 @@
 
   --up: #10b981;
   --down: #f43f5e;
+  --up-border: rgba(16, 185, 129, 0.36);
+  --up-bg: rgba(16, 185, 129, 0.06);
+  --down-border: rgba(244, 63, 94, 0.34);
+  --down-bg: rgba(244, 63, 94, 0.05);
 }
 
 html[data-theme="light"] {
@@ -53,6 +57,20 @@ html[data-theme="light"] {
   --c-tp-bg: rgba(217, 119, 6, 0.12);
   --c-watch-bg: rgba(139, 92, 246, 0.1);
   --c-neutral-bg: rgba(100, 116, 139, 0.1);
+}
+
+html[data-color-scheme="cn"] {
+  --up: #f43f5e;
+  --down: #10b981;
+  --up-border: rgba(244, 63, 94, 0.36);
+  --up-bg: rgba(244, 63, 94, 0.06);
+  --down-border: rgba(16, 185, 129, 0.34);
+  --down-bg: rgba(16, 185, 129, 0.05);
+}
+
+html[data-theme="light"][data-color-scheme="cn"] {
+  --up: #dc2626;
+  --down: #047857;
 }
 
 * {
@@ -407,13 +425,13 @@ body {
 }
 
 .sector-pill.sector-strong {
-  border-color: rgba(16, 185, 129, 0.36);
-  background: rgba(16, 185, 129, 0.06);
+  border-color: var(--up-border);
+  background: var(--up-bg);
 }
 
 .sector-pill.sector-weak {
-  border-color: rgba(244, 63, 94, 0.34);
-  background: rgba(244, 63, 94, 0.05);
+  border-color: var(--down-border);
+  background: var(--down-bg);
 }
 
 .sector-rs {
@@ -633,6 +651,8 @@ body {
 .chg-pos { color: var(--up); }
 .chg-neg { color: var(--down); }
 .chg-flat { color: var(--text-muted); }
+.text-ok { color: var(--c-right); }
+.text-danger { color: var(--c-exit); }
 
 .card-metrics {
   display: grid;

@@ -1,4 +1,4 @@
-"""Unified CLI entry point for US/HK swing pullback scanning."""
+"""Unified CLI entry point for US/HK/CN swing pullback scanning."""
 
 from __future__ import annotations
 
@@ -59,7 +59,7 @@ from core.storage import (
 logger = logging.getLogger(__name__)
 
 SCHEMA_VERSION = "0.1"
-SUPPORTED_MARKETS = ("us", "hk")
+SUPPORTED_MARKETS = ("us", "hk", "cn")
 EXIT_CODE_OK = 0
 EXIT_CODE_BATCH_FAILED = 2
 EXIT_CODE_NOTIFY_FAILED = 3
@@ -625,8 +625,49 @@ def run_scan(
     as_of_date = max(latest_dates)
     as_of_str = as_of_date.isoformat()
 
-    if offline_fixture is not None and now_utc is None and fixture_now_utc is None:
+    # Post-horizon holiday protection: when operating past the installed exchange_calendars
+    # horizon, an unlisted exchange holiday (e.g. New Year's Day) looks like a weekday to the
+    # fallback guard while every ticker/benchmark still ends on the prior session. Never overwrite
+    # a clean existing snapshot with pool-wide false DATA_STALE flags or fire duplicate alerts.
+    if (
+        guard.horizon_fallback
+        and guard.expected_session is not None
+        and as_of_date < guard.expected_session
+    ):
+        if (
+            not force
+            and not dry_run
+            and not no_write
+            and offline_fixture is None
+            and _is_existing_snapshot_complete(prev_snapshot, as_of_date, watchlist)
+            and not _has_pending_notify_retry(notify_state, as_of_date)
+        ):
+            logger.warning(
+                "[%s] %s is beyond installed %s calendar horizon and all fetched symbols end at %s; "
+                "treating %s as an unlisted holiday and preserving existing clean snapshot",
+                config.market,
+                guard.expected_session.isoformat(),
+                config.exchange_calendar,
+                as_of_str,
+                guard.expected_session.isoformat(),
+            )
+            print(
+                f"[{config.market}] 日期 {guard.expected_session.isoformat()} 超出本地交易日历范围"
+                f"且全池行情仍停留在 {as_of_str}，疑似未收录休市日；已安全跳过，保留原有干净快照。"
+            )
+            return EXIT_CODE_OK
+        logger.warning(
+            "[%s] %s is beyond installed %s calendar horizon and no symbol has bars for that date "
+            "(latest %s); clamping expected_session to %s to avoid false pool-wide DATA_STALE",
+            config.market,
+            guard.expected_session.isoformat(),
+            config.exchange_calendar,
+            as_of_str,
+            as_of_str,
+        )
         expected_session: date | None = as_of_date
+    elif offline_fixture is not None and now_utc is None and fixture_now_utc is None:
+        expected_session = as_of_date
     elif guard.expected_session is not None:
         expected_session = max(guard.expected_session, as_of_date)
     else:
@@ -735,7 +776,9 @@ def run_scan(
                 "price_raw": round(price_raw, 4) if price_raw is not None else None,
                 "adj_factor": round(adj_factor, 6) if adj_factor is not None else None,
                 "daily_change_pct": (
-                    round(daily_change_pct, 2) if daily_change_pct is not None else None
+                    (round(daily_change_pct, 2) + 0.0)
+                    if daily_change_pct is not None
+                    else None
                 ),
                 "state": evaluation.state,
                 "state_changed": evaluation.state_changed,
@@ -832,14 +875,14 @@ def run_scan(
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="US/HK sector-leader swing pullback scanner"
+        description="US/HK/CN sector-leader swing pullback scanner"
     )
     parser.add_argument(
         "--market",
         required=True,
         type=str.lower,
         choices=SUPPORTED_MARKETS,
-        help="Target market code (us or hk)",
+        help="Target market code (us, hk, or cn)",
     )
     parser.add_argument(
         "--dry-run",

@@ -206,3 +206,53 @@ def test_stamp_pages_assets_rewrites_version_and_rejects_bad_input(tmp_path: Pat
     )
     with pytest.raises(RuntimeError, match="app.js"):
         stamp_pages_assets(partial_html, "abc12345")
+
+
+def test_restore_from_data_branch_preserves_new_market_baseline_until_published(tmp_path: Path) -> None:
+    bare = tmp_path / "origin.git"
+    work = tmp_path / "work"
+    _git(["init", "--bare", str(bare)], cwd=tmp_path)
+    _git(["clone", str(bare), str(work)], cwd=tmp_path)
+    _git(["config", "user.name", "Tester"], cwd=work)
+    _git(["config", "user.email", "tester@example.com"], cwd=work)
+
+    # Seed main with legacy US + HK data only, then publish US to orphan data branch (so data branch lacks CN).
+    (work / "public/data/charts/us").mkdir(parents=True)
+    (work / "public/data/charts/hk").mkdir(parents=True)
+    (work / "state").mkdir(parents=True)
+    (work / "public/data/us.json").write_text('{"as_of":"2026-12-24","v":1}', encoding="utf-8")
+    (work / "public/data/charts/us/NVDA.json").write_text('[{"time":"2026-12-24"}]', encoding="utf-8")
+    (work / "public/data/hk.json").write_text('{"as_of":"2026-12-24","v":1}', encoding="utf-8")
+    (work / "public/data/charts/hk/0700.HK.json").write_text('[{"time":"2026-12-24"}]', encoding="utf-8")
+    (work / "state/us_notify_state.json").write_text("{}", encoding="utf-8")
+    (work / "state/hk_notify_state.json").write_text("{}", encoding="utf-8")
+    _git(["add", "-A"], cwd=work)
+    _git(["commit", "-m", "seed"], cwd=work)
+    _git(["push", "origin", "HEAD"], cwd=work)
+
+    # Publish US v2 into data branch (data branch now has US & HK, but NO CN).
+    (work / "public/data/us.json").write_text('{"as_of":"2026-12-25","v":2}', encoding="utf-8")
+    pub_us = publish_to_data_branch(work, market="us", remote="origin", branch="data", run_id="101")
+    assert pub_us["published"] is True
+
+    # Now simulate main adding brand-new CN baseline files before first Scan CN Market run.
+    (work / "public/data/us.json").write_text('{"as_of":"2026-12-24","v":1}', encoding="utf-8")
+    (work / "public/data/charts/cn").mkdir(parents=True)
+    (work / "public/data/cn.json").write_text('{"as_of":"2026-12-25","market":"CN"}', encoding="utf-8")
+    (work / "public/data/charts/cn/600900.SS.json").write_text('[{"time":"2026-12-25"}]', encoding="utf-8")
+    (work / "state/cn_notify_state.json").write_text("{}", encoding="utf-8")
+
+    # Restoring from data branch overlays US v2 while PRESERVING main's CN baseline!
+    assert restore_from_data_branch(work, remote="origin", branch="data", include_state=True) is True
+    assert json.loads((work / "public/data/us.json").read_text(encoding="utf-8"))["v"] == 2
+    assert (work / "public/data/cn.json").exists()
+    assert (work / "public/data/charts/cn/600900.SS.json").exists()
+    assert (work / "state/cn_notify_state.json").exists()
+
+    # Once CN is published to data branch, restore overlays CN from data branch too.
+    (work / "public/data/cn.json").write_text('{"as_of":"2026-12-26","market":"CN"}', encoding="utf-8")
+    pub_cn = publish_to_data_branch(work, market="cn", remote="origin", branch="data", run_id="102")
+    assert pub_cn["published"] is True
+    (work / "public/data/cn.json").unlink()
+    assert restore_from_data_branch(work, remote="origin", branch="data", include_state=True) is True
+    assert json.loads((work / "public/data/cn.json").read_text(encoding="utf-8"))["as_of"] == "2026-12-26"

@@ -30,7 +30,7 @@ from core.signals import (
 )
 from core.storage import atomic_write_json, load_json_if_exists
 
-SUPPORTED_MARKETS = ("us", "hk")
+SUPPORTED_MARKETS = ("us", "hk", "cn")
 RAPID_CHOP_TRADING_DAYS = 130  # ~6 months
 CRASH_THRESHOLD_PCT = -8.0
 SOLD_EARLY_THRESHOLD_PCT = 8.0
@@ -390,7 +390,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--market",
         default="all",
         type=str.lower,
-        choices=("us", "hk", "all"),
+        choices=("us", "hk", "cn", "all"),
         help="Target market (default: all)",
     )
     parser.add_argument(
@@ -451,7 +451,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("错误：请指定 --baseline-git-ref（如 v1.5.0）或 --baseline-config。")
         return 2
     if args.market == "all" and (args.baseline_config or args.candidate_config):
-        print("错误：传入单文件 --baseline-config / --candidate-config 时，请指定单个 --market us 或 hk。")
+        print("错误：传入单文件 --baseline-config / --candidate-config 时，请指定单个 --market us、hk 或 cn。")
         return 2
 
     markets = SUPPORTED_MARKETS if args.market == "all" else (args.market,)

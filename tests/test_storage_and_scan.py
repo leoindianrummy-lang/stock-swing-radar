@@ -687,3 +687,284 @@ def test_build_failed_item_forwards_adj_factor_to_holding_stop() -> None:
         config=us_cfg,
     )
     assert failed_fallback["holding"]["atr_stop"] == pytest.approx(92.0)
+
+
+def test_cn_adapter_lot_sizes_and_offline_scan(tmp_path: Path) -> None:
+    from markets.cn.adapter import CNMarketAdapter, _infer_cn_board
+
+    assert _infer_cn_board("688041.SS") == "科创板"
+    assert _infer_cn_board("300750.SZ") == "创业板"
+    assert _infer_cn_board("301001.SZ") == "创业板"
+    assert _infer_cn_board("002371.SZ") == "深市主板"
+    assert _infer_cn_board("000333.SZ") == "深市主板"
+    assert _infer_cn_board("600900.SS") == "沪市主板"
+    assert _infer_cn_board("999999.SS") == "A股"
+
+    cn_cfg = MarketConfig.from_dict(
+        json.loads((REPO_ROOT / "markets/cn/config.json").read_text(encoding="utf-8"))
+    )
+    adapter = CNMarketAdapter(cn_cfg)
+
+    main_stock = StockSpec("600900.SS", "长江电力", "水电与公用红利", "defensive", {"lot_size": 100, "lot_size_verified": True, "board": "沪市主板"})
+    meta_main = adapter.build_market_meta(main_stock, price_raw=28.5)
+    assert meta_main == {
+        "board": "沪市主板",
+        "lot_size": 100,
+        "lot_size_verified": True,
+        "min_lot_cost": 2850.0,
+    }
+
+    # Non-positive / non-finite prices never produce negative or invalid min_lot_cost.
+    assert adapter.build_market_meta(main_stock, price_raw=0.0)["min_lot_cost"] is None
+    assert adapter.build_market_meta(main_stock, price_raw=-5.0)["min_lot_cost"] is None
+    assert adapter.build_market_meta(main_stock, price_raw=float("nan"))["min_lot_cost"] is None
+    assert adapter.build_market_meta(main_stock, price_raw=None)["min_lot_cost"] is None
+
+    # Invalid/zero/bool lot_size falls back safely to board default.
+    bad_lot_stock = StockSpec("688041.SS", "海光信息", "半导体设备与算力", "growth_cyclical", {"lot_size": 0})
+    assert adapter.build_market_meta(bad_lot_stock, price_raw=100.0)["lot_size"] == 200
+    bool_lot_stock = StockSpec("600900.SS", "长江电力", "水电与公用红利", "defensive", {"lot_size": True})
+    assert adapter.build_market_meta(bool_lot_stock, price_raw=20.0)["lot_size"] == 100
+
+    # STAR Market (688xxx) defaults to 200-share minimum lot even when lot_size omitted.
+    star_stock = StockSpec("688041.SS", "海光信息", "半导体设备与算力", "growth_cyclical", {})
+    meta_star = adapter.build_market_meta(star_stock, price_raw=120.0)
+    assert meta_star["board"] == "科创板"
+    assert meta_star["lot_size"] == 200
+    assert meta_star["min_lot_cost"] == 24000.0
+
+    # End-to-end offline scan for CN market covering both 100-share Main Board and 200-share STAR Market.
+    repo = tmp_path / "cn_repo"
+    (repo / "markets/cn").mkdir(parents=True)
+    (repo / "state").mkdir(parents=True)
+    (repo / "public/data").mkdir(parents=True)
+    (repo / "markets/cn/config.json").write_text(
+        (REPO_ROOT / "markets/cn/config.json").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    (repo / "markets/cn/watchlist.json").write_text(
+        json.dumps(
+            {
+                "benchmarks": [{"ticker": "510300.SS", "name": "沪深300 ETF"}],
+                "stocks": [
+                    {
+                        "ticker": "600900.SS",
+                        "name": "长江电力",
+                        "sector": "水电与公用红利",
+                        "risk_group": "defensive",
+                        "board": "沪市主板",
+                        "lot_size": 100,
+                        "lot_size_verified": True,
+                    },
+                    {
+                        "ticker": "688041.SS",
+                        "name": "海光信息",
+                        "sector": "半导体设备与算力",
+                        "risk_group": "growth_cyclical",
+                        "board": "科创板",
+                        "lot_size": 200,
+                        "lot_size_verified": True,
+                    },
+                ],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    (repo / "state/cn_notify_state.json").write_text("{}", encoding="utf-8")
+
+    dates = pd.bdate_range(end="2026-12-25", periods=220)
+    bars = [
+        {
+            "Date": d.strftime("%Y-%m-%d"),
+            "Open": round(25.0 + i * 0.02, 4),
+            "High": round(25.2 + i * 0.02, 4),
+            "Low": round(24.8 + i * 0.02, 4),
+            "Close": round(25.1 + i * 0.02, 4),
+            "Adj Close": round(25.1 + i * 0.02, 4),
+            "Volume": 10_000_000,
+        }
+        for i, d in enumerate(dates)
+    ]
+    fixture_path = tmp_path / "cn_fixture.json"
+    fixture_path.write_text(
+        json.dumps(
+            {
+                "as_of_utc": "2026-12-25T08:00:00Z",
+                "tickers": {
+                    "510300.SS": {"bars": bars},
+                    "600900.SS": {"bars": bars},
+                    "688041.SS": {"bars": bars},
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    rc = run_scan(
+        market="cn",
+        dry_run=True,
+        force=False,
+        offline_fixture=fixture_path,
+        repo_root=repo,
+    )
+    assert rc == 0
+    snap = json.loads((repo / "public/data/cn.json").read_text(encoding="utf-8"))
+    assert snap["market"] == "CN"
+    assert snap["currency"] == "CNY"
+    assert snap["primary_benchmark"] == "510300.SS"
+    assert len(snap["items"]) == 2
+    by_tk = {it["ticker"]: it for it in snap["items"]}
+    assert by_tk["600900.SS"]["market_meta"]["board"] == "沪市主板"
+    assert by_tk["600900.SS"]["market_meta"]["lot_size"] == 100
+    assert by_tk["688041.SS"]["market_meta"]["board"] == "科创板"
+    assert by_tk["688041.SS"]["market_meta"]["lot_size"] == 200
+    assert by_tk["688041.SS"]["market_meta"]["min_lot_cost"] == pytest.approx(
+        round(by_tk["688041.SS"]["price_raw"] * 200, 2)
+    )
+    assert (repo / "public/data/charts/cn/600900.SS.json").exists()
+    assert (repo / "public/data/charts/cn/688041.SS.json").exists()
+
+
+def test_post_horizon_unlisted_holiday_preserves_clean_snapshot_without_stale(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from datetime import timedelta
+    from core.calendar_guard import get_exchange_calendar
+    from core.signals import FLAG_DATA_STALE
+    from markets.cn.adapter import CNMarketAdapter
+
+    xshg_last = get_exchange_calendar("XSHG").last_session.date()
+    holiday_weekday = xshg_last + timedelta(days=1)
+    while holiday_weekday.weekday() >= 5:
+        holiday_weekday += timedelta(days=1)
+
+    repo = tmp_path / "cn_holiday_repo"
+    (repo / "markets/cn").mkdir(parents=True)
+    (repo / "state").mkdir(parents=True)
+    (repo / "public/data").mkdir(parents=True)
+    cn_cfg_dict = json.loads((REPO_ROOT / "markets/cn/config.json").read_text(encoding="utf-8"))
+    cn_cfg = MarketConfig.from_dict(cn_cfg_dict)
+    (repo / "markets/cn/config.json").write_text(json.dumps(cn_cfg_dict), encoding="utf-8")
+    (repo / "markets/cn/watchlist.json").write_text(
+        json.dumps(
+            {
+                "benchmarks": [{"ticker": "510300.SS", "name": "沪深300 ETF"}],
+                "stocks": [
+                    {
+                        "ticker": "600900.SS",
+                        "name": "长江电力",
+                        "sector": "水电与公用红利",
+                        "risk_group": "defensive",
+                        "board": "沪市主板",
+                        "lot_size": 100,
+                        "lot_size_verified": True,
+                    },
+                    {
+                        "ticker": "688041.SS",
+                        "name": "海光信息",
+                        "sector": "半导体设备与算力",
+                        "risk_group": "growth_cyclical",
+                        "board": "科创板",
+                        "lot_size": 200,
+                        "lot_size_verified": True,
+                    },
+                ],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    (repo / "state/cn_notify_state.json").write_text("{}", encoding="utf-8")
+
+    dates = pd.bdate_range(end=xshg_last.isoformat(), periods=220)
+    full_df = pd.DataFrame(
+        {
+            "Open": 25.0 + np.arange(len(dates)) * 0.02,
+            "High": 25.2 + np.arange(len(dates)) * 0.02,
+            "Low": 24.8 + np.arange(len(dates)) * 0.02,
+            "Close": 25.1 + np.arange(len(dates)) * 0.02,
+            "Adj Close": 25.1 + np.arange(len(dates)) * 0.02,
+            "Volume": np.full(len(dates), 10_000_000.0),
+        },
+        index=dates,
+    )
+    halted_df = full_df.iloc[:-4].copy()
+
+    class _HolidayAdapter(CNMarketAdapter):
+        def __init__(self, cfg: MarketConfig, halt_star: bool = False) -> None:
+            super().__init__(cfg)
+            self.halt_star = halt_star
+
+        def fetch_histories(self, tickers: list[str]) -> dict[str, FetchedHistory]:
+            out: dict[str, FetchedHistory] = {}
+            for tk in tickers:
+                df = halted_df.copy() if (self.halt_star and tk == "688041.SS") else full_df.copy()
+                out[tk] = FetchedHistory(ticker=tk, df=df)
+            return out
+
+    dispatch_calls: list[int] = []
+    monkeypatch.setattr(
+        "scripts.scan.dispatch_notifications",
+        lambda **_kw: dispatch_calls.append(1) or [],
+    )
+    for var in (
+        "WECHAT_WORK_WEBHOOK_URL",
+        "DINGTALK_WEBHOOK_URL",
+        "DINGTALK_SECRET",
+        "SERVERCHAN_SENDKEY",
+        "BARK_URL",
+    ):
+        monkeypatch.delenv(var, raising=False)
+
+    # 1. Official run on cal.last_session produces a clean snapshot (as_of == xshg_last, zero DATA_STALE).
+    last_day_utc = datetime(xshg_last.year, xshg_last.month, xshg_last.day, 7, 30, tzinfo=timezone.utc)
+    rc_last = run_scan(
+        market="cn",
+        dry_run=False,
+        force=False,
+        repo_root=repo,
+        now_utc=last_day_utc,
+        adapter_override=_HolidayAdapter(cn_cfg),
+    )
+    assert rc_last == 0
+    snap_path = repo / "public/data/cn.json"
+    snap_before = json.loads(snap_path.read_text(encoding="utf-8"))
+    assert snap_before["as_of"] == xshg_last.isoformat()
+    assert all(FLAG_DATA_STALE not in it["flags"] for it in snap_before["items"])
+
+    # 2. Scheduled run on the post-horizon weekday holiday (bars still end at xshg_last):
+    #    must safe-skip with exit 0, preserve clean snapshot untouched, and send zero notifications.
+    holiday_utc = datetime(
+        holiday_weekday.year, holiday_weekday.month, holiday_weekday.day, 7, 30, tzinfo=timezone.utc
+    )
+    rc_hol = run_scan(
+        market="cn",
+        dry_run=False,
+        force=False,
+        repo_root=repo,
+        now_utc=holiday_utc,
+        adapter_override=_HolidayAdapter(cn_cfg),
+    )
+    assert rc_hol == 0
+    snap_after = json.loads(snap_path.read_text(encoding="utf-8"))
+    assert snap_after == snap_before
+    assert dispatch_calls == []
+
+    # 3. Bootstrap / dry-run on that same unlisted holiday with one genuinely halted stock:
+    #    healthy stock (at xshg_last) gets NO DATA_STALE, while halted stock DOES get DATA_STALE.
+    snap_path.unlink()
+    rc_boot = run_scan(
+        market="cn",
+        dry_run=True,
+        force=False,
+        repo_root=repo,
+        now_utc=holiday_utc,
+        adapter_override=_HolidayAdapter(cn_cfg, halt_star=True),
+    )
+    assert rc_boot == 0
+    snap_boot = json.loads(snap_path.read_text(encoding="utf-8"))
+    by_tk = {it["ticker"]: it for it in snap_boot["items"]}
+    assert FLAG_DATA_STALE not in by_tk["600900.SS"]["flags"]
+    assert FLAG_DATA_STALE in by_tk["688041.SS"]["flags"]

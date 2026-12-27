@@ -70,15 +70,29 @@ const MA_CONFIGS = [
   { key: "ma200", label: "MA200", chkId: "chk-ma200", color: "#a855f7", width: 1.8 },
 ];
 
+const SUPPORTED_MARKETS = ["us", "hk", "cn"];
 const LOCAL_HOLDINGS_KEY = "ssr_local_holdings_v1";
 const LOCAL_NOTES_KEY = "ssr_local_notes_v1";
 const SUBCHART_PREFS_KEY = "ssr_subchart_prefs";
+const COLOR_SCHEME_KEY = "ssr_color_scheme";
+
+function _emptyMarketBuckets() {
+  const out = {};
+  for (const m of SUPPORTED_MARKETS) out[m] = {};
+  return out;
+}
+
+function _emptySnapshotsMap() {
+  const out = {};
+  for (const m of SUPPORTED_MARKETS) out[m] = null;
+  return out;
+}
 
 const appState = {
-  snapshots: { us: null, hk: null },
+  snapshots: _emptySnapshotsMap(),
   chartCache: new Map(),
-  localHoldings: { us: {}, hk: {} },
-  localNotes: { us: {}, hk: {} },
+  localHoldings: _emptyMarketBuckets(),
+  localNotes: _emptyMarketBuckets(),
   market: "us",
   stateFilter: "ALL",
   sectorFilter: "ALL",
@@ -188,11 +202,11 @@ function sanitizeHoldingRecord(raw) {
 }
 
 function loadLocalHoldings() {
-  const out = { us: {}, hk: {} };
+  const out = _emptyMarketBuckets();
   try {
     const raw = JSON.parse(localStorage.getItem(LOCAL_HOLDINGS_KEY) || "{}");
     if (_isPlainObject(raw)) {
-      for (const m of ["us", "hk"]) {
+      for (const m of SUPPORTED_MARKETS) {
         const bucket = raw[m];
         if (!_isPlainObject(bucket)) continue;
         for (const [tk, rec] of Object.entries(bucket)) {
@@ -226,11 +240,11 @@ function sanitizeNoteRecord(raw) {
 }
 
 function loadLocalNotes() {
-  const out = { us: {}, hk: {} };
+  const out = _emptyMarketBuckets();
   try {
     const raw = JSON.parse(localStorage.getItem(LOCAL_NOTES_KEY) || "{}");
     if (_isPlainObject(raw)) {
-      for (const m of ["us", "hk"]) {
+      for (const m of SUPPORTED_MARKETS) {
         const bucket = raw[m];
         if (!_isPlainObject(bucket)) continue;
         for (const [tk, rec] of Object.entries(bucket)) {
@@ -371,6 +385,55 @@ function updateQuickFilterCounters(snapshot = appState.snapshots[appState.market
   }
 }
 
+function getUpDownPalette(isLight) {
+  const isCnRedUp = document.documentElement.getAttribute("data-color-scheme") === "cn";
+  if (isCnRedUp) {
+    return {
+      up: isLight ? "#dc2626" : "#f43f5e",
+      down: isLight ? "#047857" : "#10b981",
+      volUp: isLight ? "rgba(220, 38, 38, 0.34)" : "rgba(244, 63, 94, 0.30)",
+      volDown: isLight ? "rgba(4, 120, 87, 0.34)" : "rgba(16, 185, 129, 0.28)",
+      macdUp: "rgba(244, 63, 94, 0.58)",
+      macdDown: "rgba(16, 185, 129, 0.55)",
+    };
+  }
+  return {
+    up: "#10b981",
+    down: "#f43f5e",
+    volUp: isLight ? "rgba(4, 120, 87, 0.36)" : "rgba(16, 185, 129, 0.28)",
+    volDown: isLight ? "rgba(225, 29, 72, 0.32)" : "rgba(244, 63, 94, 0.28)",
+    macdUp: "rgba(16, 185, 129, 0.55)",
+    macdDown: "rgba(244, 63, 94, 0.55)",
+  };
+}
+
+function setColorScheme(scheme) {
+  const norm = scheme === "cn" ? "cn" : "intl";
+  document.documentElement.setAttribute("data-color-scheme", norm);
+  try {
+    localStorage.setItem(COLOR_SCHEME_KEY, norm);
+  } catch {
+    // Ignore storage errors in restricted browsing modes.
+  }
+  const btn = $("btn-color-scheme");
+  if (btn) {
+    const isCn = norm === "cn";
+    btn.textContent = isCn ? "红涨绿跌" : "绿涨红跌";
+    btn.setAttribute("aria-pressed", String(isCn));
+    btn.title = isCn
+      ? "当前：红涨绿跌（点击切换为绿涨红跌）"
+      : "当前：绿涨红跌（点击切换为红涨绿跌）";
+  }
+  if (appState.activeItem && appState.activeChartData.length) {
+    const prevRange = appState.activeChart?.timeScale().getVisibleLogicalRange() || null;
+    const prevPinned = appState.activeChartSeries?.getPinnedTime?.() || null;
+    renderDetailChart(appState.activeItem, appState.activeChartData, {
+      preserveLogicalRange: prevRange,
+      preservePinnedTime: prevPinned,
+    });
+  }
+}
+
 function setTheme(theme) {
   document.documentElement.setAttribute("data-theme", theme);
   try {
@@ -396,9 +459,10 @@ async function fetchMarketSnapshot(market) {
 }
 
 function updateMarketBadges() {
-  for (const m of ["us", "hk"]) {
+  for (const m of SUPPORTED_MARKETS) {
     const snap = appState.snapshots[m];
     const badge = $(`badge-${m}`);
+    if (!badge) continue;
     if (!snap || !Array.isArray(snap.items)) {
       badge.textContent = "-";
       continue;
@@ -621,6 +685,9 @@ function renderFlagChips(flags) {
 function formatMarketMetaSummary(item, currency) {
   const meta = item.market_meta || {};
   const parts = [];
+  if (meta.board) {
+    parts.push(String(meta.board));
+  }
   if (meta.min_lot_cost !== null && meta.min_lot_cost !== undefined) {
     const unverifiedTag = meta.lot_size_verified === false ? "·未核验" : "";
     parts.push(`一手 ${fmtMoney(meta.min_lot_cost, currency)} (${meta.lot_size}股${unverifiedTag})`);
@@ -859,7 +926,7 @@ function populateHoldingEditor(item, snapshot) {
   }
   if (holding.stop_breached) {
     parts.push("⚠️ 已触及止损");
-    summary.className = "holding-live-summary chg-neg";
+    summary.className = "holding-live-summary text-danger";
   } else {
     summary.className = `holding-live-summary ${chgClass(holding.unrealized_pnl_pct)}`;
   }
@@ -893,7 +960,7 @@ function populateNoteEditor(item, snapshot) {
     parts.push(`目标价 ${fmtNum(rec.target_price, 2)} ${currency}${hit ? " (已触达)" : ""}`);
   }
   if (rec.note) parts.push("已记录备忘");
-  summary.className = `holding-live-summary ${hit ? "chg-pos" : ""}`;
+  summary.className = `holding-live-summary ${hit ? "text-ok" : ""}`;
   summary.textContent = parts.join(" · ");
 }
 
@@ -1061,6 +1128,9 @@ function renderMetricsPanel(item, currency, snapshot = appState.snapshots[appSta
     ["周线趋势", weeklyTrendLabel],
   ];
 
+  if (meta.board) {
+    cells.push(["交易板块", String(meta.board)]);
+  }
   if ("lot_size" in meta) {
     const lotLabel = meta.lot_size
       ? `${meta.lot_size} 股${meta.lot_size_verified === false ? " (未核验)" : ""}`
@@ -1119,7 +1189,7 @@ function destroyActiveChart() {
   $("rs-pane")?.classList.add("hidden");
 }
 
-function _computeMacd(bars) {
+function _computeMacd(bars, palette = null) {
   const closes = bars.map((b) => _toFiniteOrNull(b.close));
   const ema = (vals, period) => {
     const out = new Array(vals.length).fill(null);
@@ -1155,6 +1225,8 @@ function _computeMacd(bars) {
   const difData = [];
   const deaData = [];
   const histData = [];
+  const macdUpColor = palette?.macdUp || "rgba(16, 185, 129, 0.55)";
+  const macdDownColor = palette?.macdDown || "rgba(244, 63, 94, 0.55)";
   for (let i = 0; i < bars.length; i++) {
     const t = bars[i].time;
     const d = dif[i];
@@ -1169,7 +1241,7 @@ function _computeMacd(bars) {
         ? {
             time: t,
             value: Number(h.toFixed(4)),
-            color: h >= 0 ? "rgba(16, 185, 129, 0.55)" : "rgba(244, 63, 94, 0.55)",
+            color: h >= 0 ? macdUpColor : macdDownColor,
           }
         : { time: t }
     );
@@ -1390,13 +1462,14 @@ function renderDetailChart(item, dailyBars, options = {}) {
     },
   });
 
+  const palette = getUpDownPalette(isLight);
   const candleSeries = chart.addCandlestickSeries({
-    upColor: "#10b981",
-    downColor: "#f43f5e",
-    borderUpColor: "#10b981",
-    borderDownColor: "#f43f5e",
-    wickUpColor: "#10b981",
-    wickDownColor: "#f43f5e",
+    upColor: palette.up,
+    downColor: palette.down,
+    borderUpColor: palette.up,
+    borderDownColor: palette.down,
+    wickUpColor: palette.up,
+    wickDownColor: palette.down,
   });
 
   const candleData = bars
@@ -1419,8 +1492,8 @@ function renderDetailChart(item, dailyBars, options = {}) {
   volSeries.priceScale().applyOptions({
     scaleMargins: { top: 0.82, bottom: 0 },
   });
-  const volUpColor = isLight ? "rgba(4, 120, 87, 0.36)" : "rgba(16, 185, 129, 0.28)";
-  const volDownColor = isLight ? "rgba(225, 29, 72, 0.32)" : "rgba(244, 63, 94, 0.28)";
+  const volUpColor = palette.volUp;
+  const volDownColor = palette.volDown;
   volSeries.setData(
     bars
       .filter((b) => b.volume != null)
@@ -1703,7 +1776,7 @@ function renderDetailChart(item, dailyBars, options = {}) {
   if (showMacd) {
     $("macd-pane").classList.remove("hidden");
     const mcEl = $("macd-container");
-    macdModel = _computeMacd(bars);
+    macdModel = _computeMacd(bars, palette);
     const macdChart = window.LightweightCharts.createChart(mcEl, makeSubChartOptions(mcEl));
     const histS = macdChart.addHistogramSeries({
       priceLineVisible: false,
@@ -1914,7 +1987,7 @@ function renderHoldingsManagerList() {
   const container = $("holdings-list");
   const holdingRows = [];
   const noteRows = [];
-  for (const m of ["us", "hk"]) {
+  for (const m of SUPPORTED_MARKETS) {
     const snap = appState.snapshots[m];
     const currency = snap?.currency || m.toUpperCase();
     const itemMap = new Map((snap?.items || []).map((it) => [String(it.ticker).toUpperCase(), it]));
@@ -1993,7 +2066,7 @@ function renderHoldingsManagerList() {
 function showHoldingsIoStatus(msg, isError = false) {
   const el = $("holdings-io-status");
   el.textContent = msg;
-  el.className = `hint-text ${isError ? "chg-neg" : "chg-pos"}`;
+  el.className = `hint-text ${isError ? "text-danger" : "text-ok"}`;
   el.classList.remove("hidden");
 }
 
@@ -2506,17 +2579,15 @@ function bindEvents() {
       }
       const srcHoldings = _isPlainObject(parsed.holdings) ? parsed.holdings : parsed;
       const srcNotes = _isPlainObject(parsed.notes) ? parsed.notes : null;
-      const mergedHoldings = {
-        us: { ...appState.localHoldings.us },
-        hk: { ...appState.localHoldings.hk },
-      };
-      const mergedNotes = {
-        us: { ...appState.localNotes.us },
-        hk: { ...appState.localNotes.hk },
-      };
+      const mergedHoldings = _emptyMarketBuckets();
+      const mergedNotes = _emptyMarketBuckets();
+      for (const m of SUPPORTED_MARKETS) {
+        mergedHoldings[m] = { ...(appState.localHoldings[m] || {}) };
+        mergedNotes[m] = { ...(appState.localNotes[m] || {}) };
+      }
       let importedHoldings = 0;
       let importedNotes = 0;
-      for (const m of ["us", "hk"]) {
+      for (const m of SUPPORTED_MARKETS) {
         if (_isPlainObject(srcHoldings?.[m])) {
           for (const [tk, rec] of Object.entries(srcHoldings[m])) {
             const clean = sanitizeHoldingRecord(rec);
@@ -2562,12 +2633,11 @@ function bindEvents() {
   });
 
   $("btn-clear-all-holdings").addEventListener("click", () => {
-    const hasAny =
-      Object.keys(appState.localHoldings.us || {}).length +
-        Object.keys(appState.localHoldings.hk || {}).length +
-        Object.keys(appState.localNotes.us || {}).length +
-        Object.keys(appState.localNotes.hk || {}).length >
-      0;
+    const hasAny = SUPPORTED_MARKETS.some(
+      (m) =>
+        Object.keys(appState.localHoldings[m] || {}).length > 0 ||
+        Object.keys(appState.localNotes[m] || {}).length > 0
+    );
     if (
       hasAny &&
       !window.confirm(
@@ -2576,8 +2646,8 @@ function bindEvents() {
     ) {
       return;
     }
-    appState.localHoldings = { us: {}, hk: {} };
-    appState.localNotes = { us: {}, hk: {} };
+    appState.localHoldings = _emptyMarketBuckets();
+    appState.localNotes = _emptyMarketBuckets();
     saveLocalHoldings();
     saveLocalNotes();
     renderHoldingsManagerList();
@@ -2616,7 +2686,7 @@ function bindEvents() {
     const rawTp = $("note-target-price").value;
     if (rawTp !== "" && (!Number.isFinite(Number(rawTp)) || Number(rawTp) <= 0)) {
       const summary = $("note-live-summary");
-      summary.className = "holding-live-summary chg-neg";
+      summary.className = "holding-live-summary text-danger";
       summary.textContent = "目标关注价须大于 0（留空则不画线）";
       return;
     }
@@ -2663,7 +2733,7 @@ function bindEvents() {
     });
     if (!clean) {
       const summary = $("holding-live-summary");
-      summary.className = "holding-live-summary chg-neg";
+      summary.className = "holding-live-summary text-danger";
       summary.textContent = "请输入大于 0 的有效持仓成本价";
       return;
     }
@@ -2740,6 +2810,11 @@ function bindEvents() {
   });
   $("guide-modal").addEventListener("click", (e) => {
     if (e.target === $("guide-modal")) $("guide-modal").classList.add("hidden");
+  });
+
+  $("btn-color-scheme")?.addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-color-scheme") || "intl";
+    setColorScheme(cur === "cn" ? "intl" : "cn");
   });
 
   $("btn-theme").addEventListener("click", () => {
@@ -2885,13 +2960,21 @@ function bindEvents() {
 async function init() {
   loadLocalHoldings();
   loadLocalNotes();
-  const savedTheme = localStorage.getItem("ssr_theme") || "dark";
+  let savedTheme = "dark";
+  let savedColorScheme = "intl";
+  try {
+    savedTheme = localStorage.getItem("ssr_theme") || "dark";
+    savedColorScheme = localStorage.getItem(COLOR_SCHEME_KEY) || "intl";
+  } catch {
+    // Ignore storage errors in restricted browsing modes.
+  }
   setTheme(savedTheme);
+  setColorScheme(savedColorScheme);
   bindEvents();
 
   const params = new URLSearchParams(window.location.search);
   const reqMarket = (params.get("market") || "").toLowerCase();
-  if (reqMarket === "us" || reqMarket === "hk") {
+  if (SUPPORTED_MARKETS.includes(reqMarket)) {
     appState.market = reqMarket;
     document.querySelectorAll(".market-tab").forEach((b) => {
       const isAct = b.dataset.market === reqMarket;
@@ -2900,19 +2983,18 @@ async function init() {
     });
   }
 
-  const results = await Promise.allSettled([
-    fetchMarketSnapshot("us"),
-    fetchMarketSnapshot("hk"),
-  ]);
-
-  if (results[0].status === "fulfilled") appState.snapshots.us = results[0].value;
-  if (results[1].status === "fulfilled") appState.snapshots.hk = results[1].value;
+  const results = await Promise.allSettled(
+    SUPPORTED_MARKETS.map((m) => fetchMarketSnapshot(m))
+  );
+  SUPPORTED_MARKETS.forEach((m, idx) => {
+    if (results[idx].status === "fulfilled") appState.snapshots[m] = results[idx].value;
+  });
 
   updateMarketBadges();
 
   if (!appState.snapshots[appState.market]) {
-    const fallbackMarket = appState.market === "us" ? "hk" : "us";
-    if (appState.snapshots[fallbackMarket]) {
+    const fallbackMarket = SUPPORTED_MARKETS.find((m) => Boolean(appState.snapshots[m]));
+    if (fallbackMarket) {
       appState.market = fallbackMarket;
       document.querySelectorAll(".market-tab").forEach((b) => {
         const isAct = b.dataset.market === fallbackMarket;
@@ -2921,7 +3003,8 @@ async function init() {
       });
     } else {
       const banner = $("status-banner");
-      banner.textContent = "未能加载快照数据（public/data/us.json 与 hk.json）。请先运行扫描脚本生成数据，并通过 HTTP 服务器打开本页。";
+      banner.textContent =
+        "未能加载快照数据（public/data/us.json、hk.json 与 cn.json）。请先运行扫描脚本生成数据，并通过 HTTP 服务器打开本页。";
       banner.classList.remove("hidden");
       return;
     }

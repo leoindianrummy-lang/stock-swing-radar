@@ -10,7 +10,7 @@ from typing import Any, Sequence
 from core.signals import compute_pool_backtest_summary
 from core.storage import atomic_write_json, load_json_if_exists
 
-SUPPORTED_MARKETS = ("us", "hk")
+SUPPORTED_MARKETS = ("us", "hk", "cn")
 
 
 def build_market_backtest_summary(
@@ -137,13 +137,13 @@ def format_backtest_report(summary: dict[str, Any], *, top_n: int = 10) -> str:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Summarize 5-year historical backtest and sector relative strength across US/HK pools"
+        description="Summarize 5-year historical backtest and sector relative strength across US/HK/CN pools"
     )
     parser.add_argument(
         "--market",
         default="all",
         type=str.lower,
-        choices=("us", "hk", "all"),
+        choices=("us", "hk", "cn", "all"),
         help="Target market to audit (default: all)",
     )
     parser.add_argument(

@@ -1,0 +1,86 @@
+name: Scan CN Market
+
+on:
+  schedule:
+    # CST 15:30 (07:30 UTC), safely clears 15:00 regular close + 25m buffer
+    - cron: "30 7 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "跳过交易日与收盘缓冲校验 (仅调试用)"
+        required: false
+        default: false
+        type: boolean
+      dry_run:
+        description: "演练模式 (跳过外部推送、不改状态文件且不提交仓库)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: swing-radar-data
+  cancel-in-progress: false
+
+jobs:
+  scan-cn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout code branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Restore latest snapshots and notify state from data branch
+        run: python -m scripts.sync_data_branch restore --remote origin --branch data
+
+      - name: Run CN market scan
+        id: scan
+        env:
+          WECHAT_WORK_WEBHOOK_URL: ${{ secrets.WECHAT_WORK_WEBHOOK_URL }}
+          DINGTALK_WEBHOOK_URL: ${{ secrets.DINGTALK_WEBHOOK_URL }}
+          DINGTALK_SECRET: ${{ secrets.DINGTALK_SECRET }}
+          SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+          BARK_URL: ${{ secrets.BARK_URL }}
+          DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
+          NOTIFY_ON_EMPTY: ${{ vars.NOTIFY_ON_EMPTY }}
+          INPUT_FORCE: ${{ inputs.force }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          ARGS="--market cn"
+          if [ "${INPUT_FORCE}" = "true" ]; then
+            ARGS="$ARGS --force"
+          fi
+          if [ "${INPUT_DRY_RUN}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          set +e
+          python -m scripts.scan $ARGS
+          SCAN_RC=$?
+          set -e
+          echo "scan_rc=${SCAN_RC}" >> "$GITHUB_OUTPUT"
+          if [ "${SCAN_RC}" -ne 0 ] && [ "${SCAN_RC}" -ne 3 ]; then
+            exit "${SCAN_RC}"
+          fi
+
+      - name: Publish updated CN data and notify state to orphan data branch
+        if: ${{ inputs.dry_run != true && (steps.scan.outputs.scan_rc == '0' || steps.scan.outputs.scan_rc == '3') }}
+        run: python -m scripts.sync_data_branch publish --market cn --remote origin --branch data --run-id "${GITHUB_RUN_ID}"
+
+      - name: Fail job if external notification delivery failed
+        if: ${{ steps.scan.outputs.scan_rc == '3' }}
+        run: |
+          echo "::error::CN snapshot was saved and published to data branch, but all external notification channels failed."
+          exit 1

@@ -4,7 +4,12 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from core.calendar_guard import check_market_close_guard, trading_days_between
+from core.calendar_guard import (
+    check_market_close_guard,
+    get_exchange_calendar,
+    latest_completed_session,
+    trading_days_between,
+)
 from core.models import MarketConfig
 from core.notify import evaluate_notifications, format_console_report
 from core.signals import (
@@ -206,3 +211,104 @@ def test_notify_three_trading_day_cooldown_and_bypasses() -> None:
         us_cfg,
     )
     assert dec_neutral[0].should_notify is False
+
+
+def test_calendar_guard_horizon_fallback_for_xshg_post_year_end() -> None:
+    cn_cfg = _cfg("CN", "CNY", "XSHG", "Asia/Shanghai")
+    cal = get_exchange_calendar("XSHG")
+    # Pick first Monday strictly after cal.last_session (e.g. 2027-01-04 when last_session is 2026-12-31).
+    from datetime import timedelta
+
+    probe = cal.last_session.date() + timedelta(days=1)
+    while probe.weekday() != 0:
+        probe += timedelta(days=1)
+    sat = probe - timedelta(days=2)
+
+    # In-bounds session has horizon_fallback == False.
+    in_bounds_dt = datetime(2026, 12, 25, 7, 30, tzinfo=timezone.utc)
+    dec_in = check_market_close_guard(cn_cfg, now_utc=in_bounds_dt, force=False)
+    assert dec_in.allowed is True
+    assert dec_in.horizon_fallback is False
+
+    # Weekend strictly after calendar horizon is rejected as non-trading day.
+    wknd_dt = datetime(sat.year, sat.month, sat.day, 8, 0, tzinfo=timezone.utc)
+    dec_wknd = check_market_close_guard(cn_cfg, now_utc=wknd_dt, force=False)
+    assert dec_wknd.allowed is False
+    assert dec_wknd.horizon_fallback is True
+    assert "not a trading day" in dec_wknd.reason
+
+    # Weekday before 15:00 + 25m CST (15:10 CST = 07:10 UTC) is blocked by buffer.
+    pre_buf = datetime(probe.year, probe.month, probe.day, 7, 10, tzinfo=timezone.utc)
+    dec_pre = check_market_close_guard(cn_cfg, now_utc=pre_buf, force=False)
+    assert dec_pre.allowed is False
+    assert dec_pre.horizon_fallback is True
+    assert "calendar-horizon weekday fallback" in dec_pre.reason
+
+    # Weekday after 15:25 CST (15:30 CST = 07:30 UTC) is allowed with expected_session == probe.
+    post_buf = datetime(probe.year, probe.month, probe.day, 7, 30, tzinfo=timezone.utc)
+    dec_post = check_market_close_guard(cn_cfg, now_utc=post_buf, force=False)
+    assert dec_post.allowed is True
+    assert dec_post.horizon_fallback is True
+    assert dec_post.expected_session == probe
+    assert "calendar-horizon weekday fallback" in dec_post.reason
+    assert latest_completed_session("XSHG", now_utc=post_buf, timezone_name="Asia/Shanghai") == probe
+
+
+def test_calendar_guard_post_horizon_modal_close_dst_and_busday_count() -> None:
+    from datetime import date, timedelta
+    from zoneinfo import ZoneInfo
+    from core.calendar_guard import _infer_regular_close_hm
+
+    # 1. Out-of-bounds trading_days_between must follow (start, end] semantics without off-by-one.
+    xshg_end = get_exchange_calendar("XSHG").last_session.date()
+    first_mon = xshg_end + timedelta(days=1)
+    while first_mon.weekday() != 0:
+        first_mon += timedelta(days=1)
+    sat = first_mon - timedelta(days=2)
+    fri = first_mon - timedelta(days=3)
+    tue = first_mon + timedelta(days=1)
+    assert trading_days_between("XSHG", sat, first_mon) == 1
+    assert trading_days_between("XSHG", first_mon, sat) == -1
+    assert trading_days_between("XSHG", fri, sat) == 0
+    assert trading_days_between("XSHG", first_mon, tue) == 1
+
+    # 2. XHKG modal close inference must pick regular 16:00 HKT even if last_session is a 12:00 half-day.
+    hk_cal = get_exchange_calendar("XHKG")
+    assert _infer_regular_close_hm(hk_cal, ZoneInfo("Asia/Hong_Kong")) == (16, 0)
+    hk_cfg = _cfg("HK", "HKD", "XHKG", "Asia/Hong_Kong")
+    hk_mon = hk_cal.last_session.date() + timedelta(days=1)
+    while hk_mon.weekday() != 0:
+        hk_mon += timedelta(days=1)
+    # 12:30 HKT (04:30 UTC) would wrongly pass if half-day 12:00 were used; modal 16:00 blocks it.
+    hk_midday = datetime(hk_mon.year, hk_mon.month, hk_mon.day, 4, 30, tzinfo=timezone.utc)
+    assert check_market_close_guard(hk_cfg, now_utc=hk_midday, force=False).allowed is False
+    # 16:30 HKT (08:30 UTC) clears 16:00 + 25m buffer.
+    hk_post = datetime(hk_mon.year, hk_mon.month, hk_mon.day, 8, 30, tzinfo=timezone.utc)
+    dec_hk = check_market_close_guard(hk_cfg, now_utc=hk_post, force=False)
+    assert dec_hk.allowed is True
+    assert dec_hk.horizon_fallback is True
+
+    # 3. XNYS post-horizon fallback respects both winter EST (UTC-5) and summer EDT (UTC-4).
+    us_cfg = _cfg("US", "USD", "XNYS", "America/New_York")
+    us_end_year = get_exchange_calendar("XNYS").last_session.date().year
+    # Pick a winter Monday (Jan) and a summer Monday (Jul) strictly after XNYS horizon.
+    winter_mon = date(us_end_year + 1, 1, 10)
+    while winter_mon.weekday() != 0:
+        winter_mon += timedelta(days=1)
+    summer_mon = date(us_end_year + 1, 7, 10)
+    while summer_mon.weekday() != 0:
+        summer_mon += timedelta(days=1)
+    # Winter EST: 16:00 EST = 21:00 UTC -> 21:20 UTC blocked, 21:30 UTC allowed.
+    assert check_market_close_guard(
+        us_cfg, now_utc=datetime(winter_mon.year, winter_mon.month, winter_mon.day, 21, 20, tzinfo=timezone.utc), force=False
+    ).allowed is False
+    assert check_market_close_guard(
+        us_cfg, now_utc=datetime(winter_mon.year, winter_mon.month, winter_mon.day, 21, 30, tzinfo=timezone.utc), force=False
+    ).allowed is True
+    # Summer EDT: 16:00 EDT = 20:00 UTC -> 20:20 UTC blocked, 20:30 UTC allowed.
+    assert check_market_close_guard(
+        us_cfg, now_utc=datetime(summer_mon.year, summer_mon.month, summer_mon.day, 20, 20, tzinfo=timezone.utc), force=False
+    ).allowed is False
+    assert check_market_close_guard(
+        us_cfg, now_utc=datetime(summer_mon.year, summer_mon.month, summer_mon.day, 20, 30, tzinfo=timezone.utc), force=False
+    ).allowed is True
