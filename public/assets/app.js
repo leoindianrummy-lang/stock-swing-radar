@@ -20,6 +20,13 @@ const STATE_META = {
 
 const ACTIONABLE_STATES = new Set(["RISK_EXIT", "RIGHT_BUY", "LEFT_BUY", "TAKE_PROFIT"]);
 
+const MARKER_PRIORITY = {
+  RISK_EXIT: 0,
+  TAKE_PROFIT: 1,
+  RIGHT_BUY: 2,
+  LEFT_BUY: 3,
+};
+
 const FLAG_META = {
   WEEKLY_UPTREND: { label: "周线多头", severe: false, positive: true },
   OVERBOUGHT_RUN: { label: "高位强势·盯止盈线", severe: false },
@@ -301,8 +308,10 @@ function setTheme(theme) {
   $("btn-theme").textContent = theme === "dark" ? "浅色" : "深色";
   if (appState.activeItem && appState.activeChartData.length) {
     const prevRange = appState.activeChart?.timeScale().getVisibleLogicalRange() || null;
+    const prevPinned = appState.activeChartSeries?.getPinnedTime?.() || null;
     renderDetailChart(appState.activeItem, appState.activeChartData, {
       preserveLogicalRange: prevRange,
+      preservePinnedTime: prevPinned,
     });
   }
 }
@@ -808,13 +817,15 @@ async function openDetailModal(ticker) {
   populateHoldingEditor(item, snapshot);
   renderMetricsPanel(item, currency, snapshot);
 
-  // Open modal then load chart
+  // Open modal then load chart (always reset scroll to top)
   $("chart-fallback").classList.add("hidden");
   $("chart-marker-banner").classList.add("hidden");
   $("marker-history-bar").classList.add("hidden");
   $("chart-container").classList.remove("hidden");
   $("chart-legend").textContent = "前复权 K 线加载中...";
   $("detail-modal").classList.remove("hidden");
+  const detailBody = $("detail-modal").querySelector(".modal-body");
+  if (detailBody) detailBody.scrollTop = 0;
   document.body.style.overflow = "hidden";
 
   const chartPath = item.chart_path;
@@ -1071,7 +1082,7 @@ function applyChartVisibleRange(chart, barCount) {
   } else {
     chart.timeScale().setVisibleLogicalRange({
       from: barCount - win,
-      to: barCount + 3,
+      to: barCount + 5,
     });
   }
 }
@@ -1096,7 +1107,8 @@ function renderDetailChart(item, dailyBars, options = {}) {
   const { bars, timeToPeriod } = resampleBars(dailyBars, appState.chartTimeframe);
   const rangeGrp = $("range-group");
   if (rangeGrp) {
-    rangeGrp.classList.toggle("hidden", appState.chartTimeframe !== "daily");
+    rangeGrp.classList.toggle("is-invisible", appState.chartTimeframe !== "daily");
+    rangeGrp.setAttribute("aria-hidden", String(appState.chartTimeframe !== "daily"));
   }
 
   const isLight = document.documentElement.getAttribute("data-theme") === "light";
@@ -1113,12 +1125,28 @@ function renderDetailChart(item, dailyBars, options = {}) {
     },
     rightPriceScale: {
       borderColor: isLight ? "#cbd5e1" : "#2b3b59",
+      scaleMargins: { top: 0.08, bottom: 0.22 },
     },
     timeScale: {
       borderColor: isLight ? "#cbd5e1" : "#2b3b59",
       timeVisible: false,
+      rightOffset: 5,
     },
-    crosshair: { mode: 1 },
+    crosshair: {
+      mode: 0, // CrosshairMode.Normal: smooth free-gliding crosshair without vertical snapping flicker
+      vertLine: {
+        color: isLight ? "rgba(71, 85, 105, 0.42)" : "rgba(148, 163, 184, 0.36)",
+        width: 1,
+        style: 2,
+        labelBackgroundColor: isLight ? "#334155" : "#25334d",
+      },
+      horzLine: {
+        color: isLight ? "rgba(71, 85, 105, 0.34)" : "rgba(148, 163, 184, 0.28)",
+        width: 1,
+        style: 2,
+        labelBackgroundColor: isLight ? "#334155" : "#25334d",
+      },
+    },
   });
 
   const candleSeries = chart.addCandlestickSeries({
@@ -1144,20 +1172,21 @@ function renderDetailChart(item, dailyBars, options = {}) {
   const volSeries = chart.addHistogramSeries({
     priceFormat: { type: "volume" },
     priceScaleId: "",
+    lastValueVisible: false,
+    priceLineVisible: false,
   });
   volSeries.priceScale().applyOptions({
     scaleMargins: { top: 0.82, bottom: 0 },
   });
+  const volUpColor = isLight ? "rgba(4, 120, 87, 0.36)" : "rgba(16, 185, 129, 0.28)";
+  const volDownColor = isLight ? "rgba(225, 29, 72, 0.32)" : "rgba(244, 63, 94, 0.28)";
   volSeries.setData(
     bars
       .filter((b) => b.volume != null)
       .map((b) => ({
         time: b.time,
         value: b.volume,
-        color:
-          b.close >= b.open
-            ? "rgba(16, 185, 129, 0.28)"
-            : "rgba(244, 63, 94, 0.28)",
+        color: b.close >= b.open ? volUpColor : volDownColor,
       }))
   );
 
@@ -1167,6 +1196,8 @@ function renderDetailChart(item, dailyBars, options = {}) {
       color: ma.color,
       lineWidth: ma.width,
       priceLineVisible: false,
+      lastValueVisible: false,
+      crosshairMarkerVisible: false,
       visible: $(ma.chkId).checked,
     });
     series.setData(
@@ -1183,15 +1214,22 @@ function renderDetailChart(item, dailyBars, options = {}) {
     barMap.set(b.time, { bar: b, prev: idx > 0 ? bars[idx - 1] : null });
     barIndexByTime.set(b.time, idx);
   });
-  const markerByKey = new Map();
+  // Keep full per-period signal details for the bottom info bar, while deduplicating
+  // same-side markers per bar (and merging adjacent-month same-side labels by priority
+  // on monthly bars) so marker text never overlaps on canvas.
+  const markerBySide = new Map();
   const markerInfoByTime = new Map();
   for (const mk of item.chart_markers || []) {
     const mappedTime = timeToPeriod.get(mk.time);
     if (!mappedTime || !barMap.has(mappedTime) || !STATE_META[mk.state]) continue;
-    const dedupKey = `${mappedTime}:${mk.state}`;
-    if (!markerByKey.has(dedupKey)) {
-      const m = STATE_META[mk.state];
-      markerByKey.set(dedupKey, {
+    const m = STATE_META[mk.state];
+    const sideKey = `${mappedTime}:${m.pos}`;
+    const existing = markerBySide.get(sideKey);
+    const curPrio = MARKER_PRIORITY[mk.state] ?? 99;
+    const prevPrio = existing ? (MARKER_PRIORITY[existing.state] ?? 99) : 999;
+    if (!existing || curPrio < prevPrio) {
+      markerBySide.set(sideKey, {
+        state: mk.state,
         time: mappedTime,
         position: m.pos,
         color: m.color,
@@ -1209,7 +1247,44 @@ function renderDetailChart(item, dailyBars, options = {}) {
     });
     markerInfoByTime.set(mappedTime, list);
   }
-  const markers = [...markerByKey.values()].sort((a, b) => a.time.localeCompare(b.time));
+  const rawMarkers = [...markerBySide.values()].sort((a, b) => a.time.localeCompare(b.time));
+  const markers = [];
+  const lastMarkerByPos = new Map();
+  for (const mk of rawMarkers) {
+    if (appState.chartTimeframe === "monthly") {
+      const idx = barIndexByTime.get(mk.time);
+      const prev = lastMarkerByPos.get(mk.position);
+      if (idx !== undefined && prev && idx - prev.idx <= 1) {
+        const curPrio = MARKER_PRIORITY[mk.state] ?? 99;
+        if (curPrio < prev.prio) {
+          markers[prev.outIdx] = {
+            time: mk.time,
+            position: mk.position,
+            color: mk.color,
+            shape: mk.shape,
+            text: mk.text,
+          };
+          lastMarkerByPos.set(mk.position, { idx, prio: curPrio, outIdx: prev.outIdx });
+        }
+        continue;
+      }
+      if (idx !== undefined) {
+        lastMarkerByPos.set(mk.position, {
+          idx,
+          prio: MARKER_PRIORITY[mk.state] ?? 99,
+          outIdx: markers.length,
+        });
+      }
+    }
+    markers.push({
+      time: mk.time,
+      position: mk.position,
+      color: mk.color,
+      shape: mk.shape,
+      text: mk.text,
+    });
+  }
+  markers.sort((a, b) => a.time.localeCompare(b.time));
 
   if ($("chk-markers").checked) {
     candleSeries.setMarkers(markers);
@@ -1261,28 +1336,6 @@ function renderDetailChart(item, dailyBars, options = {}) {
   };
   syncHoldingPriceLines();
 
-  const renderMarkerBanner = (barTime) => {
-    const bannerEl = $("chart-marker-banner");
-    const infos = markerInfoByTime.get(barTime) || [];
-    if (!infos.length) {
-      bannerEl.classList.add("hidden");
-      bannerEl.innerHTML = "";
-      return;
-    }
-    bannerEl.innerHTML = infos
-      .map((info) => {
-        const sm = STATE_META[info.state] || STATE_META.NEUTRAL;
-        const reasonTxt = info.reason || `当日触发 ${sm.label} 信号`;
-        return `<div class="marker-banner-line">
-          <span class="state-badge state-${info.state}">${sm.label}</span>
-          <span class="marker-banner-date">${escapeHtml(info.originalTime)}</span>
-          <span class="marker-banner-reason">${escapeHtml(reasonTxt)}</span>
-        </div>`;
-      })
-      .join("");
-    bannerEl.classList.remove("hidden");
-  };
-
   // Render clickable recent marker pills so users can jump straight to any historical signal.
   const historyBar = $("marker-history-bar");
   const allMarkersDesc = [...(item.chart_markers || [])]
@@ -1308,11 +1361,66 @@ function renderDetailChart(item, dailyBars, options = {}) {
     historyBar.innerHTML = "";
   }
 
+  let pinnedMarkerTime =
+    options.preservePinnedTime && barMap.has(options.preservePinnedTime)
+      ? options.preservePinnedTime
+      : null;
+  if (pinnedMarkerTime) {
+    historyBar.querySelectorAll(".marker-pill").forEach((p) => {
+      p.classList.toggle("active", p.dataset.barTime === pinnedMarkerTime);
+    });
+  }
+  let lastBannerKey = "";
+  const renderMarkerBanner = (barTime, force = false) => {
+    const bannerEl = $("chart-marker-banner");
+    if (!allMarkersDesc.length) {
+      bannerEl.classList.add("hidden");
+      bannerEl.innerHTML = "";
+      lastBannerKey = "";
+      return;
+    }
+    bannerEl.classList.remove("hidden");
+    const hoveredInfos = markerInfoByTime.get(barTime) || [];
+    const activeInfos = hoveredInfos.length
+      ? hoveredInfos
+      : pinnedMarkerTime
+        ? markerInfoByTime.get(pinnedMarkerTime) || []
+        : [];
+    const nextKey = activeInfos.length
+      ? activeInfos.map((i) => `${i.originalTime}:${i.state}`).join("|")
+      : "__placeholder__";
+    if (!force && nextKey === lastBannerKey) return;
+    lastBannerKey = nextKey;
+
+    if (!activeInfos.length) {
+      bannerEl.classList.remove("has-marker");
+      bannerEl.innerHTML =
+        '<div class="marker-banner-placeholder">移动十字线到带标注 K 线，或点击下方历史信号查看当天触发原因</div>';
+      return;
+    }
+    bannerEl.classList.add("has-marker");
+    bannerEl.innerHTML = activeInfos
+      .map((info) => {
+        const sm = STATE_META[info.state] || STATE_META.NEUTRAL;
+        const reasonTxt = info.reason || `当日触发 ${sm.label} 信号`;
+        return `<div class="marker-banner-line">
+          <span class="state-badge state-${info.state}">${sm.label}</span>
+          <span class="marker-banner-date">${escapeHtml(info.originalTime)}</span>
+          <span class="marker-banner-reason">${escapeHtml(reasonTxt)}</span>
+        </div>`;
+      })
+      .join("");
+  };
+
   const tfLabel = { daily: "日线", weekly: "周线", monthly: "月线" }[appState.chartTimeframe] || "日线";
-  let hoveredEntry = barMap.get(bars[bars.length - 1].time);
-  const updateLegend = (entry) => {
+  let hoveredEntry =
+    (pinnedMarkerTime && barMap.get(pinnedMarkerTime)) || barMap.get(bars[bars.length - 1].time);
+  let lastLegendTime = null;
+  const updateLegend = (entry, force = false) => {
     if (!entry || !entry.bar) return;
     hoveredEntry = entry;
+    if (!force && entry.bar.time === lastLegendTime) return;
+    lastLegendTime = entry.bar.time;
     const { bar, prev } = entry;
     const refClose = prev && prev.close != null && prev.close > 0 ? prev.close : bar.open;
     let chgHtml = "";
@@ -1334,9 +1442,9 @@ function renderDetailChart(item, dailyBars, options = {}) {
       : "";
     $("chart-legend").innerHTML =
       `<div class="legend-ohlc-row"><strong>[${tfLabel}] ${escapeHtml(bar.time)}</strong> &nbsp; 开 ${fmtNum(bar.open, 2)} 高 ${fmtNum(bar.high, 2)} 低 ${fmtNum(bar.low, 2)} 收 <strong>${fmtNum(bar.close, 2)}</strong>${chgHtml}${volHtml}</div>${maHtml}`;
-    renderMarkerBanner(bar.time);
+    renderMarkerBanner(bar.time, force);
   };
-  updateLegend(hoveredEntry);
+  updateLegend(hoveredEntry, true);
 
   chart.subscribeCrosshairMove((param) => {
     if (!param || !param.time) {
@@ -1358,17 +1466,24 @@ function renderDetailChart(item, dailyBars, options = {}) {
     maSeriesMap,
     markers,
     barCount: candleData.length,
-    refreshLegend: () => updateLegend(hoveredEntry),
+    refreshLegend: () => updateLegend(hoveredEntry, true),
     syncHoldingPriceLines,
+    getPinnedTime: () => pinnedMarkerTime,
+    clearPinnedTime: () => {
+      pinnedMarkerTime = null;
+      const latest = barMap.get(bars[bars.length - 1].time);
+      updateLegend(latest, true);
+    },
     focusBarTime: (barTime) => {
       const idx = barIndexByTime.get(barTime);
       const entry = barMap.get(barTime);
       if (idx === undefined || !entry) return;
+      pinnedMarkerTime = barTime;
       const half = appState.chartTimeframe === "daily" ? 45 : 20;
       const from = Math.max(0, idx - half);
-      const to = Math.min(bars.length + 2, idx + half);
+      const to = Math.min(bars.length + 5, idx + half);
       chart.timeScale().setVisibleLogicalRange({ from, to });
-      updateLegend(entry);
+      updateLegend(entry, true);
     },
   };
 }
@@ -1815,6 +1930,7 @@ function bindEvents() {
     if (!snap) return;
     renderPoolAuditModal(snap);
     $("pool-audit-modal").classList.remove("hidden");
+    $("pool-audit-body").scrollTop = 0;
     document.body.style.overflow = "hidden";
   });
   $("btn-close-pool-audit").addEventListener("click", closePoolAuditModal);
@@ -1861,6 +1977,8 @@ function bindEvents() {
     $("holdings-io-status").classList.add("hidden");
     renderHoldingsManagerList();
     $("holdings-modal").classList.remove("hidden");
+    const hBody = $("holdings-modal").querySelector(".modal-body");
+    if (hBody) hBody.scrollTop = 0;
   });
   $("btn-close-holdings").addEventListener("click", () => {
     $("holdings-modal").classList.add("hidden");
@@ -2009,10 +2127,15 @@ function bindEvents() {
   $("marker-history-bar").addEventListener("click", (e) => {
     const pill = e.target.closest(".marker-pill");
     if (!pill?.dataset.barTime) return;
+    const wasActive = pill.classList.contains("active");
     $("marker-history-bar").querySelectorAll(".marker-pill").forEach((p) => {
-      p.classList.toggle("active", p === pill);
+      p.classList.toggle("active", !wasActive && p === pill);
     });
-    appState.activeChartSeries.focusBarTime?.(pill.dataset.barTime);
+    if (wasActive) {
+      appState.activeChartSeries.clearPinnedTime?.();
+    } else {
+      appState.activeChartSeries.focusBarTime?.(pill.dataset.barTime);
+    }
   });
 
   document.querySelectorAll(".view-btn").forEach((btn) => {
@@ -2042,6 +2165,8 @@ function bindEvents() {
 
   $("btn-guide").addEventListener("click", () => {
     $("guide-modal").classList.remove("hidden");
+    const gBody = $("guide-modal").querySelector(".modal-body");
+    if (gBody) gBody.scrollTop = 0;
   });
   $("btn-close-guide").addEventListener("click", () => {
     $("guide-modal").classList.add("hidden");
