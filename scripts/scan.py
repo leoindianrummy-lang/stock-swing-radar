@@ -42,6 +42,7 @@ from core.signals import (
     FLAG_FETCH_FAILED,
     FLAG_MARKET_WEAK,
     STATE_NEUTRAL,
+    compute_pool_backtest_summary,
     compute_sector_summary,
     evaluate_benchmarks,
     evaluate_stock_signals,
@@ -747,6 +748,11 @@ def run_scan(
         )
 
     sector_summary = compute_sector_summary(items)
+    pool_summary = compute_pool_backtest_summary(
+        items,
+        sector_summary=sector_summary,
+        min_samples=3,
+    )
 
     snapshot: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,
@@ -759,6 +765,7 @@ def run_scan(
         "regime": regime,
         "benchmarks": benchmark_summaries,
         "sector_summary": sector_summary,
+        "pool_summary": pool_summary,
         "items": items,
     }
 

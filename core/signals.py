@@ -42,7 +42,7 @@ REGIME_UNKNOWN = "UNKNOWN"
 
 
 def _to_finite(val: Any) -> float | None:
-    if val is None:
+    if val is None or isinstance(val, bool):
         return None
     try:
         fval = float(val)
@@ -50,7 +50,7 @@ def _to_finite(val: Any) -> float | None:
         return None
     if not math.isfinite(fval):
         return None
-    return fval
+    return 0.0 if fval == 0.0 else fval
 
 
 def _round_opt(val: float | None, ndigits: int) -> float | None:
@@ -1069,3 +1069,158 @@ def compute_sector_summary(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
         )
     )
     return summaries
+
+
+def _aggregate_backtest_bucket(
+    items: list[dict[str, Any]],
+    bucket_key: str,
+) -> dict[str, Any]:
+    sig_total = 0
+    eval_10 = 0
+    eval_20 = 0
+    win_10_num = 0.0
+    ret_10_num = 0.0
+    win_20_num = 0.0
+    ret_20_num = 0.0
+    mdd_20_num = 0.0
+    mdd_20_den = 0
+
+    for item in items:
+        if FLAG_FETCH_FAILED in (item.get("flags") or []):
+            continue
+        bt = (item.get("backtest") or {}).get(bucket_key) or {}
+        sig_total += int(bt.get("signals_total") or 0)
+
+        n10 = int(bt.get("evaluated_10d") or 0)
+        wr10 = _to_finite(bt.get("win_rate_10d_pct"))
+        ar10 = _to_finite(bt.get("avg_return_10d_pct"))
+        if n10 > 0 and wr10 is not None and ar10 is not None:
+            eval_10 += n10
+            win_10_num += wr10 * n10
+            ret_10_num += ar10 * n10
+
+        n20 = int(bt.get("evaluated_20d") or 0)
+        wr20 = _to_finite(bt.get("win_rate_20d_pct"))
+        ar20 = _to_finite(bt.get("avg_return_20d_pct"))
+        mdd20 = _to_finite(bt.get("avg_max_dd_20d_pct"))
+        if n20 > 0 and wr20 is not None and ar20 is not None:
+            eval_20 += n20
+            win_20_num += wr20 * n20
+            ret_20_num += ar20 * n20
+            if mdd20 is not None:
+                mdd_20_num += mdd20 * n20
+                mdd_20_den += n20
+
+    def _r(num: float, den: int, digits: int) -> float | None:
+        if den <= 0:
+            return None
+        val = round(num / den, digits)
+        return 0.0 if val == 0.0 else val
+
+    return {
+        "signals_total": sig_total,
+        "evaluated_10d": eval_10,
+        "win_rate_10d_pct": _r(win_10_num, eval_10, 1),
+        "avg_return_10d_pct": _r(ret_10_num, eval_10, 2),
+        "evaluated_20d": eval_20,
+        "win_rate_20d_pct": _r(win_20_num, eval_20, 1),
+        "avg_return_20d_pct": _r(ret_20_num, eval_20, 2),
+        "avg_max_dd_20d_pct": _r(mdd_20_num, mdd_20_den, 2),
+    }
+
+
+def compute_pool_backtest_summary(
+    items: list[dict[str, Any]],
+    *,
+    sector_summary: list[dict[str, Any]] | None = None,
+    min_samples: int = 3,
+) -> dict[str, Any]:
+    """Compute sample-weighted pool, sector, and stock backtest + RS audit summary."""
+    valid_items = [it for it in items if FLAG_FETCH_FAILED not in (it.get("flags") or [])]
+
+    pool_buckets = {
+        key: _aggregate_backtest_bucket(valid_items, key)
+        for key in ("left_buy", "right_buy", "all_buys")
+    }
+
+    sector_base = sector_summary if sector_summary is not None else compute_sector_summary(items)
+    items_by_sector: dict[str, list[dict[str, Any]]] = {}
+    for it in valid_items:
+        sec = str(it.get("sector") or "未分类")
+        items_by_sector.setdefault(sec, []).append(it)
+
+    sector_rows: list[dict[str, Any]] = []
+    for row in sector_base:
+        sec = str(row["sector"])
+        agg = _aggregate_backtest_bucket(items_by_sector.get(sec, []), "all_buys")
+        valid_cnt = (
+            int(row["valid_count"])
+            if row.get("valid_count") is not None
+            else len(items_by_sector.get(sec, []))
+        )
+        sector_rows.append(
+            {
+                "sector": sec,
+                "count": int(row.get("count") or len(items_by_sector.get(sec, []))),
+                "valid_count": valid_cnt,
+                "avg_rs_20_pct": _to_finite(row.get("avg_rs_20_pct")),
+                "avg_rs_60_pct": _to_finite(row.get("avg_rs_60_pct")),
+                "weekly_uptrend_count": int(row.get("weekly_uptrend_count") or 0),
+                "strength_tier": str(row.get("strength_tier") or "UNKNOWN"),
+                "evaluated_20d": agg["evaluated_20d"],
+                "win_rate_20d_pct": agg["win_rate_20d_pct"],
+                "avg_return_20d_pct": agg["avg_return_20d_pct"],
+                "avg_max_dd_20d_pct": agg["avg_max_dd_20d_pct"],
+            }
+        )
+
+    stock_rows: list[dict[str, Any]] = []
+    for it in valid_items:
+        bt_all = (it.get("backtest") or {}).get("all_buys") or {}
+        metrics = it.get("metrics") or {}
+        flags = set(it.get("flags") or [])
+        stock_rows.append(
+            {
+                "ticker": str(it["ticker"]),
+                "name": str(it.get("name") or it["ticker"]),
+                "sector": str(it.get("sector") or ""),
+                "state": str(it.get("state") or ""),
+                "rs_20_pct": _to_finite(metrics.get("rs_20_pct")),
+                "rs_60_pct": _to_finite(metrics.get("rs_60_pct")),
+                "weekly_uptrend": FLAG_WEEKLY_UPTREND in flags,
+                "evaluated_20d": int(bt_all.get("evaluated_20d") or 0),
+                "win_rate_20d_pct": _to_finite(bt_all.get("win_rate_20d_pct")),
+                "avg_return_20d_pct": _to_finite(bt_all.get("avg_return_20d_pct")),
+                "avg_max_dd_20d_pct": _to_finite(bt_all.get("avg_max_dd_20d_pct")),
+            }
+        )
+
+    eligible = [
+        r
+        for r in stock_rows
+        if r["evaluated_20d"] >= min_samples and r["win_rate_20d_pct"] is not None
+    ]
+    ranked_desc = sorted(
+        eligible,
+        key=lambda r: (
+            -(r["win_rate_20d_pct"] if r["win_rate_20d_pct"] is not None else -1e9),
+            -(r["avg_return_20d_pct"] if r["avg_return_20d_pct"] is not None else -1e9),
+            -r["evaluated_20d"],
+            r["ticker"],
+        ),
+    )
+    low_sample = [
+        r
+        for r in stock_rows
+        if r["evaluated_20d"] < min_samples or r["win_rate_20d_pct"] is None
+    ]
+
+    return {
+        "stock_count": len(items),
+        "valid_stock_count": len(valid_items),
+        "min_samples": min_samples,
+        "pool": pool_buckets,
+        "sectors": sector_rows,
+        "ranked_stocks": ranked_desc,
+        "low_sample_stocks": low_sample,
+    }

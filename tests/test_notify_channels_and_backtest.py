@@ -19,7 +19,9 @@ from core.notify import (
     _format_dingtalk_markdown,
     _truncate_utf8,
     dispatch_notifications,
+    format_console_report,
     format_markdown_alert,
+    format_plain_alert,
     has_configured_channels,
     resolve_serverchan_endpoint,
     send_bark,
@@ -30,8 +32,10 @@ from core.notify import (
     split_wechat_work_markdown,
 )
 from core.signals import (
+    FLAG_WEEKLY_UPTREND,
     STATE_LEFT_BUY,
     STATE_RIGHT_BUY,
+    STATE_RISK_EXIT,
     evaluate_stock_signals,
 )
 
@@ -421,3 +425,118 @@ def test_dingtalk_signing_config_detection_error_and_chunking() -> None:
 
     assert send_dingtalk(base_url, "t", "b", http_post=_bool_err).success is False
     assert send_wechat_work("https://example.com/wc", "b", http_post=_bool_err).success is False
+
+
+def test_alert_enrichment_rs20_sector_rank_and_weekly_resonance_priority() -> None:
+    cfg = _cfg()
+    snapshot = {
+        "market": "TEST",
+        "currency": "USD",
+        "as_of": "2026-12-27",
+        "regime": "NORMAL",
+        "benchmarks": [],
+        "sector_summary": [
+            {"sector": "强势主线", "strength_tier": "STRONG", "avg_rs_20_pct": 8.5},
+            {"sector": "弱势周期", "strength_tier": "WEAK", "avg_rs_20_pct": -5.2},
+        ],
+        "items": [
+            {
+                "ticker": "BUY_PLAIN",
+                "name": "普通右买",
+                "sector": "强势主线",
+                "price_raw": 100.0,
+                "daily_change_pct": 2.1,
+                "state": STATE_RIGHT_BUY,
+                "flags": [],
+                "metrics": {"rs_20_pct": 12.0},
+                "reasons": ["放量收阳"],
+                "market_meta": {},
+            },
+            {
+                "ticker": "BUY_RES",
+                "name": "共振右买",
+                "sector": "强势主线",
+                "price_raw": 120.0,
+                "daily_change_pct": 1.8,
+                "state": STATE_RIGHT_BUY,
+                "flags": [FLAG_WEEKLY_UPTREND],
+                "metrics": {"rs_20_pct": 4.5},
+                "reasons": ["放量企稳"],
+                "market_meta": {},
+            },
+            {
+                "ticker": "EXIT1",
+                "name": "破位离场",
+                "sector": "弱势周期",
+                "price_raw": 50.0,
+                "daily_change_pct": -3.2,
+                "state": STATE_RISK_EXIT,
+                "flags": [],
+                "metrics": {"rs_20_pct": -8.0},
+                "reasons": ["连续跌破 MA200"],
+                "market_meta": {},
+            },
+        ],
+    }
+    decisions = [
+        NotificationDecision("BUY_PLAIN", "普通右买", STATE_RIGHT_BUY, True, "first_alert"),
+        NotificationDecision("BUY_RES", "共振右买", STATE_RIGHT_BUY, True, "first_alert"),
+        NotificationDecision("EXIT1", "破位离场", STATE_RISK_EXIT, True, "first_alert"),
+    ]
+
+    title, md = format_markdown_alert(snapshot, decisions, cfg)
+    assert "波段" in title
+    # RISK_EXIT remains #1; within RIGHT_BUY, weekly resonance ranks ahead of plain buy.
+    assert md.index("EXIT1") < md.index("BUY_RES") < md.index("BUY_PLAIN")
+    assert "[日周共振]" in md
+    assert "RS20 +4.5% · 板块第1/2·强" in md
+    assert "RS20 -8.0% · 板块第2/2·弱" in md
+
+    _, plain = format_plain_alert(snapshot, decisions, cfg)
+    assert plain.index("EXIT1") < plain.index("BUY_RES") < plain.index("BUY_PLAIN")
+    assert "[日周共振]" in plain
+    assert "RS20 +4.5%" in plain
+
+    console = format_console_report(snapshot, decisions, cfg, dry_run=True)
+    assert console.index("EXIT1") < console.index("BUY_RES") < console.index("BUY_PLAIN")
+    assert "[日周共振]" in console
+    assert "板块第1/2·强" in console
+
+    # Malformed empty sector_summary rows must not inflate total sector denominator or shift rank.
+    malformed_snap = {
+        **snapshot,
+        "sector_summary": [
+            {"sector": "强势主线", "strength_tier": "STRONG"},
+            {},
+            {"sector": "弱势周期", "strength_tier": "WEAK"},
+        ],
+    }
+    _, mal_md = format_markdown_alert(malformed_snap, decisions, cfg)
+    assert "板块第1/2·强" in mal_md
+    assert "板块第2/2·弱" in mal_md
+
+    # Legacy snapshot without sector_summary or metrics still formats cleanly.
+    legacy_snap = {
+        "market": "TEST",
+        "currency": "USD",
+        "as_of": "2026-12-27",
+        "regime": "NORMAL",
+        "items": [
+            {
+                "ticker": "OLD1",
+                "name": "旧快照",
+                "price_raw": 10.0,
+                "daily_change_pct": 0.5,
+                "state": STATE_LEFT_BUY,
+                "flags": [],
+                "reasons": ["回踩支撑"],
+            }
+        ],
+    }
+    _, legacy_md = format_markdown_alert(
+        legacy_snap,
+        [NotificationDecision("OLD1", "旧快照", STATE_LEFT_BUY, True, "first_alert")],
+        cfg,
+    )
+    assert "OLD1 旧快照" in legacy_md
+    assert "RS20" not in legacy_md

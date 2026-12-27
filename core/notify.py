@@ -9,6 +9,7 @@ import hashlib
 import hmac
 import json
 import logging
+import math
 import os
 import re
 import time
@@ -65,6 +66,12 @@ _FLAG_LABELS: dict[str, str] = {
     FLAG_EARNINGS_SOON: "财报临近",
     FLAG_DATA_STALE: "数据滞后",
     FLAG_FETCH_FAILED: "抓取失败",
+}
+
+_SECTOR_TIER_SHORT: dict[str, str] = {
+    "STRONG": "强",
+    "NEUTRAL": "中",
+    "WEAK": "弱",
 }
 
 _SERVERCHAN3_RE = re.compile(r"^sctp(\d+)t", re.IGNORECASE)
@@ -249,6 +256,70 @@ def _build_dashboard_link(base_url: str | None, config: MarketConfig) -> str | N
     return f"{cleaned}{sep}{urlencode({'market': config.market_slug})}"
 
 
+def _to_finite_float(val: Any) -> float | None:
+    if val is None or isinstance(val, bool):
+        return None
+    try:
+        fval = float(val)
+    except (TypeError, ValueError):
+        return None
+    return fval if math.isfinite(fval) else None
+
+
+def _build_sector_rank_map(snapshot: dict[str, Any]) -> dict[str, tuple[int, int, str]]:
+    """Map sector name -> (1-based rank, total sectors, short strength tier label)."""
+    summary = snapshot.get("sector_summary") or []
+    if not isinstance(summary, list) or not summary:
+        return {}
+    valid_rows = [
+        row for row in summary if isinstance(row, dict) and str(row.get("sector") or "").strip()
+    ]
+    total = len(valid_rows)
+    rank_map: dict[str, tuple[int, int, str]] = {}
+    for idx, row in enumerate(valid_rows, start=1):
+        tier_label = _SECTOR_TIER_SHORT.get(str(row.get("strength_tier") or ""), "")
+        rank_map[str(row["sector"])] = (idx, total, tier_label)
+    return rank_map
+
+
+def _is_weekly_buy_resonance(state: str, item: dict[str, Any]) -> bool:
+    return state in (STATE_RIGHT_BUY, STATE_LEFT_BUY) and FLAG_WEEKLY_UPTREND in (
+        item.get("flags") or []
+    )
+
+
+def _decision_sort_key(
+    decision: NotificationDecision,
+    item_map: dict[str, dict[str, Any]],
+) -> tuple[int, int, float, str]:
+    """Order alerts by state urgency, promoting weekly-uptrend buy resonance & stronger RS20."""
+    item = item_map.get(decision.ticker, {})
+    prio = _STATE_PRIORITY.get(decision.state, 99)
+    resonance_rank = 0 if _is_weekly_buy_resonance(decision.state, item) else 1
+    rs20 = _to_finite_float((item.get("metrics") or {}).get("rs_20_pct"))
+    rs_sort = -rs20 if rs20 is not None else 1e9
+    return (prio, resonance_rank, rs_sort, decision.ticker)
+
+
+def _format_rs_and_sector_tag(
+    item: dict[str, Any],
+    sector_rank_map: dict[str, tuple[int, int, str]],
+) -> str:
+    parts: list[str] = []
+    rs20 = _to_finite_float((item.get("metrics") or {}).get("rs_20_pct"))
+    if rs20 is not None:
+        r = round(rs20, 1)
+        if r == 0.0:
+            r = 0.0
+        parts.append(f"RS20 {r:+.1f}%")
+    sec = item.get("sector")
+    if sec and sec in sector_rank_map:
+        rank, total, tier_cn = sector_rank_map[str(sec)]
+        tier_sfx = f"·{tier_cn}" if tier_cn else ""
+        parts.append(f"板块第{rank}/{total}{tier_sfx}")
+    return " · ".join(parts)
+
+
 def format_markdown_alert(
     snapshot: dict[str, Any],
     decisions: list[NotificationDecision],
@@ -261,10 +332,11 @@ def format_markdown_alert(
     regime_cn = _REGIME_LABELS.get(regime, regime)
     currency = config.currency
     item_map = {item["ticker"]: item for item in snapshot.get("items") or []}
+    sector_rank_map = _build_sector_rank_map(snapshot)
 
     to_notify = sorted(
         [d for d in decisions if d.should_notify],
-        key=lambda d: (_STATE_PRIORITY.get(d.state, 99), d.ticker),
+        key=lambda d: _decision_sort_key(d, item_map),
     )
 
     if to_notify:
@@ -300,7 +372,11 @@ def format_markdown_alert(
             chg = item.get("daily_change_pct")
             chg_s = f"{chg:+.2f}%" if chg is not None else "N/A"
             price = item.get("price_raw")
+            resonance_tag = " [日周共振]" if _is_weekly_buy_resonance(d.state, item) else ""
             bypass_tag = " [突破冷却]" if d.bypassed_cooldown else ""
+
+            rs_sec = _format_rs_and_sector_tag(item, sector_rank_map)
+            rs_sec_str = f" | {rs_sec}" if rs_sec else ""
 
             flags_cn = [
                 _FLAG_LABELS.get(f, f)
@@ -318,8 +394,8 @@ def format_markdown_alert(
             extra_str = f" | {' · '.join(extra_parts)}" if extra_parts else ""
 
             lines.append(
-                f"**[{st_cn}] {d.ticker} {d.name}**{bypass_tag} — "
-                f"`{price} {currency}` ({chg_s}){flag_str}{extra_str}"
+                f"**[{st_cn}] {d.ticker} {d.name}**{resonance_tag}{bypass_tag} — "
+                f"`{price} {currency}` ({chg_s}){rs_sec_str}{flag_str}{extra_str}"
             )
             for reason in (item.get("reasons") or [])[:2]:
                 lines.append(f"> {reason}")
@@ -353,10 +429,11 @@ def format_plain_alert(
     regime = str(snapshot.get("regime") or "UNKNOWN")
     regime_cn = _REGIME_LABELS.get(regime, regime)
     item_map = {item["ticker"]: item for item in snapshot.get("items") or []}
+    sector_rank_map = _build_sector_rank_map(snapshot)
 
     to_notify = sorted(
         [d for d in decisions if d.should_notify],
-        key=lambda d: (_STATE_PRIORITY.get(d.state, 99), d.ticker),
+        key=lambda d: _decision_sort_key(d, item_map),
     )
 
     if to_notify:
@@ -373,7 +450,12 @@ def format_plain_alert(
         st_cn = _STATE_LABELS.get(d.state, d.state)
         chg = item.get("daily_change_pct")
         chg_s = f"{chg:+.2f}%" if chg is not None else "N/A"
-        lines.append(f"[{st_cn}] {d.ticker} {d.name} {item.get('price_raw')} ({chg_s})")
+        resonance_tag = "[日周共振]" if _is_weekly_buy_resonance(d.state, item) else ""
+        rs_sec = _format_rs_and_sector_tag(item, sector_rank_map)
+        rs_sfx = f" {rs_sec}" if rs_sec else ""
+        lines.append(
+            f"[{st_cn}]{resonance_tag} {d.ticker} {d.name} {item.get('price_raw')} ({chg_s}){rs_sfx}"
+        )
     return title, "\n".join(lines)
 
 
@@ -882,7 +964,11 @@ def format_console_report(
         lines.append("基准大盘: " + " | ".join(bench_parts))
 
     item_map = {item["ticker"]: item for item in snapshot.get("items") or []}
-    to_notify = [d for d in decisions if d.should_notify]
+    sector_rank_map = _build_sector_rank_map(snapshot)
+    to_notify = sorted(
+        [d for d in decisions if d.should_notify],
+        key=lambda d: _decision_sort_key(d, item_map),
+    )
     suppressed = [
         d
         for d in decisions
@@ -909,11 +995,14 @@ def format_console_report(
             item = item_map[d.ticker]
             chg = item.get("daily_change_pct")
             chg_s = f"{chg:+.2f}%" if chg is not None else "N/A"
+            resonance_s = " [日周共振]" if _is_weekly_buy_resonance(d.state, item) else ""
+            rs_sec = _format_rs_and_sector_tag(item, sector_rank_map)
+            rs_s = f" [{rs_sec}]" if rs_sec else ""
             flags_s = f" flags={item['flags']}" if item.get("flags") else ""
             bypass_s = " [突破冷却]" if d.bypassed_cooldown else ""
             lines.append(
-                f"  - {d.ticker} ({d.name}) [{d.state}]{bypass_s} "
-                f"price={item.get('price_raw')} {currency} ({chg_s}){flags_s}"
+                f"  - {d.ticker} ({d.name}) [{d.state}]{resonance_s}{bypass_s} "
+                f"price={item.get('price_raw')} {currency} ({chg_s}){rs_s}{flags_s}"
             )
             for reason in (item.get("reasons") or [])[:3]:
                 lines.append(f"      * {reason}")

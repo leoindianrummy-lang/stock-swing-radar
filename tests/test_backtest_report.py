@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from core.signals import compute_pool_backtest_summary
 from scripts.backtest_report import build_market_backtest_summary, format_backtest_report, main
 
 
@@ -110,6 +111,13 @@ def test_backtest_report_weighted_aggregation_and_cli(
     assert summary["stock_count"] == 4
     assert summary["valid_stock_count"] == 3
 
+    # CLI builder and core compute_pool_backtest_summary share identical single-source-of-truth output.
+    core_only = compute_pool_backtest_summary(snap["items"], min_samples=3)
+    assert core_only["pool"] == summary["pool"]
+    assert core_only["sectors"] == summary["sectors"]
+    assert core_only["ranked_stocks"] == summary["ranked_stocks"]
+    assert core_only["low_sample_stocks"] == summary["low_sample_stocks"]
+
     # Weighted 20d win rate across 10@80% + 2@50% + 4@25% = 1000 / 16 = 62.5% (NOT unweighted 51.7%).
     pool_all = summary["pool"]["all_buys"]
     assert pool_all["evaluated_20d"] == 16
@@ -172,3 +180,30 @@ def test_backtest_report_weighted_aggregation_and_cli(
     # Missing snapshot returns non-zero exit code 1 cleanly without crashing.
     missing_rc = main(["--market", "hk", "--repo-root", str(tmp_path)])
     assert missing_rc == 1
+
+    # Boolean values must be rejected (never coerced to 1.0/0.0) and -0.0 normalized to 0.0.
+    edge_items = [
+        {
+            "ticker": "EDGE1",
+            "name": "边界测试",
+            "sector": "测试板块",
+            "state": "NEUTRAL",
+            "flags": [],
+            "metrics": {"rs_20_pct": True, "rs_60_pct": -0.0},
+            "backtest": {
+                "all_buys": {
+                    "signals_total": 3,
+                    "evaluated_20d": 3,
+                    "win_rate_20d_pct": -0.0,
+                    "avg_return_20d_pct": -0.0,
+                    "avg_max_dd_20d_pct": False,
+                }
+            },
+        }
+    ]
+    edge_summary = compute_pool_backtest_summary(edge_items, sector_summary=None, min_samples=3)
+    row = edge_summary["ranked_stocks"][0]
+    assert row["rs_20_pct"] is None
+    assert row["rs_60_pct"] == 0.0 and not str(row["rs_60_pct"]).startswith("-")
+    assert row["win_rate_20d_pct"] == 0.0 and not str(row["win_rate_20d_pct"]).startswith("-")
+    assert row["avg_max_dd_20d_pct"] is None

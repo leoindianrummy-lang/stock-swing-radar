@@ -73,6 +73,8 @@ const appState = {
   stateFilter: "ALL",
   sectorFilter: "ALL",
   riskFilter: "ALL",
+  weeklyOnly: false,
+  changedOnly: false,
   holdingsOnly: false,
   sortBy: "priority",
   search: "",
@@ -263,6 +265,32 @@ function updateHoldingsCounter() {
   }
 }
 
+function updateQuickFilterCounters(snapshot = appState.snapshots[appState.market]) {
+  const items = Array.isArray(snapshot?.items) ? snapshot.items : [];
+  let weeklyCount = 0;
+  let changedCount = 0;
+  for (const it of items) {
+    const flags = it.flags || [];
+    if (flags.includes("FETCH_FAILED")) continue;
+    if (flags.includes("WEEKLY_UPTREND")) weeklyCount += 1;
+    if (it.state_changed) changedCount += 1;
+  }
+  const wkEl = $("weekly-count");
+  if (wkEl) wkEl.textContent = String(weeklyCount);
+  const wkBtn = $("btn-weekly-only");
+  if (wkBtn) {
+    wkBtn.classList.toggle("active", appState.weeklyOnly);
+    wkBtn.setAttribute("aria-pressed", String(appState.weeklyOnly));
+  }
+  const chgEl = $("changed-count");
+  if (chgEl) chgEl.textContent = String(changedCount);
+  const chgBtn = $("btn-changed-only");
+  if (chgBtn) {
+    chgBtn.classList.toggle("active", appState.changedOnly);
+    chgBtn.setAttribute("aria-pressed", String(appState.changedOnly));
+  }
+}
+
 function setTheme(theme) {
   document.documentElement.setAttribute("data-theme", theme);
   try {
@@ -308,6 +336,8 @@ function getFilteredItems(snapshot) {
     if (appState.stateFilter !== "ALL" && item.state !== appState.stateFilter) return false;
     if (appState.sectorFilter !== "ALL" && item.sector !== appState.sectorFilter) return false;
     if (appState.riskFilter !== "ALL" && item.risk_group !== appState.riskFilter) return false;
+    if (appState.weeklyOnly && ((item.flags || []).includes("FETCH_FAILED") || !(item.flags || []).includes("WEEKLY_UPTREND"))) return false;
+    if (appState.changedOnly && ((item.flags || []).includes("FETCH_FAILED") || !item.state_changed)) return false;
     if (appState.holdingsOnly && !getEffectiveHolding(item, appState.market, snapshot)) return false;
     if (q) {
       const hay = `${item.ticker} ${item.name} ${item.sector}`.toLowerCase();
@@ -542,9 +572,15 @@ function renderItems(snapshot) {
   const tableWrap = $("table-wrap");
 
   if (!items.length) {
-    banner.textContent = appState.holdingsOnly
-      ? "当前市场尚未录入本地持仓，点击任意标的卡片在详情弹窗中录入成本价后即可在此集中盯盘。"
-      : "当前筛选条件下没有匹配的标的，可切换板块或清空搜索词。";
+    if (appState.holdingsOnly) {
+      banner.textContent = "当前筛选条件下没有匹配的本地持仓标的，可在详情弹窗录入成本价或关闭其他筛选。";
+    } else if (appState.changedOnly) {
+      banner.textContent = "当前筛选条件下今日暂无新触发状态切换的标的，可取消「今日新触发」查看全部存量信号。";
+    } else if (appState.weeklyOnly) {
+      banner.textContent = "当前筛选条件下暂无满足「周线多头」共振的标的，可切换板块或取消该筛选。";
+    } else {
+      banner.textContent = "当前筛选条件下没有匹配的标的，可切换板块或清空搜索词。";
+    }
     banner.classList.remove("hidden");
     cardsGrid.classList.add("hidden");
     tableWrap.classList.add("hidden");
@@ -688,6 +724,7 @@ function renderAll() {
   renderHeaderAndRegime(snapshot);
   renderKpiStrip(snapshot);
   renderSectorPills(snapshot);
+  updateQuickFilterCounters(snapshot);
   updateHoldingsCounter();
   renderItems(snapshot);
 }
@@ -1339,7 +1376,9 @@ function renderDetailChart(item, dailyBars, options = {}) {
 function closeDetailModal() {
   appState.detailRequestSeq += 1;
   $("detail-modal").classList.add("hidden");
-  document.body.style.overflow = "";
+  if ($("pool-audit-modal").classList.contains("hidden")) {
+    document.body.style.overflow = "";
+  }
   destroyActiveChart();
   appState.activeItem = null;
   appState.activeChartData = [];
@@ -1391,6 +1430,320 @@ function showHoldingsIoStatus(msg, isError = false) {
   el.classList.remove("hidden");
 }
 
+function _toFiniteOrNull(v) {
+  if (v === null || v === undefined || typeof v === "boolean") return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+function _aggregateBacktestBucketJs(items, bucketKey) {
+  let sigTotal = 0;
+  let eval10 = 0;
+  let eval20 = 0;
+  let win10Num = 0;
+  let ret10Num = 0;
+  let win20Num = 0;
+  let ret20Num = 0;
+  let mdd20Num = 0;
+  let mdd20Den = 0;
+
+  for (const it of items) {
+    if ((it.flags || []).includes("FETCH_FAILED")) continue;
+    const bt = it.backtest?.[bucketKey] || {};
+    sigTotal += Number(bt.signals_total || 0);
+
+    const n10 = Number(bt.evaluated_10d || 0);
+    const wr10 = _toFiniteOrNull(bt.win_rate_10d_pct);
+    const ar10 = _toFiniteOrNull(bt.avg_return_10d_pct);
+    if (n10 > 0 && wr10 !== null && ar10 !== null) {
+      eval10 += n10;
+      win10Num += wr10 * n10;
+      ret10Num += ar10 * n10;
+    }
+
+    const n20 = Number(bt.evaluated_20d || 0);
+    const wr20 = _toFiniteOrNull(bt.win_rate_20d_pct);
+    const ar20 = _toFiniteOrNull(bt.avg_return_20d_pct);
+    const mdd20 = _toFiniteOrNull(bt.avg_max_dd_20d_pct);
+    if (n20 > 0 && wr20 !== null && ar20 !== null) {
+      eval20 += n20;
+      win20Num += wr20 * n20;
+      ret20Num += ar20 * n20;
+      if (mdd20 !== null) {
+        mdd20Num += mdd20 * n20;
+        mdd20Den += n20;
+      }
+    }
+  }
+
+  return {
+    signals_total: sigTotal,
+    evaluated_10d: eval10,
+    win_rate_10d_pct: eval10 > 0 ? Number((win10Num / eval10).toFixed(1)) : null,
+    avg_return_10d_pct: eval10 > 0 ? Number((ret10Num / eval10).toFixed(2)) : null,
+    evaluated_20d: eval20,
+    win_rate_20d_pct: eval20 > 0 ? Number((win20Num / eval20).toFixed(1)) : null,
+    avg_return_20d_pct: eval20 > 0 ? Number((ret20Num / eval20).toFixed(2)) : null,
+    avg_max_dd_20d_pct: mdd20Den > 0 ? Number((mdd20Num / mdd20Den).toFixed(2)) : null,
+  };
+}
+
+function getOrComputePoolSummary(snapshot, minSamples = 3) {
+  if (snapshot?.pool_summary && snapshot.pool_summary.pool) {
+    return snapshot.pool_summary;
+  }
+  const items = Array.isArray(snapshot?.items) ? snapshot.items : [];
+  const validItems = items.filter((it) => !(it.flags || []).includes("FETCH_FAILED"));
+  const pool = {
+    left_buy: _aggregateBacktestBucketJs(validItems, "left_buy"),
+    right_buy: _aggregateBacktestBucketJs(validItems, "right_buy"),
+    all_buys: _aggregateBacktestBucketJs(validItems, "all_buys"),
+  };
+
+  const bySec = new Map();
+  for (const it of validItems) {
+    const sec = it.sector || "未分类";
+    if (!bySec.has(sec)) bySec.set(sec, []);
+    bySec.get(sec).push(it);
+  }
+  const secSource =
+    Array.isArray(snapshot?.sector_summary) && snapshot.sector_summary.length
+      ? snapshot.sector_summary
+      : [...bySec.keys()].map((sec) => ({
+          sector: sec,
+          count: bySec.get(sec).length,
+          valid_count: bySec.get(sec).length,
+          avg_rs_20_pct: null,
+          avg_rs_60_pct: null,
+          weekly_uptrend_count: bySec
+            .get(sec)
+            .filter((x) => (x.flags || []).includes("WEEKLY_UPTREND")).length,
+          strength_tier: "UNKNOWN",
+        }));
+
+  const sectors = secSource.map((row) => {
+    const secItems = bySec.get(row.sector) || [];
+    const agg = _aggregateBacktestBucketJs(secItems, "all_buys");
+    return {
+      sector: row.sector,
+      count: row.count ?? secItems.length,
+      valid_count: row.valid_count ?? secItems.length,
+      avg_rs_20_pct: _toFiniteOrNull(row.avg_rs_20_pct),
+      avg_rs_60_pct: _toFiniteOrNull(row.avg_rs_60_pct),
+      weekly_uptrend_count: row.weekly_uptrend_count ?? 0,
+      strength_tier: row.strength_tier || "UNKNOWN",
+      evaluated_20d: agg.evaluated_20d,
+      win_rate_20d_pct: agg.win_rate_20d_pct,
+      avg_return_20d_pct: agg.avg_return_20d_pct,
+      avg_max_dd_20d_pct: agg.avg_max_dd_20d_pct,
+    };
+  });
+
+  const stockRows = validItems.map((it) => {
+    const btAll = it.backtest?.all_buys || {};
+    const m = it.metrics || {};
+    return {
+      ticker: it.ticker,
+      name: it.name || it.ticker,
+      sector: it.sector || "",
+      state: it.state || "",
+      rs_20_pct: _toFiniteOrNull(m.rs_20_pct),
+      rs_60_pct: _toFiniteOrNull(m.rs_60_pct),
+      weekly_uptrend: (it.flags || []).includes("WEEKLY_UPTREND"),
+      evaluated_20d: Number(btAll.evaluated_20d || 0),
+      win_rate_20d_pct: _toFiniteOrNull(btAll.win_rate_20d_pct),
+      avg_return_20d_pct: _toFiniteOrNull(btAll.avg_return_20d_pct),
+      avg_max_dd_20d_pct: _toFiniteOrNull(btAll.avg_max_dd_20d_pct),
+    };
+  });
+
+  const ranked = stockRows
+    .filter((r) => r.evaluated_20d >= minSamples && r.win_rate_20d_pct !== null)
+    .sort((a, b) => {
+      if (b.win_rate_20d_pct !== a.win_rate_20d_pct) return b.win_rate_20d_pct - a.win_rate_20d_pct;
+      const ra = a.avg_return_20d_pct ?? -Infinity;
+      const rb = b.avg_return_20d_pct ?? -Infinity;
+      if (rb !== ra) return rb - ra;
+      if (b.evaluated_20d !== a.evaluated_20d) return b.evaluated_20d - a.evaluated_20d;
+      return String(a.ticker).localeCompare(String(b.ticker));
+    });
+
+  const lowSample = stockRows.filter(
+    (r) => r.evaluated_20d < minSamples || r.win_rate_20d_pct === null
+  );
+
+  return {
+    stock_count: items.length,
+    valid_stock_count: validItems.length,
+    min_samples: minSamples,
+    pool,
+    sectors,
+    ranked_stocks: ranked,
+    low_sample_stocks: lowSample,
+  };
+}
+
+function renderPoolAuditModal(snapshot) {
+  if (!snapshot) return;
+  const summary = getOrComputePoolSummary(snapshot, 3);
+  const marketLabel = snapshot.market || appState.market.toUpperCase();
+  const bench = snapshot.primary_benchmark || "-";
+  $("pool-audit-title").textContent = `[${marketLabel}] 全池 5 年历史体检与板块强弱榜`;
+  $("pool-audit-subtitle").textContent =
+    `数据日 ${snapshot.as_of || "-"} · 基准 ${bench} · 有效标的 ${summary.valid_stock_count}/${summary.stock_count} · 全部胜率/均益按样本数严格加权`;
+
+  const bucketCards = [
+    { key: "left_buy", title: "左侧买点 (LEFT_BUY)" },
+    { key: "right_buy", title: "右侧买点 (RIGHT_BUY)" },
+    { key: "all_buys", title: "全部买点合并 (ALL_BUYS)" },
+  ];
+
+  const poolCardsHtml = bucketCards
+    .map((c) => {
+      const b = summary.pool?.[c.key] || {};
+      return `<div class="bt-card">
+        <div class="bt-title"><span>${c.title}</span><span>${b.signals_total ?? 0} 次</span></div>
+        <div class="bt-row"><span>10日胜率 / 均益</span><strong>${b.evaluated_10d ? `${fmtNum(b.win_rate_10d_pct, 1)}% / ${fmtPct(b.avg_return_10d_pct)}` : "样本不足"}</strong></div>
+        <div class="bt-row"><span>20日胜率 / 均益</span><strong>${b.evaluated_20d ? `${fmtNum(b.win_rate_20d_pct, 1)}% / ${fmtPct(b.avg_return_20d_pct)} (${b.evaluated_20d}次)` : "样本不足"}</strong></div>
+        <div class="bt-row"><span>20日平均最大回撤</span><strong>${b.avg_max_dd_20d_pct !== null && b.avg_max_dd_20d_pct !== undefined ? fmtPct(b.avg_max_dd_20d_pct, false) : "-"}</strong></div>
+      </div>`;
+    })
+    .join("");
+
+  const sectors = summary.sectors || [];
+  const sectorRowsHtml = sectors
+    .map((s) => {
+      const denom = s.valid_count ?? s.count ?? 0;
+      const wrText =
+        s.win_rate_20d_pct !== null && s.win_rate_20d_pct !== undefined
+          ? `${fmtNum(s.win_rate_20d_pct, 1)}% (${s.evaluated_20d})`
+          : `- (${s.evaluated_20d ?? 0})`;
+      const tierBadge =
+        s.strength_tier === "STRONG"
+          ? '<span class="flag-chip flag-positive">强</span>'
+          : s.strength_tier === "WEAK"
+            ? '<span class="flag-chip flag-severe">弱</span>'
+            : s.strength_tier === "NEUTRAL"
+              ? '<span class="mini-tag">中</span>'
+              : '<span class="mini-tag">未知</span>';
+      return `<tr data-audit-sector="${escapeHtml(s.sector)}" tabindex="0" role="button" title="点击筛选该板块">
+        <td><strong>${escapeHtml(s.sector)}</strong> ${tierBadge}</td>
+        <td>${s.count ?? 0}</td>
+        <td class="${chgClass(s.avg_rs_20_pct, 1)}"><strong>${fmtPct(s.avg_rs_20_pct, true, 1)}</strong></td>
+        <td class="${chgClass(s.avg_rs_60_pct, 1)}">${fmtPct(s.avg_rs_60_pct, true, 1)}</td>
+        <td>${s.weekly_uptrend_count ?? 0}/${denom}</td>
+        <td><strong>${wrText}</strong></td>
+        <td class="${chgClass(s.avg_return_20d_pct)}">${fmtPct(s.avg_return_20d_pct)}</td>
+        <td>${s.avg_max_dd_20d_pct !== null && s.avg_max_dd_20d_pct !== undefined ? fmtPct(s.avg_max_dd_20d_pct, false) : "-"}</td>
+      </tr>`;
+    })
+    .join("");
+
+  const topN = 8;
+  const ranked = summary.ranked_stocks || [];
+  const topList = ranked.slice(0, topN);
+  const remaining = ranked.slice(topN);
+  const bottomList = remaining.length ? remaining.slice(-Math.min(topN, remaining.length)).reverse() : [];
+
+  const renderRankRow = (r) => {
+    const wkTag = r.weekly_uptrend ? '<span class="flag-chip flag-positive">周线多头</span>' : "";
+    const rsHtml =
+      typeof r.rs_20_pct === "number" && Number.isFinite(r.rs_20_pct)
+        ? `<span class="rs-chip ${chgClass(r.rs_20_pct, 1)}">RS20 ${fmtPct(r.rs_20_pct, true, 1)}</span>`
+        : "";
+    const scoreCls = Number(r.win_rate_20d_pct) >= 50 ? "chg-pos" : "chg-neg";
+    return `<button type="button" class="pool-rank-row" data-audit-ticker="${escapeHtml(r.ticker)}">
+      <div class="pool-rank-main">
+        <div class="pool-rank-title">
+          <strong>${escapeHtml(r.ticker)}</strong>
+          <span class="card-name">${escapeHtml(r.name)}</span>
+          <span class="mini-tag">${escapeHtml(r.sector)}</span>
+          ${wkTag}
+        </div>
+        <div class="pool-rank-meta">
+          <span>20日均益 <strong class="${chgClass(r.avg_return_20d_pct)}">${fmtPct(r.avg_return_20d_pct)}</strong></span>
+          <span>回撤 ${r.avg_max_dd_20d_pct !== null && r.avg_max_dd_20d_pct !== undefined ? fmtPct(r.avg_max_dd_20d_pct, false) : "-"}</span>
+          ${rsHtml}
+        </div>
+      </div>
+      <div class="pool-rank-score ${scoreCls}">
+        <strong>${fmtNum(r.win_rate_20d_pct, 1)}%</strong>
+        <span>${r.evaluated_20d}次样本</span>
+      </div>
+    </button>`;
+  };
+
+  const lowSamples = summary.low_sample_stocks || [];
+  const lowSampleHtml = lowSamples.length
+    ? `<div class="pool-low-sample">
+        <strong>样本不足 (&lt;${summary.min_samples ?? 3}次) 暂未参与排名（点击看图）：</strong>
+        <div class="pool-low-pills">
+          ${lowSamples
+            .map(
+              (r) =>
+                `<button type="button" class="marker-pill" data-audit-ticker="${escapeHtml(r.ticker)}">${escapeHtml(r.ticker)} ${escapeHtml(r.name)} (${r.evaluated_20d}次)</button>`
+            )
+            .join("")}
+        </div>
+      </div>`
+    : "";
+
+  $("pool-audit-body").innerHTML = `
+    <div class="detail-box pool-audit-section">
+      <h3>1. 市场总览（近 5 年无未来函数回溯，按样本数加权）</h3>
+      <div class="backtest-grid">${poolCardsHtml}</div>
+    </div>
+
+    <div class="detail-box pool-audit-section">
+      <div class="section-head-row">
+        <h3>2. 板块强弱 × 历史胜率对照（按 RS20 降序，点击行筛选板块）</h3>
+        <span class="hint-text">相对基准 ${escapeHtml(bench)}</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table pool-sector-table">
+          <thead>
+            <tr>
+              <th>板块</th>
+              <th>家数</th>
+              <th>RS20</th>
+              <th>RS60</th>
+              <th>周线多头</th>
+              <th>20日胜率(样本)</th>
+              <th>20日均益</th>
+              <th>20日均回撤</th>
+            </tr>
+          </thead>
+          <tbody>${sectorRowsHtml}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="detail-two-col">
+      <div class="detail-box">
+        <h3>3. 个股历史胜率 Top ${topList.length}（点击直达 K 线）</h3>
+        <div class="pool-rank-list">
+          ${topList.length ? topList.map((r) => renderRankRow(r)).join("") : '<div class="hint-text">暂无满足样本门槛的标的</div>'}
+        </div>
+      </div>
+      <div class="detail-box">
+        <h3>4. 历史胜率偏低观察 Bottom ${bottomList.length}（评估替换/调参）</h3>
+        <div class="pool-rank-list">
+          ${bottomList.length ? bottomList.map((r) => renderRankRow(r)).join("") : '<div class="hint-text">所有达标标的均已在 Top 榜展示</div>'}
+        </div>
+      </div>
+    </div>
+
+    ${lowSampleHtml}
+  `;
+}
+
+function closePoolAuditModal() {
+  $("pool-audit-modal").classList.add("hidden");
+  if ($("detail-modal").classList.contains("hidden")) {
+    document.body.style.overflow = "";
+  }
+}
+
 function bindEvents() {
   document.querySelectorAll(".market-tab").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -1439,10 +1792,69 @@ function bindEvents() {
     renderItems(appState.snapshots[appState.market]);
   });
 
+  $("btn-weekly-only").addEventListener("click", () => {
+    appState.weeklyOnly = !appState.weeklyOnly;
+    updateQuickFilterCounters(appState.snapshots[appState.market]);
+    renderItems(appState.snapshots[appState.market]);
+  });
+
+  $("btn-changed-only").addEventListener("click", () => {
+    appState.changedOnly = !appState.changedOnly;
+    updateQuickFilterCounters(appState.snapshots[appState.market]);
+    renderItems(appState.snapshots[appState.market]);
+  });
+
   $("btn-holdings-only").addEventListener("click", () => {
     appState.holdingsOnly = !appState.holdingsOnly;
     updateHoldingsCounter();
     renderItems(appState.snapshots[appState.market]);
+  });
+
+  $("btn-pool-audit").addEventListener("click", () => {
+    const snap = appState.snapshots[appState.market];
+    if (!snap) return;
+    renderPoolAuditModal(snap);
+    $("pool-audit-modal").classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+  });
+  $("btn-close-pool-audit").addEventListener("click", closePoolAuditModal);
+  $("pool-audit-modal").addEventListener("click", (e) => {
+    if (e.target === $("pool-audit-modal")) closePoolAuditModal();
+  });
+  const handlePoolAuditSelect = (target) => {
+    const tkEl = target.closest("[data-audit-ticker]");
+    if (tkEl?.dataset.auditTicker) {
+      closePoolAuditModal();
+      openDetailModal(tkEl.dataset.auditTicker);
+      return;
+    }
+    const secEl = target.closest("[data-audit-sector]");
+    if (secEl?.dataset.auditSector) {
+      closePoolAuditModal();
+      appState.stateFilter = "ALL";
+      appState.riskFilter = "ALL";
+      appState.weeklyOnly = false;
+      appState.changedOnly = false;
+      appState.holdingsOnly = false;
+      appState.search = "";
+      appState.sectorFilter = secEl.dataset.auditSector;
+      if ($("risk-filter")) $("risk-filter").value = "ALL";
+      if ($("search-input")) $("search-input").value = "";
+      renderAll();
+      $("sector-pills")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  };
+  $("pool-audit-body").addEventListener("click", (e) => {
+    handlePoolAuditSelect(e.target);
+  });
+  $("pool-audit-body").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      const row = e.target.closest("tr[data-audit-sector]");
+      if (row) {
+        e.preventDefault();
+        handlePoolAuditSelect(row);
+      }
+    }
   });
 
   $("btn-holdings-backup").addEventListener("click", () => {
@@ -1718,9 +2130,15 @@ function bindEvents() {
 
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      if (!$("detail-modal").classList.contains("hidden")) closeDetailModal();
-      if (!$("guide-modal").classList.contains("hidden")) $("guide-modal").classList.add("hidden");
-      if (!$("holdings-modal").classList.contains("hidden")) $("holdings-modal").classList.add("hidden");
+      if (!$("detail-modal").classList.contains("hidden")) {
+        closeDetailModal();
+      } else if (!$("pool-audit-modal").classList.contains("hidden")) {
+        closePoolAuditModal();
+      } else if (!$("holdings-modal").classList.contains("hidden")) {
+        $("holdings-modal").classList.add("hidden");
+      } else if (!$("guide-modal").classList.contains("hidden")) {
+        $("guide-modal").classList.add("hidden");
+      }
     }
   });
 
