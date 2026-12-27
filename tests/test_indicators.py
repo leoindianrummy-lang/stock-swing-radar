@@ -8,6 +8,7 @@ import pytest
 
 from core.indicators import (
     build_chart_series,
+    compute_daily_weekly_uptrend,
     compute_indicators,
     compute_relative_strength,
     compute_rs_line,
@@ -315,3 +316,27 @@ def test_compute_rs_line_and_chart_series_rebasing() -> None:
     bad_bench = pd.Series([0.0, -5.0, np.nan], index=dates[:3])
     bad_rs = compute_rs_line(stock_close.iloc[:3], bad_bench)
     assert bad_rs.isna().all()
+
+
+def test_compute_daily_weekly_uptrend_matches_weekly_trend_and_is_lookahead_free() -> None:
+    dates = pd.bdate_range("2025-01-02", periods=180)
+    up_close = pd.Series(np.linspace(80.0, 145.0, 180), index=dates)
+    daily_up = compute_daily_weekly_uptrend(up_close)
+    weekly_up = compute_weekly_trend(pd.DataFrame({"adj_close": up_close}, index=dates))
+    assert weekly_up["weekly_uptrend"] is True
+    assert daily_up.iloc[-1] == pytest.approx(1.0)
+    # Warmup period (< 23 weeks) stays NaN.
+    assert np.isnan(daily_up.iloc[50])
+
+    # Strict lookahead-free guarantee: crashing future bars after index 140 must not alter bar 140.
+    mutated_close = up_close.copy()
+    mutated_close.iloc[141:] = 30.0
+    daily_mut = compute_daily_weekly_uptrend(mutated_close)
+    assert daily_mut.iloc[140] == daily_up.iloc[140]
+    assert daily_mut.iloc[-1] == pytest.approx(0.0)
+    assert compute_weekly_trend(pd.DataFrame({"adj_close": mutated_close}, index=dates))["weekly_uptrend"] is False
+
+    # Timezone-aware index works cleanly without error.
+    tz_close = up_close.copy()
+    tz_close.index = tz_close.index.tz_localize("UTC")
+    assert compute_daily_weekly_uptrend(tz_close).iloc[-1] == pytest.approx(1.0)

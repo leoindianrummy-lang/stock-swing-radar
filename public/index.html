@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Cache-Control" content="no-cache" />
   <title>Stock Swing Radar · 美港股板块龙头波段雷达</title>
-  <link rel="stylesheet" href="./assets/styles.css?v=1.5.0" />
+  <link rel="stylesheet" href="./assets/styles.css?v=2.0.0" />
   <script
     src="./assets/lightweight-charts.standalone.production.js?v=4.2.1"
     onerror="this.onerror=null;this.src='https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js';"
@@ -114,7 +114,7 @@
 
     <footer class="footer">
       <span>数据来源：Yahoo Finance 前复权日线（价格展示与港股每手门槛采用原始未复权收盘价）</span>
-      <span><span id="app-version">v1.5.0</span> · 仅供个人技术面辅助复盘，不构成任何投资建议</span>
+      <span><span id="app-version">v2.0.0</span> · 仅供个人技术面辅助复盘，不构成任何投资建议</span>
     </footer>
   </div>
 
@@ -276,30 +276,30 @@
       <div class="modal-body guide-content">
         <div class="guide-item">
           <span class="state-badge state-RISK_EXIT">风控离场</span>
-          <p><strong>美/港分治确认</strong>：美股要求连续 2 日低于 MA200 × 0.97 且 MA60 &lt; MA200（过滤美股牛市短线假破位洗盘）；港股要求连续 3 日低于 MA200 × 0.97 且 MA20 &lt; MA60；或持仓触发自定义/ATR 止损。K 线图同一轮空头仅标 1 次，站回 MA200 后才重新武装。</p>
+          <p><strong>趋势破位尾部防线</strong>：美/港统一要求连续 3 日收盘低于 MA200 × 0.97，且均线呈空头排列（MA20 &lt; MA60 &lt; MA200），或持仓触发自定义/ATR 止损。该信号定位为防范腰斩级中长期走空的风控防线；触发后需重新站稳 <strong>MA200 × 1.05 且 MA60 &gt; MA200</strong>（冷却 30 交易日）才重新武装，彻底消除年线横盘震荡时的反复刷屏。</p>
         </div>
         <div class="guide-item">
           <span class="state-badge state-TAKE_PROFIT">止盈区</span>
-          <p><strong>美/港分治移动止盈</strong>：先走出主升浪远离 MA60 进入超买区（期间标为“高位强势·盯止盈线”让利润奔跑）；美股等跌破 <strong>MA20</strong> 生命线才止盈（抗洗盘），港股等跌破 <strong>MA10</strong> 即止盈（贴合港股冲高回落）。</p>
+          <p><strong>多头加速后确认移动止盈</strong>：仅在明确多头趋势（收盘与 MA60 均高于 MA200）且远离 MA60（≥ 2× 乖离阈值）进入超买区后启动监测（期间挂“高位强势·盯止盈线”让利润奔跑）；当<strong>连续 2 日收盘跌破 MA20 且 MA5 &lt; MA10</strong> 短期转弱时确认止盈（冷却 30 交易日），杜绝熊市反弹乱弹止盈与洗盘提前卖飞。</p>
         </div>
         <div class="guide-item">
           <span class="state-badge state-RIGHT_BUY">右侧买点</span>
-          <p>多头排列回调后放量企稳（量比 ≥ 1.2、RSI ≥ 54、强势阳线）：美股站上 <strong>MA10</strong>（或 MA5 金叉 MA10）且 MA5 拐头、MA20 乖离 ≤ 4.5%；港股收紧为站上 <strong>MA20</strong> 且 MA5/MA20 均走平向上、乖离 ≤ 3%、单日涨幅 ≤ 4.5%（过滤港股“拉高一日游”）。</p>
+          <p><strong>宁缺毋滥 · 日周共振右侧确认</strong>：要求处于中期多头 + <strong>周线多头共振</strong>（收盘 ≥ 20 周均线且走平向上），且过滤主升末期高位接盘（美股 MA200 乖离 ≤ 30% / 120 日涨幅 ≤ 65%，港股 ≤ 28% / 60%）；回调后放量企稳（量比 ≥ 1.2、RSI ≥ 54、强势阳线）：美股站上 <strong>MA10</strong>（乖离 ≤ 4.5%），港股站上 <strong>MA20</strong> 且 MA20 走平向上（乖离 ≤ 3%、单日涨幅 ≤ 4.5%）。</p>
         </div>
         <div class="guide-item">
           <span class="state-badge state-LEFT_BUY">左侧买点</span>
-          <p>多头上升趋势（MA60 向上且站稳 MA200）回调至 MA20 下方、位置到位且 RSI 降温（防守 ≤ 41 / 成长 ≤ 38）、无恐慌砸盘。美股额外要求守住 MA60 × 0.98 支撑底线；港股要求 MA20 ≥ MA60 × 0.99（允许 1% 容差）的多头结构。</p>
+          <p><strong>宁缺毋滥 · 生命线低吸</strong>：同样要求日/周线多头共振、MA20 ≥ MA60 × 0.99、未处主升末期高位，回调至 MA20 下方并守住 MA60 支撑底线（美股 ≥ MA60 × 0.99，港股 ≥ MA60 × 0.985），同时 RSI 充分降温（防守 ≤ 41 / 成长 ≤ 38）且无恐慌长阴砸盘。</p>
         </div>
         <div class="guide-item">
           <span class="state-badge state-WATCH_PULLBACK">回调观察</span>
-          <p>股价回落至 MA20 下方，且 RSI ≤ 45 或 60 日回撤 ≤ -5%，进入重点盯盘观察区，等待进一步回调到左侧区或放量企稳出右侧买点。</p>
+          <p>股价回落至 MA20 下方，且 RSI ≤ 45 或 60 日回撤 ≤ -5%；美股在已知财报前 5 个交易日内即使技术面达买点，也会自动降级至此状态以规避财报跳空风险。</p>
         </div>
         <div class="guide-item">
           <span class="state-badge state-NEUTRAL">中性观望</span>
           <p>走势平稳或暂未进入回调/破位区间，耐心等待即可；若带有 <code>高位强势·盯止盈线</code> 标签，说明处于主升浪运行中，持仓可上移止盈保护线。</p>
         </div>
         <div class="guide-note">
-          <strong>共振与风险标签：</strong><code>周线多头</code>（绿色）表示周线收盘站上 20 周均线且周线趋势向上，与日线买点形成日/周共振更有参考价值；板块栏按近 <strong>20 日相对大盘强弱 (RS20)</strong> 自动从强到弱排序，方便优先筛选主线强势板块回调。当出现 <code>大盘偏弱</code>（基准指数低于 MA60）或 <code>财报临近</code>（5 个交易日内发财报）时，建议降低单笔仓位或等待事件落地后再确认右侧信号。
+          <strong>共振标签、副图与本地笔记：</strong><code>周线多头</code>（绿色）与板块 <strong>RS20 相对大盘强弱排行</strong> 帮助你优先锁定强势主线；K 线详情页支持开启联动 <code>MACD 副图</code> 与 <code>RS 强弱曲线</code> 辅助观察背离与超额强度，并可在浏览器本地维护<strong>星标关注、目标关注价画线、个人持仓止损线与复盘笔记</strong>（点击顶部「持仓与笔记」可导出 JSON 备份）。当出现 <code>大盘偏弱</code> 或 <code>财报临近</code> 标签时，请审慎控制单笔仓位。
         </div>
       </div>
     </div>
@@ -342,6 +342,6 @@
     </div>
   </div>
 
-  <script src="./assets/app.js?v=1.5.0"></script>
+  <script src="./assets/app.js?v=2.0.0"></script>
 </body>
 </html>

@@ -693,3 +693,339 @@ def test_weekly_uptrend_flag_and_sector_summary_ranking() -> None:
     assert summary[2]["count"] == 2
     assert summary[2]["strength_tier"] == "WEAK"
     assert summary[2]["risk_exit_count"] == 1
+
+
+def _make_v200_config(**overrides: object) -> MarketConfig:
+    base_sp: dict[str, object] = {
+        "ma200_exit_mult": 0.97,
+        "risk_exit_consecutive_days": 3,
+        "risk_exit_require_ma60_lt_ma200": True,
+        "risk_exit_require_ma20_lt_ma60": True,
+        "risk_exit_rearm_ma200_mult": 1.05,
+        "risk_exit_rearm_require_ma60_gt_ma200": True,
+        "risk_exit_cooldown_trading_days": 30,
+        "ma200_left_min_mult": 0.98,
+        "ma60_slope_lookback_days": 5,
+        "ma60_slope_min_pct": 0.0,
+        "buy_require_weekly_uptrend": True,
+        "buy_max_bias_ma200_pct": 30.0,
+        "buy_max_run_120_pct": 65.0,
+        "block_buy_on_earnings_soon": True,
+        "left_buy_ma60_floor_mult": 0.99,
+        "left_buy_require_ma20_ge_ma60": True,
+        "left_buy_anti_waterfall_drop_pct": -2.5,
+        "left_buy_anti_waterfall_vol_drop_pct": -1.8,
+        "left_buy_anti_waterfall_vol_min": 1.3,
+        "left_buy_anti_waterfall_bar_pos_max": 0.35,
+        "right_buy_lookback_days": 10,
+        "right_buy_reclaim_ma": "ma10",
+        "right_buy_require_ma20_up": False,
+        "right_buy_vol_ratio_min": 1.2,
+        "right_buy_max_bias_ma20_pct": 4.5,
+        "right_buy_min_rsi": 54.0,
+        "right_buy_min_bar_pos": 0.55,
+        "right_buy_ma60_floor_mult": 0.99,
+        "take_profit_require_bull_trend": True,
+        "take_profit_break_ma": "ma20",
+        "take_profit_confirm_days": 2,
+        "take_profit_require_ma5_lt_ma10": True,
+        "take_profit_confirm_lookback_days": 15,
+        "take_profit_min_bias_ma60_mult": 2.0,
+        "take_profit_cooldown_trading_days": 30,
+        "marker_cooldown_trading_days": 12,
+        "watch_rsi_max": 45.0,
+        "watch_dd60_max": -5.0,
+        "holding_atr_stop_mult": 2.0,
+    }
+    base_sp.update(overrides)
+    return MarketConfig.from_dict(
+        {
+            "market": "TEST",
+            "currency": "USD",
+            "exchange_calendar": "XNYS",
+            "timezone": "America/New_York",
+            "close_buffer_minutes": 25,
+            "market_weak_rule": "any",
+            "lookback_period": "5y",
+            "chart_days": 1260,
+            "stale_after_trading_days": 1,
+            "notify_cooldown_trading_days": 3,
+            "earnings_soon_trading_days": 5,
+            "signal_params": base_sp,
+            "risk_groups": {
+                "defensive": {
+                    "dd_60_min": -12.0,
+                    "dd_60_max": -6.0,
+                    "rsi_left_buy_max": 41.0,
+                    "rsi_take_profit": 70.0,
+                    "bias_ma20_take_profit_pct": 8.0,
+                    "ma60_touch_pct": 2.0,
+                },
+                "growth_cyclical": {
+                    "dd_60_min": -20.0,
+                    "dd_60_max": -10.0,
+                    "rsi_left_buy_max": 38.0,
+                    "rsi_take_profit": 75.0,
+                    "bias_ma20_take_profit_pct": 14.0,
+                    "ma60_touch_pct": 2.0,
+                },
+            },
+        }
+    )
+
+
+def _make_left_buy_pullback_df() -> pd.DataFrame:
+    """Create a 235-bar steady Stage-2 uptrend ending in a controlled pullback onto MA60."""
+    # Steady uptrend 100 -> 142 over 225 bars (W-MA20 ~ 130, MA60 ~ 135, MA200 ~ 124),
+    # then a controlled 10-day pullback onto MA60 (~134.5) staying above W-MA20 and MA60*0.99.
+    up = list(np.linspace(100.0, 142.0, 225))
+    pullback = [141.5, 140.8, 140.1, 139.4, 138.7, 138.1, 137.6, 137.2, 136.8, 136.5]
+    closes = up + pullback
+    opens = [c * 1.001 for c in closes]
+    highs = [max(o, c) * 1.004 for o, c in zip(opens, closes)]
+    lows = [min(o, c) * 0.996 for o, c in zip(opens, closes)]
+    return _make_ind_df(closes, opens=opens, highs=highs, lows=lows, start="2025-01-02")
+
+
+def test_v200_weekly_uptrend_and_late_chase_guardrails() -> None:
+    ind_df = _make_left_buy_pullback_df()
+    cfg = _make_v200_config()
+
+    # Baseline clean setup triggers LEFT_BUY when weekly_uptrend=1 and bias_ma200/run_120 are modest.
+    ev_pass = evaluate_stock_signals(ind_df, "defensive", cfg)
+    assert ev_pass.state == STATE_LEFT_BUY
+    assert any("周线多头共振" in r for r in ev_pass.reasons)
+
+    # Forcing weekly_uptrend=0 on the final bar blocks LEFT_BUY cleanly.
+    ind_no_wk = ind_df.copy()
+    ind_no_wk.iloc[-1, ind_no_wk.columns.get_loc("weekly_uptrend")] = 0.0
+    ev_no_wk = evaluate_stock_signals(ind_no_wk, "defensive", cfg)
+    assert ev_no_wk.state == STATE_WATCH_PULLBACK
+    assert any("周线未处于多头" in u for u in ev_no_wk.unmet_checks)
+
+    # Tightening buy_max_bias_ma200_pct below current bias blocks late-stage chase.
+    cfg_tight_bias = _make_v200_config(buy_max_bias_ma200_pct=3.0)
+    ev_bias = evaluate_stock_signals(ind_df, "defensive", cfg_tight_bias)
+    assert ev_bias.state == STATE_WATCH_PULLBACK
+    assert any("防主升末期高位接盘" in u for u in ev_bias.unmet_checks)
+
+    # Tightening buy_max_run_120_pct below current 120d run blocks late-stage chase.
+    cfg_tight_run = _make_v200_config(buy_max_run_120_pct=5.0)
+    ev_run = evaluate_stock_signals(ind_df, "defensive", cfg_tight_run)
+    assert ev_run.state == STATE_WATCH_PULLBACK
+    assert any("防主升末期追高" in u for u in ev_run.unmet_checks)
+
+
+def test_v200_earnings_soon_downgrades_live_buy_to_watch() -> None:
+    ind_df = _make_left_buy_pullback_df()
+    last_dt = pd.Timestamp(ind_df.index[-1]).date()
+    # 2 calendar days ahead -> within 5 trading days on XNYS.
+    near_earnings = (pd.Timestamp(last_dt) + pd.Timedelta(days=3)).strftime("%Y-%m-%d")
+    far_earnings = (pd.Timestamp(last_dt) + pd.Timedelta(days=30)).strftime("%Y-%m-%d")
+
+    cfg_block = _make_v200_config(block_buy_on_earnings_soon=True)
+    ev_blocked = evaluate_stock_signals(
+        ind_df, "defensive", cfg_block, earnings_date=near_earnings
+    )
+    assert ev_blocked.state == STATE_WATCH_PULLBACK
+    assert FLAG_EARNINGS_SOON in ev_blocked.flags
+    assert any("财报前保护拦截" in r for r in ev_blocked.reasons)
+
+    # Far-away earnings do NOT block the buy signal.
+    ev_far = evaluate_stock_signals(
+        ind_df, "defensive", cfg_block, earnings_date=far_earnings
+    )
+    assert ev_far.state == STATE_LEFT_BUY
+    assert FLAG_EARNINGS_SOON not in ev_far.flags
+
+    # When block_buy_on_earnings_soon=False, buy signal is preserved with FLAG_EARNINGS_SOON attached.
+    cfg_allow = _make_v200_config(block_buy_on_earnings_soon=False)
+    ev_allow = evaluate_stock_signals(
+        ind_df, "defensive", cfg_allow, earnings_date=near_earnings
+    )
+    assert ev_allow.state == STATE_LEFT_BUY
+    assert FLAG_EARNINGS_SOON in ev_allow.flags
+
+    # Earnings protection also downgrades RIGHT_BUY cleanly.
+    up = list(np.linspace(100.0, 142.0, 225))
+    pb = [141.5, 140.5, 139.5, 138.5, 137.8, 137.2, 136.8, 136.6, 137.5, 139.2]
+    rb_closes = up + pb + [142.5]
+    rb_opens = [c * 1.001 for c in rb_closes]
+    rb_opens[-1] = 139.8
+    rb_highs = [max(o, c) * 1.004 for o, c in zip(rb_opens, rb_closes)]
+    rb_lows = [min(o, c) * 0.996 for o, c in zip(rb_opens, rb_closes)]
+    rb_vols = [1_000_000.0] * (len(rb_closes) - 1) + [1_600_000.0]
+    ind_rb = _make_ind_df(rb_closes, opens=rb_opens, highs=rb_highs, lows=rb_lows, volumes=rb_vols, start="2025-01-02")
+    rb_last = pd.Timestamp(ind_rb.index[-1]).date()
+    rb_near = (pd.Timestamp(rb_last) + pd.Timedelta(days=3)).strftime("%Y-%m-%d")
+    ev_rb_ok = evaluate_stock_signals(ind_rb, "defensive", cfg_block)
+    assert ev_rb_ok.state == STATE_RIGHT_BUY
+    ev_rb_blocked = evaluate_stock_signals(ind_rb, "defensive", cfg_block, earnings_date=rb_near)
+    assert ev_rb_blocked.state == STATE_WATCH_PULLBACK
+    assert FLAG_EARNINGS_SOON in ev_rb_blocked.flags
+    assert any("财报前保护拦截" in r for r in ev_rb_blocked.reasons)
+
+
+def test_v200_take_profit_ma5_guard_and_independent_cooldowns() -> None:
+    # 1. MA5 >= MA10 blocks TAKE_PROFIT even on 2 consecutive closes below MA20.
+    bull_base = list(np.linspace(100.0, 120.0, 210))
+    surge = list(np.linspace(122.0, 175.0, 18))
+    ind_2d = _make_ind_df(bull_base + surge + [165.0, 160.0, 155.0, 148.0, 145.0], start="2024-06-03")
+    cfg_tp = _make_v200_config(
+        take_profit_require_bull_trend=True,
+        take_profit_break_ma="ma20",
+        take_profit_confirm_days=2,
+        take_profit_require_ma5_lt_ma10=True,
+        take_profit_cooldown_trading_days=30,
+    )
+    ind_ma5_hi = ind_2d.copy()
+    ind_ma5_hi.iloc[-1, ind_ma5_hi.columns.get_loc("ma5")] = float(ind_ma5_hi.iloc[-1]["ma10"]) + 2.0
+    ev_blocked_ma5 = evaluate_stock_signals(ind_ma5_hi, "defensive", cfg_tp)
+    assert ev_blocked_ma5.state != STATE_TAKE_PROFIT
+
+    # 2. Direct _extract_denoised_events test: independent TP/RE cooldowns AND cooldown-before-disarm!
+    from core.signals import _extract_denoised_events
+
+    dates = pd.bdate_range("2025-01-02", periods=90)
+    # Build synthetic ind_df where price starts below MA200 (bar 10), V-rebounds >= MA200*1.05 & MA60>MA200 (bar 20),
+    # drops back below MA200 (bar 25, inside 30-day RE cooldown), then enters RISK_EXIT again at bar 45 (after 30-day cooldown).
+    ind_syn = pd.DataFrame(
+        {
+            "adj_close": [90.0] * 18 + [110.0] * 5 + [90.0] * 67,
+            "ma60": [95.0] * 18 + [105.0] * 5 + [95.0] * 67,
+            "ma200": [100.0] * 90,
+        },
+        index=dates,
+    )
+    states = [(d.strftime("%Y-%m-%d"), STATE_NEUTRAL) for d in dates]
+    # Two TAKE_PROFIT entries 15 bars apart: allowed under marker_cd=12, suppressed under tp_cd=30.
+    states[5] = (dates[5].strftime("%Y-%m-%d"), STATE_TAKE_PROFIT)
+    states[20] = (dates[20].strftime("%Y-%m-%d"), STATE_TAKE_PROFIT)
+    # RISK_EXIT at bar 10 (emits, disarms), re-armed at bar 18-22, re-enters at bar 25 (blocked by re_cd=30,
+    # MUST NOT consume armed flag!), drops back to NEUTRAL at bar 44 and enters RISK_EXIT at bar 45 (emits!).
+    states[10] = (dates[10].strftime("%Y-%m-%d"), STATE_RISK_EXIT)
+    states[25] = (dates[25].strftime("%Y-%m-%d"), STATE_RISK_EXIT)
+    states[45] = (dates[45].strftime("%Y-%m-%d"), STATE_RISK_EXIT)
+
+    ev_tight = _extract_denoised_events(
+        ind_syn,
+        states,
+        start_idx=0,
+        cooldown_days=12,
+        take_profit_cooldown_days=30,
+        risk_exit_cooldown_days=30,
+        risk_exit_rearm_ma200_mult=1.05,
+        risk_exit_rearm_require_ma60_gt_ma200=True,
+    )
+    tp_bars = [b for b, _, s in ev_tight if s == STATE_TAKE_PROFIT]
+    re_bars = [b for b, _, s in ev_tight if s == STATE_RISK_EXIT]
+    assert tp_bars == [5]
+    assert re_bars == [10, 45]
+
+
+def test_v200_flat_ma5_ulp_tolerance_and_weekly_warmup_guard() -> None:
+    # 1. Exact flat MA5 with IEEE-754 +1e-14 ULP drift must NOT count as ma5_turning_up.
+    up = list(np.linspace(100.0, 142.0, 225))
+    pb = [141.5, 140.5, 139.5, 138.5, 137.8, 137.2, 136.8, 136.6, 137.5, 139.2]
+    rb_closes = up + pb + [142.5]
+    rb_opens = [c * 1.001 for c in rb_closes]
+    rb_opens[-1] = 139.8
+    rb_highs = [max(o, c) * 1.004 for o, c in zip(rb_opens, rb_closes)]
+    rb_lows = [min(o, c) * 0.996 for o, c in zip(rb_opens, rb_closes)]
+    rb_vols = [1_000_000.0] * (len(rb_closes) - 1) + [1_600_000.0]
+    ind_flat = _make_ind_df(rb_closes, opens=rb_opens, highs=rb_highs, lows=rb_lows, volumes=rb_vols, start="2025-01-02")
+    prev_ma5 = float(ind_flat.iloc[-2]["ma5"])
+    ind_flat.iloc[-1, ind_flat.columns.get_loc("ma5")] = prev_ma5 + 2.84e-14
+    cfg = _make_v200_config()
+    ev_flat = evaluate_stock_signals(ind_flat, "defensive", cfg)
+    assert ev_flat.state != STATE_RIGHT_BUY
+    assert any("MA5未拐头向上" in u for u in ev_flat.unmet_checks)
+
+    # 2. Mature stock (>=23w) does NOT bypass weekly warmup, while short IPO (<23w) falls back cleanly.
+    short_up = list(np.linspace(100.0, 125.0, 85))
+    short_pb = [124.2, 123.5, 122.8, 122.1, 121.5, 121.0, 120.6, 120.2, 119.9, 119.7]
+    ind_short = _make_ind_df(short_up + short_pb, start="2025-06-02")
+    assert ind_short["weekly_uptrend"].isna().all()
+    ev_short = evaluate_stock_signals(ind_short, "defensive", cfg)
+    assert ev_short.state == STATE_LEFT_BUY
+    assert any("周线历史不足23周" in r for r in ev_short.reasons)
+
+    # Mature frame whose final bar is manually NaN while earlier bars are non-NaN must block (no fallback).
+    ind_mature = _make_left_buy_pullback_df()
+    ind_mature.iloc[-1, ind_mature.columns.get_loc("weekly_uptrend")] = np.nan
+    ev_mature_nan = evaluate_stock_signals(ind_mature, "defensive", cfg)
+    assert ev_mature_nan.state != STATE_LEFT_BUY
+    assert any("周线均线预热期数据不足" in u for u in ev_mature_nan.unmet_checks)
+
+
+def test_v200_take_profit_requires_bull_trend_two_days_and_ma5_below_ma10() -> None:
+    # 1. Bear-market bounce below MA200 must NEVER emit TAKE_PROFIT when take_profit_require_bull_trend=True.
+    bear = (
+        [200.0] * 170
+        + list(np.linspace(190.0, 90.0, 50))
+        + list(np.linspace(92.0, 130.0, 12))  # sharp bear bounce still < MA200 (~175)
+        + [112.0, 108.0]
+    )
+    ind_bear = _make_ind_df(bear, start="2024-06-03")
+    cfg_tp = _make_v200_config(
+        take_profit_require_bull_trend=True,
+        take_profit_break_ma="ma20",
+        take_profit_confirm_days=2,
+        take_profit_require_ma5_lt_ma10=True,
+    )
+    ev_bear = evaluate_stock_signals(ind_bear, "defensive", cfg_tp)
+    tp_bear_markers = [m for m in ev_bear.chart_markers if m["state"] == STATE_TAKE_PROFIT]
+    assert tp_bear_markers == []
+
+    # 2. Bull-trend parabolic run followed by 1-day MA20 dip stays NEUTRAL/WATCH; 2nd consecutive day below MA20 + MA5<MA10 fires TAKE_PROFIT.
+    bull_base = list(np.linspace(100.0, 120.0, 210))
+    surge = list(np.linspace(122.0, 170.0, 18))  # bias_ma60 >> 16%, RSI > 75
+    pull_1d = [165.0, 160.0, 155.0, 148.0]  # drops below MA20 (~150) for 1 day, MA5 < MA10
+    ind_1d = _make_ind_df(bull_base + surge + pull_1d, start="2024-06-03")
+    ev_1d = evaluate_stock_signals(ind_1d, "defensive", cfg_tp)
+    assert ev_1d.state != STATE_TAKE_PROFIT
+
+    ind_2d = _make_ind_df(bull_base + surge + pull_1d + [145.0], start="2024-06-03")
+    ev_2d = evaluate_stock_signals(ind_2d, "defensive", cfg_tp)
+    assert ev_2d.state == STATE_TAKE_PROFIT
+    assert any("连续2日" in r for r in ev_2d.reasons)
+    assert any("MA5" in r and "MA10" in r for r in ev_2d.reasons)
+
+
+def test_v200_risk_exit_strict_rearm_prevents_ma200_chop_whipsaw() -> None:
+    # Build bull -> bear break (triggers 1st RISK_EXIT) -> weak chop touching MA200*1.01
+    # (MA60 still < MA200) -> 2nd drop below MA200*0.97: strict re-arm must emit ONLY 1 RISK_EXIT marker.
+    closes = (
+        [100.0] * 190
+        + list(np.linspace(100.0, 82.0, 35))   # breaks MA200*0.97 & MA20<MA60<MA200 -> 1st RISK_EXIT
+        + list(np.linspace(84.0, 101.0, 12))   # weak bounce barely > MA200 while MA60 < MA200
+        + [90.0, 88.0, 86.0, 85.0, 84.0]       # drops back below MA200*0.97
+    )
+    ind_chop = _make_ind_df(closes, start="2024-06-03")
+    cfg_strict = _make_v200_config(
+        risk_exit_rearm_ma200_mult=1.05,
+        risk_exit_rearm_require_ma60_gt_ma200=True,
+        risk_exit_cooldown_trading_days=12,
+    )
+    ev_strict = evaluate_stock_signals(ind_chop, "growth_cyclical", cfg_strict)
+    re_markers = [m for m in ev_strict.chart_markers if m["state"] == STATE_RISK_EXIT]
+    assert len(re_markers) == 1
+
+
+def test_zero_volume_half_day_bar_gives_clear_right_buy_unmet_reason() -> None:
+    # Uptrend -> pullback to WATCH_PULLBACK -> green bounce day with volume=0 (e.g. half-day feed glitch).
+    up = list(np.linspace(100.0, 130.0, 220))
+    pb = [128.0, 126.0, 124.0, 122.5, 121.8, 122.2]
+    bounce = [127.5]
+    closes = up + pb + bounce
+    opens = [c * 0.998 for c in closes]
+    opens[-1] = 123.0  # strong bullish bar
+    highs = [max(o, c) * 1.003 for o, c in zip(opens, closes)]
+    lows = [min(o, c) * 0.997 for o, c in zip(opens, closes)]
+    vols = [1_000_000.0] * (len(closes) - 1) + [0.0]
+    ind_df = _make_ind_df(closes, opens=opens, highs=highs, lows=lows, volumes=vols, start="2025-01-02")
+
+    cfg = _make_config()
+    ev = evaluate_stock_signals(ind_df, "defensive", cfg)
+    assert ev.state != STATE_RIGHT_BUY
+    assert any("成交量为0或缺失" in u for u in ev.unmet_checks)

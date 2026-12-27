@@ -416,6 +416,18 @@ def compute_indicators(adj_df: pd.DataFrame) -> pd.DataFrame:
         (close / df["ma20"] - 1.0) * 100.0,
         np.nan,
     )
+    df["bias_ma200_pct"] = np.where(
+        np.isfinite(df["ma200"]) & (df["ma200"] > 0.0),
+        (close / df["ma200"] - 1.0) * 100.0,
+        np.nan,
+    )
+    rolling_120_low = low.rolling(window=120, min_periods=40).min()
+    df["run_120_pct"] = np.where(
+        np.isfinite(rolling_120_low) & (rolling_120_low > 0.0),
+        (close / rolling_120_low - 1.0) * 100.0,
+        np.nan,
+    )
+    df["weekly_uptrend"] = compute_daily_weekly_uptrend(close)
     return df
 
 
@@ -471,6 +483,63 @@ def compute_relative_strength(
     return result
 
 
+def compute_daily_weekly_uptrend(close: pd.Series) -> pd.Series:
+    """Compute lookahead-free daily evaluation of Friday-ending weekly uptrend.
+
+    Matches compute_weekly_trend() strictly on each trading day using only
+    previously completed weeks plus the current day's close (1.0=True, 0.0=False, NaN=warmup).
+    """
+    n = len(close)
+    out = np.full(n, np.nan, dtype=float)
+    if n == 0:
+        return pd.Series(out, index=close.index, dtype=float)
+
+    if isinstance(close.index, pd.DatetimeIndex):
+        dt_index = close.index
+    else:
+        dt_index = pd.to_datetime(close.index, errors="coerce")
+        if dt_index.isna().all():
+            return pd.Series(out, index=close.index, dtype=float)
+    if dt_index.tz is not None:
+        dt_index = dt_index.tz_localize(None)
+
+    vals = pd.to_numeric(close, errors="coerce").to_numpy(dtype=float)
+    order = np.argsort(dt_index.to_numpy(), kind="mergesort")
+    periods = dt_index.to_period("W-FRI")
+
+    completed: list[float] = []
+    cur_week: Any = None
+    last_valid_in_week: float | None = None
+
+    for pos in order:
+        ts = dt_index[pos]
+        if pd.isna(ts):
+            continue
+        w = periods[pos]
+        v = vals[pos]
+        if cur_week is not None and w != cur_week:
+            if last_valid_in_week is not None:
+                completed.append(last_valid_in_week)
+            last_valid_in_week = None
+        cur_week = w
+
+        if math.isfinite(v) and v > 0.0:
+            last_valid_in_week = float(v)
+            if len(completed) + 1 >= 23:
+                tail23 = completed[-22:] + [float(v)]
+                w_ma10 = sum(tail23[-10:]) / 10.0
+                w_ma20 = sum(tail23[-20:]) / 20.0
+                prev3_m20 = sum(tail23[:20]) / 20.0
+                is_up = (
+                    float(v) >= w_ma20
+                    and w_ma20 >= prev3_m20
+                    and w_ma10 >= w_ma20 * 0.99
+                )
+                out[pos] = 1.0 if is_up else 0.0
+
+    return pd.Series(out, index=close.index, dtype=float)
+
+
 def compute_weekly_trend(adj_df: pd.DataFrame | None) -> dict[str, Any]:
     """Resample forward-adjusted daily closes to Friday-ending weekly bars and assess trend resonance."""
     empty = {
@@ -497,28 +566,37 @@ def compute_weekly_trend(adj_df: pd.DataFrame | None) -> dict[str, Any]:
     w_ma10 = weekly_close.rolling(window=10, min_periods=10).mean()
     w_ma20 = weekly_close.rolling(window=20, min_periods=20).mean()
 
-    last_c = _clean_float(weekly_close.iloc[-1], 4)
-    last_m10 = _clean_float(w_ma10.iloc[-1], 4)
-    last_m20 = _clean_float(w_ma20.iloc[-1], 4)
+    raw_last_c = float(weekly_close.iloc[-1])
+    raw_last_m10 = float(w_ma10.iloc[-1]) if pd.notna(w_ma10.iloc[-1]) else None
+    raw_last_m20 = float(w_ma20.iloc[-1]) if pd.notna(w_ma20.iloc[-1]) else None
+
+    last_c = _clean_float(raw_last_c, 4)
+    last_m10 = _clean_float(raw_last_m10, 4)
+    last_m20 = _clean_float(raw_last_m20, 4)
 
     slope_pct: float | None = None
     weekly_uptrend: bool | None = None
     if len(weekly_close) >= 23:
-        prev3_m20 = _clean_float(w_ma20.iloc[-4], 4)
+        raw_prev3_m20 = float(w_ma20.iloc[-4]) if pd.notna(w_ma20.iloc[-4]) else None
         if (
-            last_c is not None
-            and last_m10 is not None
-            and last_m20 is not None
-            and prev3_m20 is not None
-            and prev3_m20 > 0.0
+            math.isfinite(raw_last_c)
+            and raw_last_m10 is not None
+            and math.isfinite(raw_last_m10)
+            and raw_last_m20 is not None
+            and math.isfinite(raw_last_m20)
+            and raw_prev3_m20 is not None
+            and math.isfinite(raw_prev3_m20)
+            and raw_prev3_m20 > 0.0
         ):
-            raw_slope = (last_m20 / prev3_m20 - 1.0) * 100.0
+            raw_slope = (raw_last_m20 / raw_prev3_m20 - 1.0) * 100.0
             if math.isfinite(raw_slope):
                 slope_pct = round(raw_slope, 2)
+                if slope_pct == 0.0:
+                    slope_pct = 0.0
                 weekly_uptrend = bool(
-                    last_c >= last_m20
-                    and last_m20 >= prev3_m20
-                    and last_m10 >= last_m20 * 0.99
+                    raw_last_c >= raw_last_m20
+                    and raw_last_m20 >= raw_prev3_m20
+                    and raw_last_m10 >= raw_last_m20 * 0.99
                 )
 
     return {

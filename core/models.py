@@ -49,6 +49,13 @@ class SignalParams:
     risk_exit_consecutive_days: int = 2
     risk_exit_require_ma60_lt_ma200: bool = False
     risk_exit_require_ma20_lt_ma60: bool = False
+    risk_exit_rearm_ma200_mult: float = 1.0
+    risk_exit_rearm_require_ma60_gt_ma200: bool = False
+    risk_exit_cooldown_trading_days: int | None = None
+    buy_require_weekly_uptrend: bool = False
+    buy_max_bias_ma200_pct: float | None = None
+    buy_max_run_120_pct: float | None = None
+    block_buy_on_earnings_soon: bool = False
     left_buy_ma60_floor_mult: float | None = None
     left_buy_require_ma20_ge_ma60: bool = False
     left_buy_anti_waterfall_drop_pct: float = -2.5
@@ -62,15 +69,32 @@ class SignalParams:
     right_buy_min_rsi: float = 54.0
     right_buy_min_bar_pos: float = 0.55
     right_buy_ma60_floor_mult: float = 0.99
+    take_profit_require_bull_trend: bool = False
     take_profit_break_ma: str = "ma10"
+    take_profit_confirm_days: int = 1
+    take_profit_require_ma5_lt_ma10: bool = False
     take_profit_confirm_lookback_days: int = 10
     take_profit_min_bias_ma60_mult: float = 1.5
+    take_profit_cooldown_trading_days: int | None = None
     marker_cooldown_trading_days: int = 12
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> SignalParams:
         raw_left_floor = data.get("left_buy_ma60_floor_mult")
         raw_rb_max_chg = data.get("right_buy_max_daily_change_pct")
+        raw_max_bias200 = data.get("buy_max_bias_ma200_pct")
+        raw_max_run120 = data.get("buy_max_run_120_pct")
+        raw_tp_cd = data.get("take_profit_cooldown_trading_days")
+        raw_re_cd = data.get("risk_exit_cooldown_trading_days")
+        rearm_mult = float(data.get("risk_exit_rearm_ma200_mult", 1.0))
+        if not (math.isfinite(rearm_mult) and rearm_mult > 0.0):
+            raise ValueError(f"risk_exit_rearm_ma200_mult must be finite and > 0, got {rearm_mult!r}")
+        max_bias200 = float(raw_max_bias200) if raw_max_bias200 is not None else None
+        if max_bias200 is not None and not math.isfinite(max_bias200):
+            raise ValueError(f"buy_max_bias_ma200_pct must be finite, got {max_bias200!r}")
+        max_run120 = float(raw_max_run120) if raw_max_run120 is not None else None
+        if max_run120 is not None and not math.isfinite(max_run120):
+            raise ValueError(f"buy_max_run_120_pct must be finite, got {max_run120!r}")
         return cls(
             ma200_exit_mult=float(data["ma200_exit_mult"]),
             ma200_left_min_mult=float(data["ma200_left_min_mult"]),
@@ -81,12 +105,27 @@ class SignalParams:
             watch_rsi_max=float(data["watch_rsi_max"]),
             watch_dd60_max=float(data["watch_dd60_max"]),
             holding_atr_stop_mult=float(data["holding_atr_stop_mult"]),
-            risk_exit_consecutive_days=int(data.get("risk_exit_consecutive_days", 2)),
+            risk_exit_consecutive_days=max(1, int(data.get("risk_exit_consecutive_days", 2))),
             risk_exit_require_ma60_lt_ma200=bool(
                 data.get("risk_exit_require_ma60_lt_ma200", False)
             ),
             risk_exit_require_ma20_lt_ma60=bool(
                 data.get("risk_exit_require_ma20_lt_ma60", False)
+            ),
+            risk_exit_rearm_ma200_mult=rearm_mult,
+            risk_exit_rearm_require_ma60_gt_ma200=bool(
+                data.get("risk_exit_rearm_require_ma60_gt_ma200", False)
+            ),
+            risk_exit_cooldown_trading_days=(
+                max(1, int(raw_re_cd)) if raw_re_cd is not None else None
+            ),
+            buy_require_weekly_uptrend=bool(
+                data.get("buy_require_weekly_uptrend", False)
+            ),
+            buy_max_bias_ma200_pct=max_bias200,
+            buy_max_run_120_pct=max_run120,
+            block_buy_on_earnings_soon=bool(
+                data.get("block_buy_on_earnings_soon", False)
             ),
             left_buy_ma60_floor_mult=(
                 float(raw_left_floor) if raw_left_floor is not None else None
@@ -117,15 +156,27 @@ class SignalParams:
             right_buy_min_rsi=float(data.get("right_buy_min_rsi", 54.0)),
             right_buy_min_bar_pos=float(data.get("right_buy_min_bar_pos", 0.55)),
             right_buy_ma60_floor_mult=float(data.get("right_buy_ma60_floor_mult", 0.99)),
+            take_profit_require_bull_trend=bool(
+                data.get("take_profit_require_bull_trend", False)
+            ),
             take_profit_break_ma=str(data.get("take_profit_break_ma", "ma10")).lower(),
-            take_profit_confirm_lookback_days=int(
-                data.get("take_profit_confirm_lookback_days", 10)
+            take_profit_confirm_days=max(
+                1, int(data.get("take_profit_confirm_days", 1))
+            ),
+            take_profit_require_ma5_lt_ma10=bool(
+                data.get("take_profit_require_ma5_lt_ma10", False)
+            ),
+            take_profit_confirm_lookback_days=max(
+                0, int(data.get("take_profit_confirm_lookback_days", 10))
             ),
             take_profit_min_bias_ma60_mult=float(
                 data.get("take_profit_min_bias_ma60_mult", 1.5)
             ),
-            marker_cooldown_trading_days=int(
-                data.get("marker_cooldown_trading_days", 12)
+            take_profit_cooldown_trading_days=(
+                max(1, int(raw_tp_cd)) if raw_tp_cd is not None else None
+            ),
+            marker_cooldown_trading_days=max(
+                1, int(data.get("marker_cooldown_trading_days", 12))
             ),
         )
 
