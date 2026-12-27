@@ -586,3 +586,57 @@ def test_us_adapter_earnings_timeout_daemon_and_circuit_breaker(
     elapsed = time.monotonic() - t0
     assert calls == ["NVDA", "AMD"]
     assert elapsed < 0.04
+
+
+def test_us_adapter_prefetch_market_meta_concurrent_and_cached(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    us_cfg = MarketConfig.from_dict(
+        json.loads((REPO_ROOT / "markets/us/config.json").read_text(encoding="utf-8"))
+    )
+    adapter = USMarketAdapter(us_cfg, earnings_timeout=2.0, earnings_max_workers=4)
+    called: list[str] = []
+
+    def _fake_sync(ticker: str) -> str | None:
+        time.sleep(0.05)
+        called.append(ticker)
+        return f"2027-02-{10 + len(ticker):02d}"
+
+    monkeypatch.setattr(adapter, "_fetch_earnings_date_sync", _fake_sync)
+    stocks = [
+        StockSpec(tk, tk, "Tech", "growth_cyclical", {"adr": False})
+        for tk in ("NVDA", "AVGO", "AMD", "MU", "MSFT", "GOOGL", "AMZN", "META")
+    ]
+
+    t0 = time.monotonic()
+    adapter.prefetch_market_meta(stocks, offline=False)
+    elapsed = time.monotonic() - t0
+    assert len(called) == len(stocks)
+    # 8 stocks * 50ms with 4 workers finishes well below sequential 400ms.
+    assert elapsed < 0.35
+
+    # Subsequent build_market_meta MUST reuse prefetched cache without extra calls.
+    for s in stocks:
+        meta = adapter.build_market_meta(s, price_raw=100.0, offline=False)
+        assert meta["earnings_date"] is not None
+    assert len(called) == len(stocks)
+
+    # Concurrent timeouts trip the shared circuit breaker safely without hanging.
+    slow_adapter = USMarketAdapter(
+        us_cfg,
+        earnings_timeout=0.05,
+        max_consecutive_earnings_timeouts=2,
+        earnings_max_workers=2,
+    )
+    slow_calls: list[str] = []
+
+    def _hang_sync(ticker: str) -> str | None:
+        slow_calls.append(ticker)
+        time.sleep(0.5)
+        return "2027-01-01"
+
+    monkeypatch.setattr(slow_adapter, "_fetch_earnings_date_sync", _hang_sync)
+    slow_adapter.prefetch_market_meta(stocks[:6], offline=False)
+    assert len(slow_calls) <= 3
+    for s in stocks[:6]:
+        assert slow_adapter.build_market_meta(s, price_raw=100.0, offline=False)["earnings_date"] is None

@@ -131,8 +131,10 @@ def test_risk_exit_requires_two_consecutive_days_and_rearms_marker_only_after_ma
         + [98.0, 98.0, 94.0, 93.0]  # Second dip without ever reclaiming MA200
     )
     ev_whip = evaluate_stock_signals(_make_ind_df(whipsaw), "growth_cyclical", cfg)
+    assert ev_whip.state == STATE_RISK_EXIT
     exit_markers = [m for m in ev_whip.chart_markers if m["state"] == STATE_RISK_EXIT]
     assert len(exit_markers) == 1
+    assert "MA200" in exit_markers[0]["reason"]
 
 
 def test_risk_exit_on_holding_custom_stop_and_atr_stop() -> None:
@@ -603,3 +605,9 @@ def test_hk_style_and_us_style_v21_knobs_comprehensive() -> None:
     assert ind_clean["ma20"].iloc[-1] >= ind_clean["ma20"].iloc[-4]
     ev_clean = evaluate_stock_signals(ind_clean, "growth_cyclical", cfg_b)
     assert ev_clean.state == STATE_RIGHT_BUY
+    assert ev_clean.chart_markers
+    assert all(isinstance(mk.get("reason"), str) and mk["reason"] for mk in ev_clean.chart_markers)
+    rb_markers = [mk for mk in ev_clean.chart_markers if mk["state"] == STATE_RIGHT_BUY]
+    assert rb_markers
+    assert "量比" in rb_markers[-1]["reason"]
+    assert "RSI(14)" in rb_markers[-1]["reason"]

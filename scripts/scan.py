@@ -379,6 +379,7 @@ def _build_failed_item(
             "sector": stock.sector,
             "risk_group": stock.risk_group,
             "price_raw": carried_price,
+            "adj_factor": prev_item.get("adj_factor"),
             "daily_change_pct": prev_item.get("daily_change_pct"),
             "state": prev_item.get("state", STATE_NEUTRAL),
             "state_changed": False,
@@ -406,6 +407,7 @@ def _build_failed_item(
         "sector": stock.sector,
         "risk_group": stock.risk_group,
         "price_raw": None,
+        "adj_factor": None,
         "daily_change_pct": None,
         "state": STATE_NEUTRAL,
         "state_changed": False,
@@ -631,7 +633,10 @@ def run_scan(
         if isinstance(item, dict) and "ticker" in item
     }
 
-    # 6. Evaluate signals and build items + chart series.
+    # 6. Prefetch adapter metadata (e.g. concurrent earnings lookup) and evaluate signals.
+    valid_stocks = [s for s in watchlist.stocks if s.ticker in stock_frames]
+    adapter.prefetch_market_meta(valid_stocks, offline=(offline_fixture is not None))
+
     items: list[dict[str, Any]] = []
     charts: dict[str, list[dict[str, Any]]] = {}
 
@@ -701,6 +706,7 @@ def run_scan(
                 "sector": stock.sector,
                 "risk_group": stock.risk_group,
                 "price_raw": round(price_raw, 4) if price_raw is not None else None,
+                "adj_factor": round(adj_factor, 6) if adj_factor is not None else None,
                 "daily_change_pct": (
                     round(daily_change_pct, 2) if daily_change_pct is not None else None
                 ),
@@ -724,6 +730,7 @@ def run_scan(
         "schema_version": SCHEMA_VERSION,
         "market": config.market,
         "currency": config.currency,
+        "holding_atr_stop_mult": config.signal_params.holding_atr_stop_mult,
         "generated_at_utc": effective_now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "as_of": as_of_str,
         "regime": regime,

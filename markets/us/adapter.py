@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import date, datetime, timezone
 import logging
+import queue
 import threading
 from typing import Any
 
@@ -82,11 +83,15 @@ class USMarketAdapter(BaseMarketAdapter):
         download_timeout: float = 20.0,
         earnings_timeout: float = 6.0,
         max_consecutive_earnings_timeouts: int = 3,
+        earnings_max_workers: int = 4,
     ) -> None:
         super().__init__(config=config, download_timeout=download_timeout)
         self.earnings_timeout = earnings_timeout
         self.max_consecutive_earnings_timeouts = max(1, int(max_consecutive_earnings_timeouts))
+        self.earnings_max_workers = max(1, int(earnings_max_workers))
+        self._lock = threading.Lock()
         self._consecutive_earnings_timeouts = 0
+        self._earnings_cache: dict[str, str | None] = {}
 
     def _fetch_earnings_date_sync(self, ticker: str) -> str | None:
         import yfinance as yf
@@ -98,13 +103,14 @@ class USMarketAdapter(BaseMarketAdapter):
 
     def fetch_earnings_date(self, ticker: str) -> str | None:
         """Best-effort earnings_date lookup using a daemon thread so timeouts never stall exit."""
-        if self._consecutive_earnings_timeouts >= self.max_consecutive_earnings_timeouts:
-            logger.debug(
-                "Skipping earnings lookup for %s after %d consecutive timeouts",
-                ticker,
-                self._consecutive_earnings_timeouts,
-            )
-            return None
+        with self._lock:
+            if self._consecutive_earnings_timeouts >= self.max_consecutive_earnings_timeouts:
+                logger.debug(
+                    "Skipping earnings lookup for %s after %d consecutive timeouts",
+                    ticker,
+                    self._consecutive_earnings_timeouts,
+                )
+                return None
 
         result_box: list[str | None] = []
         error_box: list[Exception] = []
@@ -124,15 +130,63 @@ class USMarketAdapter(BaseMarketAdapter):
         worker.join(timeout=self.earnings_timeout)
 
         if worker.is_alive():
-            self._consecutive_earnings_timeouts += 1
+            with self._lock:
+                self._consecutive_earnings_timeouts += 1
             logger.warning("Earnings lookup timed out for %s; falling back to null", ticker)
             return None
 
-        self._consecutive_earnings_timeouts = 0
+        with self._lock:
+            self._consecutive_earnings_timeouts = 0
         if error_box:
             logger.debug("Earnings lookup failed for %s (%s); falling back to null", ticker, error_box[0])
             return None
         return result_box[0] if result_box else None
+
+    def prefetch_market_meta(
+        self,
+        stocks: list[StockSpec],
+        offline: bool = False,
+    ) -> None:
+        """Prefetch US earnings dates concurrently using bounded daemon workers."""
+        if offline or not stocks:
+            return
+
+        with self._lock:
+            pending = [
+                tk
+                for tk in dict.fromkeys(s.ticker for s in stocks)
+                if tk not in self._earnings_cache
+            ]
+        if not pending:
+            return
+
+        work_q: queue.Queue[str] = queue.Queue()
+        for tk in pending:
+            work_q.put(tk)
+
+        def _pool_worker() -> None:
+            while True:
+                try:
+                    tk = work_q.get_nowait()
+                except queue.Empty:
+                    return
+                val = self.fetch_earnings_date(tk)
+                with self._lock:
+                    self._earnings_cache[tk] = val
+
+        worker_count = min(self.earnings_max_workers, len(pending))
+        threads = [
+            threading.Thread(
+                target=_pool_worker,
+                name=f"earnings-prefetch-{idx}",
+                daemon=True,
+            )
+            for idx in range(worker_count)
+        ]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
 
     def build_market_meta(
         self,
@@ -149,7 +203,15 @@ class USMarketAdapter(BaseMarketAdapter):
             parsed = _parse_date_candidate(meta.get("earnings_date"))
             earnings_date = parsed.isoformat() if parsed is not None else None
         elif not offline:
-            earnings_date = self.fetch_earnings_date(stock.ticker)
+            with self._lock:
+                cached = stock.ticker in self._earnings_cache
+                cached_val = self._earnings_cache.get(stock.ticker)
+            if cached:
+                earnings_date = cached_val
+            else:
+                earnings_date = self.fetch_earnings_date(stock.ticker)
+                with self._lock:
+                    self._earnings_cache[stock.ticker] = earnings_date
 
         return {
             "adr": adr,

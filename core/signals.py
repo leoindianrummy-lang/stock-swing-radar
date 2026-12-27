@@ -801,6 +801,38 @@ def compute_signal_backtest(
     }
 
 
+def _summarize_marker_reason(state: str, reasons: list[str]) -> str:
+    """Build a concise single-line explanation stored alongside each historical chart marker."""
+    if not reasons:
+        return ""
+    if state == STATE_RISK_EXIT:
+        return "；".join(reasons[:2])
+    if state == STATE_TAKE_PROFIT:
+        picked = reasons[1:3] if len(reasons) >= 2 else reasons[:2]
+        return "；".join(picked)
+    if state == STATE_LEFT_BUY:
+        picked = [
+            r
+            for r in reasons
+            if any(k in r for k in ("60日回撤", "回踩MA60", "RSI(14)", "MA200 缺失"))
+        ]
+        return "；".join(picked[:4] if picked else reasons[:2])
+    if state == STATE_RIGHT_BUY:
+        # Match "内曾出现" (not bare "近", which would hit stage-2 "MA60 近5日变化") so volume/RSI/bias is always kept.
+        picked = [
+            r
+            for r in reasons
+            if any(k in r for k in ("内曾出现", "站上", "金叉", "量价与动能"))
+        ]
+        if picked:
+            confirm = [r for r in picked if "量价与动能" in r]
+            others = [r for r in picked if "量价与动能" not in r]
+            ordered = others[:2] + confirm[:1]
+            return "；".join(ordered)
+        return "；".join(reasons[:3])
+    return reasons[0]
+
+
 def evaluate_stock_signals(
     ind_df: pd.DataFrame,
     risk_group_name: str,
@@ -844,6 +876,7 @@ def evaluate_stock_signals(
         start_idx = max(0, n - eval_window - warmup)
 
     state_history: list[tuple[str, str]] = []
+    reason_history: list[str] = []
     overbought_history: list[bool] = []
     last_reasons: list[str] = []
     last_unmet: list[str] = []
@@ -852,6 +885,12 @@ def evaluate_stock_signals(
     # Only truly short-history listings (where MA200 never becomes available) may fall back to MA60 slope.
     # Mature stocks must wait until MA200 finishes warming up instead of emitting cold-start buy signals.
     allow_ma200_fallback = not bool(ind_df["ma200"].notna().any())
+    actionable_states = {
+        STATE_RISK_EXIT,
+        STATE_TAKE_PROFIT,
+        STATE_RIGHT_BUY,
+        STATE_LEFT_BUY,
+    }
 
     for i in range(start_idx, n):
         day_holding = holding if i == n - 1 else None
@@ -867,6 +906,9 @@ def evaluate_stock_signals(
         )
         dt_str = pd.Timestamp(ind_df.index[i]).strftime("%Y-%m-%d")
         state_history.append((dt_str, st))
+        reason_history.append(
+            _summarize_marker_reason(st, reasons) if st in actionable_states else ""
+        )
         overbought_history.append(is_ob)
         if i == n - 1:
             last_reasons = reasons
@@ -889,11 +931,16 @@ def evaluate_stock_signals(
     for bar_i, dt_str, st in events:
         if bar_i >= chart_start_bar:
             close_val = _to_finite(ind_df.iloc[bar_i].get("adj_close"))
+            rel_i = bar_i - start_idx
+            marker_reason = (
+                reason_history[rel_i] if 0 <= rel_i < len(reason_history) else ""
+            )
             chart_markers.append(
                 {
                     "time": dt_str,
                     "state": st,
                     "price": _round_opt(close_val, 4),
+                    "reason": marker_reason,
                 }
             )
 

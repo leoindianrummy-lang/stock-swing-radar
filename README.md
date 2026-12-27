@@ -2,8 +2,8 @@
 
 面向波段交易者的**美港股板块龙头技术面回调与买卖点辅助工具**，采用 **“同仓、分治”** 架构：
 
-- **每日自动扫描**：GitHub Actions 在港股收盘后（北京时间 16:30）与美股收盘后（自动适配冬夏令时）定时拉取数据并更新看板，零服务器成本。
-- **交互式 K 线看板**：静态单页部署在 GitHub Pages（内置本地 TradingView Lightweight Charts，支持离线/内网服务器直接部署），支持美/港股切换、大盘状态灯、按信号/板块筛选、**近 5 年日/周/月交互式 K 线** + **`MA5/10/20/30/60/120/200`** + **历史买卖点/离场点标注** + **近 5 年历史信号胜率/回撤体检**。
+- **每日自动扫描（代码与数据解耦）**：GitHub Actions 在港股收盘后（北京时间 16:30）与美股收盘后（自动适配冬夏令时）定时拉取数据，并以**单提交孤立 `data` 分支**保存快照与冷却状态（`main` 代码分支零历史膨胀、永不冲突），自动合并发布至 GitHub Pages，零服务器成本。
+- **交互式 K 线看板**：静态单页部署在 GitHub Pages（内置本地 TradingView Lightweight Charts，支持离线/内网服务器直接部署），支持美/港股切换、大盘状态灯、按信号/板块/我的持仓筛选、**近 5 年日/周/月交互式 K 线** + **`MA5/10/20/30/60/120/200`** + **历史买卖点/离场点标注（悬停或点击历史信号直接展示当天触发原因）** + **纯浏览器本地持仓成本/自定义止损/ATR 止损画线（含 JSON 导出/导入备份，不上传服务器）** + **近 5 年历史信号胜率/回撤体检**。
 - **低打扰手机推送**：支持钉钉群机器人（关键词 / 加签）、企业微信群机器人、Server酱（Turbo / Server酱³）、Bark，3 个交易日防刷屏冷却，新买点/风控离场可立即突破冷却，无信号不打扰。
 - **`core/` 零市场硬编码**：所有市场差异（交易日历、币种、时区、阈值、风控组与专属元数据）均通过 `markets/{market}/config.json` 与 `adapter.py` 注入。
 
@@ -30,9 +30,11 @@ stock-swing-radar/
 ├── markets/
 │   ├── us/                     # 美股 35 只板块龙头股票池、配置与适配器
 │   └── hk/                     # 港股 36 只板块龙头股票池、配置与适配器
-├── scripts/scan.py             # 唯一 CLI 扫描入口
+├── scripts/
+│   ├── scan.py                 # 唯一 CLI 扫描入口
+│   └── sync_data_branch.py     # 单提交孤立 data 分支快照/状态同步与 Pages 发布守卫
 ├── state/                      # 各市场推送去重冷却状态
-├── public/                     # 静态看板 + 数据快照（直接托管 GitHub Pages）
+├── public/                     # 静态看板 + 基线数据快照（线上自动扫描结果存放在孤立 data 分支，发布 Pages 时自动合并）
 │   ├── index.html
 │   ├── assets/{styles.css,app.js,lightweight-charts.standalone.production.js}
 │   └── data/{us.json,hk.json,charts/...}
@@ -113,8 +115,9 @@ python -m venv .venv
 - 港股标明 `ticker`（4 位数字 + `.HK`，如 `0700.HK`）、`name`、`sector`、`risk_group`、`lot_size`（每手股数，正整数，或填 `null` 暂不计算一手门槛）、`lot_size_verified`。
 - 港股池当前 36 只标的的 `lot_size` 均已按港交所公开规则核查填写；如日后新增港股或公司公告修改每手股数，请同步更新该字段。
 
-### 可选本地持仓止损（`holdings.local.json`）
-如需监控持仓止损，可在 `markets/us/holdings.local.json` 或 `markets/hk/holdings.local.json` 创建本地持仓文件（已被 `.gitignore` 忽略，绝不会上传到 GitHub）：
+### 个人持仓画线与止损（两种方式）
+1. **看板浏览器本地持仓（推荐，线上 GitHub Pages 直接可用）**：点开任意标的详情页，在「我的持仓与 K 线成本/止损画线」输入成本价、可选股数与自定义止损，即可在 K 线图上自动叠加**成本线 / 自定义止损线 / ATR 止损线**，首页支持一键「仅看持仓」筛选，顶部「我的持仓」支持 JSON 导出/导入备份。数据仅存于你本机浏览器 `localStorage`，绝不上传至 GitHub。
+2. **命令行本地持仓文件（`holdings.local.json`，适合本地 CLI 触发 `RISK_EXIT` 推送）**：如需引擎端在跑批推送时纳入持仓止损，可在 `markets/us/holdings.local.json` 或 `markets/hk/holdings.local.json` 创建本地持仓文件（已被 `.gitignore` 忽略，绝不会上传到 GitHub）：
 
 ```json
 {

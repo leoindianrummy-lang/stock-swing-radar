@@ -1,0 +1,143 @@
+"""Tests for single-commit orphan data-branch sync and Pages deploy gating."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import subprocess
+
+import pytest
+
+from scripts.sync_data_branch import (
+    publish_to_data_branch,
+    restore_from_data_branch,
+    should_deploy_pages,
+)
+
+
+def _git(args: list[str], cwd: Path) -> str:
+    res = subprocess.run(
+        ["git", *args],
+        cwd=str(cwd),
+        text=True,
+        encoding="utf-8",
+        capture_output=True,
+        check=True,
+    )
+    return res.stdout.strip()
+
+
+def _init_repo_with_bare_remote(tmp_path: Path) -> tuple[Path, Path]:
+    bare = tmp_path / "origin.git"
+    bare.mkdir()
+    _git(["init", "--bare"], cwd=bare)
+    _git(["symbolic-ref", "HEAD", "refs/heads/main"], cwd=bare)
+
+    work = tmp_path / "work"
+    work.mkdir()
+    _git(["init", "-b", "main"], cwd=work)
+    _git(["config", "user.name", "Test User"], cwd=work)
+    _git(["config", "user.email", "test@example.com"], cwd=work)
+    _git(["remote", "add", "origin", str(bare)], cwd=work)
+
+    # Seed minimal watchlists, baseline public/data, and state on main.
+    (work / "markets/us").mkdir(parents=True)
+    (work / "markets/hk").mkdir(parents=True)
+    (work / "markets/us/watchlist.json").write_text(
+        json.dumps({"benchmarks": [], "stocks": [{"ticker": "NVDA"}]}), encoding="utf-8"
+    )
+    (work / "markets/hk/watchlist.json").write_text(
+        json.dumps({"benchmarks": [], "stocks": [{"ticker": "0700.HK"}]}), encoding="utf-8"
+    )
+    (work / "public/data/charts/us").mkdir(parents=True)
+    (work / "public/data/charts/hk").mkdir(parents=True)
+    (work / "state").mkdir(parents=True)
+
+    (work / "public/data/us.json").write_text('{"as_of": "2026-12-23"}\n', encoding="utf-8")
+    (work / "public/data/charts/us/NVDA.json").write_text('[{"time":"2026-12-23"}]\n', encoding="utf-8")
+    (work / "public/data/hk.json").write_text('{"as_of": "2026-12-23"}\n', encoding="utf-8")
+    (work / "public/data/charts/hk/0700.HK.json").write_text('[{"time":"2026-12-23"}]\n', encoding="utf-8")
+    (work / "state/us_notify_state.json").write_text("{}\n", encoding="utf-8")
+    (work / "state/hk_notify_state.json").write_text("{}\n", encoding="utf-8")
+
+    _git(["add", "-A"], cwd=work)
+    _git(["commit", "-m", "init"], cwd=work)
+    _git(["push", "-u", "origin", "main"], cwd=work)
+    return work, bare
+
+
+def test_orphan_data_branch_bootstrap_update_state_only_and_deploy_gate(tmp_path: Path) -> None:
+    work, bare = _init_repo_with_bare_remote(tmp_path)
+
+    # Before data branch exists, restore is a safe no-op and workflow_run skips deploy.
+    assert restore_from_data_branch(work) is False
+    dep_missing, _ = should_deploy_pages(work, event_name="workflow_run", run_id="1000")
+    assert dep_missing is False
+
+    # 1) First publish bootstraps orphan `data` branch with BOTH markets and 1 commit.
+    (work / "public/data/us.json").write_text('{"as_of": "2026-12-24"}\n', encoding="utf-8")
+    (work / "public/data/charts/us/STALE.json").write_text("[]\n", encoding="utf-8")
+    r1 = publish_to_data_branch(work, market="us", run_id="1001")
+    assert r1["published"] is True
+    assert r1["public_data_changed"] is True
+    assert _git(["rev-list", "--count", "refs/heads/data"], cwd=bare) == "1"
+
+    # Stale chart not in watchlist is excluded; HK baseline was preserved.
+    files_on_data = _git(["ls-tree", "-r", "--name-only", "refs/heads/data"], cwd=bare).splitlines()
+    assert "public/data/us.json" in files_on_data
+    assert "public/data/hk.json" in files_on_data
+    assert "public/data/charts/hk/0700.HK.json" in files_on_data
+    assert "public/data/charts/us/STALE.json" not in files_on_data
+
+    # 2) Identical re-publish produces no push.
+    r2 = publish_to_data_branch(work, market="us", run_id="1002")
+    assert r2["published"] is False
+    assert r2["public_data_changed"] is False
+
+    # 3) State-only update on HK (e.g. notification retry) keeps public-data-changed=false
+    #    and preserves last-public-data-run-id="1001" so run 1001 deploy isn't lost!
+    (work / "state/hk_notify_state.json").write_text(
+        '{"0700.HK": {"last_notified_date": "2026-12-24"}}\n', encoding="utf-8"
+    )
+    r3 = publish_to_data_branch(work, market="hk", run_id="1003")
+    assert r3["published"] is True
+    assert r3["public_data_changed"] is False
+    # Orphan branch STILL has strictly 1 commit!
+    assert _git(["rev-list", "--count", "refs/heads/data"], cwd=bare) == "1"
+
+    # Deploy gating checks:
+    dep_1001, _ = should_deploy_pages(work, event_name="workflow_run", run_id="1001")
+    dep_1003, _ = should_deploy_pages(work, event_name="workflow_run", run_id="1003")
+    dep_skip, _ = should_deploy_pages(work, event_name="workflow_run", run_id="9999")
+    dep_push, _ = should_deploy_pages(work, event_name="push", run_id=None)
+    assert dep_1001 is True
+    assert dep_1003 is False
+    assert dep_skip is False
+    assert dep_push is True
+
+    # 4) Restore into a clean checkout recovers latest us.json + hk_notify_state.json and removes stale files.
+    work2 = tmp_path / "work2"
+    _git(["clone", str(bare), str(work2)], cwd=tmp_path)
+    assert json.loads((work2 / "public/data/us.json").read_text(encoding="utf-8"))["as_of"] == "2026-12-23"
+    assert restore_from_data_branch(work2, include_state=True) is True
+    assert json.loads((work2 / "public/data/us.json").read_text(encoding="utf-8"))["as_of"] == "2026-12-24"
+    assert json.loads((work2 / "state/hk_notify_state.json").read_text(encoding="utf-8"))["0700.HK"]["last_notified_date"] == "2026-12-24"
+    assert not (work2 / "public/data/charts/us/STALE.json").exists()
+
+    # 5) Cross-clone non-fast-forward orphan update: work2 force-pushes new orphan commit, then work
+    #    (which already holds older refs/remotes/origin/data) MUST force-fetch cleanly with '+' refspec!
+    (work2 / "public/data/hk.json").write_text('{"as_of": "2026-12-25"}\n', encoding="utf-8")
+    r4 = publish_to_data_branch(work2, market="hk", run_id="1004")
+    assert r4["published"] is True
+    assert r4["public_data_changed"] is True
+    assert _git(["rev-list", "--count", "refs/heads/data"], cwd=bare) == "1"
+
+    dep_1004, _ = should_deploy_pages(
+        work, event_name="workflow_run", run_id="1004", restore_public_data=True
+    )
+    assert dep_1004 is True
+    assert json.loads((work / "public/data/hk.json").read_text(encoding="utf-8"))["as_of"] == "2026-12-25"
+
+    # 6) Real git/remote failure MUST raise RuntimeError (never silently misclassified as missing branch).
+    with pytest.raises(RuntimeError, match="git ls-remote failed"):
+        restore_from_data_branch(work, remote="nonexistent-remote", branch="data")

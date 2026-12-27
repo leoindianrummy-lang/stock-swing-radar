@@ -413,6 +413,14 @@ class BaseMarketAdapter(ABC):
             logger.warning("Single-ticker fetch failed for %s: %s", ticker, exc)
             return FetchedHistory(ticker=ticker, df=None, error=str(exc))
 
+    def prefetch_market_meta(
+        self,
+        stocks: list[StockSpec],
+        offline: bool = False,
+    ) -> None:
+        """Optional hook allowing adapters to prefetch per-stock metadata concurrently."""
+        return None
+
     @abstractmethod
     def build_market_meta(
         self,

@@ -30,10 +30,10 @@ jobs:
   scan-us:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout code branch
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -43,6 +43,9 @@ jobs:
 
       - name: Install dependencies
         run: pip install -r requirements.txt
+
+      - name: Restore latest snapshots and notify state from data branch
+        run: python -m scripts.sync_data_branch restore --remote origin --branch data
 
       - name: Run US market scan
         id: scan
@@ -73,22 +76,12 @@ jobs:
             exit "${SCAN_RC}"
           fi
 
-      - name: Commit updated US data and notify state
+      - name: Publish updated US data and notify state to orphan data branch
         if: ${{ inputs.dry_run != true && (steps.scan.outputs.scan_rc == '0' || steps.scan.outputs.scan_rc == '3') }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/us.json public/data/charts/us/ state/us_notify_state.json
-          if git diff --cached --quiet; then
-            echo "No changes to commit."
-            exit 0
-          fi
-          git commit -m "chore(us): update swing scan snapshot"
-          git pull --rebase origin "${GITHUB_REF_NAME}"
-          git push
+        run: python -m scripts.sync_data_branch publish --market us --remote origin --branch data --run-id "${GITHUB_RUN_ID}"
 
       - name: Fail job if external notification delivery failed
         if: ${{ steps.scan.outputs.scan_rc == '3' }}
         run: |
-          echo "::error::US snapshot was saved and committed, but all external notification channels failed."
+          echo "::error::US snapshot was saved and published to data branch, but all external notification channels failed."
           exit 1

@@ -35,6 +35,7 @@
 
       <div class="topbar-actions">
         <div class="meta-clock" id="meta-clock">数据加载中...</div>
+        <button class="icon-btn" id="btn-holdings-backup" title="管理与导入/导出本地持仓">我的持仓</button>
         <button class="icon-btn" id="btn-guide" title="策略与状态说明">策略说明</button>
         <button class="icon-btn" id="btn-theme" title="切换浅色/深色主题">浅色</button>
       </div>
@@ -78,6 +79,10 @@
           <option value="change">按当日涨跌幅</option>
           <option value="winrate">按历史20日胜率</option>
         </select>
+        <button class="holding-filter-btn" id="btn-holdings-only" aria-pressed="false" title="仅显示已录入持仓的标的">
+          <span>仅看持仓</span>
+          <span class="holding-count" id="holdings-count">0</span>
+        </button>
         <div class="view-toggle" role="group" aria-label="视图切换">
           <button class="view-btn active" data-view="cards">卡片</button>
           <button class="view-btn" data-view="table">表格</button>
@@ -142,11 +147,40 @@
               <label class="toggle-chip"><input type="checkbox" id="chk-ma120" checked /> <span class="dot-ma120"></span>MA120</label>
               <label class="toggle-chip"><input type="checkbox" id="chk-ma200" checked /> <span class="dot-ma200"></span>MA200</label>
               <label class="toggle-chip"><input type="checkbox" id="chk-markers" checked /> 历史买卖点标注</label>
+              <label class="toggle-chip"><input type="checkbox" id="chk-holding-lines" checked /> 持仓线</label>
             </div>
           </div>
           <div class="chart-legend" id="chart-legend">前复权 K 线加载中...</div>
+          <div class="chart-marker-banner hidden" id="chart-marker-banner"></div>
           <div id="chart-container" class="chart-container"></div>
           <div id="chart-fallback" class="chart-fallback hidden"></div>
+          <div class="marker-history-bar hidden" id="marker-history-bar"></div>
+        </div>
+
+        <!-- Local Holding & Stop-Line Editor -->
+        <div class="detail-box holding-editor-box">
+          <div class="section-head-row">
+            <h3>我的持仓与 K 线成本/止损画线（仅存于本机浏览器，不上传）</h3>
+            <span class="holding-live-summary" id="holding-live-summary">未录入持仓</span>
+          </div>
+          <div class="holding-form-row">
+            <label class="holding-field">
+              <span>成本价</span>
+              <input type="number" id="hold-avg-cost" class="control-input holding-input" step="0.01" min="0" placeholder="如 120.50" />
+            </label>
+            <label class="holding-field">
+              <span>股数 (可选)</span>
+              <input type="number" id="hold-shares" class="control-input holding-input" step="1" min="0" placeholder="如 100" />
+            </label>
+            <label class="holding-field">
+              <span>自定义止损 (可选)</span>
+              <input type="number" id="hold-custom-stop" class="control-input holding-input" step="0.01" min="0" placeholder="如 105.00" />
+            </label>
+            <div class="holding-form-actions">
+              <button class="primary-btn" id="btn-save-holding" type="button">保存并画线</button>
+              <button class="icon-btn" id="btn-clear-holding" type="button">清除</button>
+            </div>
+          </div>
         </div>
 
         <!-- Reasons & Unmet Checks -->
@@ -217,6 +251,29 @@
         <div class="guide-note">
           <strong>风险标签提醒：</strong>当出现 <code>大盘偏弱</code>（基准指数低于 MA60）或 <code>财报临近</code>（5 个交易日内发财报）时，建议降低单笔仓位或等待事件落地后再确认右侧信号。
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Local Holdings Manager & Backup Modal -->
+  <div class="modal-backdrop hidden" id="holdings-modal" role="dialog" aria-modal="true" aria-labelledby="holdings-modal-title">
+    <div class="modal-panel modal-panel-sm">
+      <div class="modal-header">
+        <div>
+          <h2 id="holdings-modal-title" class="modal-title">本地持仓管理与备份</h2>
+          <div class="modal-subtitle">全部持仓数据仅存于当前浏览器 localStorage，绝不会上传至 GitHub 或任何服务器</div>
+        </div>
+        <button class="close-btn" id="btn-close-holdings" aria-label="关闭持仓管理">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="holdings-io-bar">
+          <button class="primary-btn" id="btn-export-holdings" type="button">导出 JSON 备份</button>
+          <button class="icon-btn" id="btn-import-holdings" type="button">导入 JSON 恢复</button>
+          <input type="file" id="holdings-import-file" accept=".json,application/json" class="hidden" />
+          <button class="icon-btn danger-btn" id="btn-clear-all-holdings" type="button">清空全部</button>
+        </div>
+        <div id="holdings-io-status" class="hint-text hidden"></div>
+        <div id="holdings-list" class="holdings-list"></div>
       </div>
     </div>
   </div>

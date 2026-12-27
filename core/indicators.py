@@ -229,14 +229,32 @@ def prepare_adjusted_ohlcv(
         np.isfinite(adj_close_raw) & (adj_close_raw > 0.0),
         adj_close_raw,
         close_raw * adj_factor,
+    ).astype(float)
+    adj_open_arr = (open_raw * adj_factor).to_numpy(dtype=float)
+    adj_high_arr = (high_raw * adj_factor).to_numpy(dtype=float)
+    adj_low_arr = (low_raw * adj_factor).to_numpy(dtype=float)
+
+    # Defensively clamp upstream OHLC envelope inversions (e.g. open > high or low > close)
+    # without synthesizing values where high/low are genuinely NaN.
+    body_max = np.fmax(adj_open_arr, adj_close_final)
+    body_min = np.fmin(adj_open_arr, adj_close_final)
+    adj_high_clamped = np.where(
+        np.isfinite(adj_high_arr),
+        np.fmax(adj_high_arr, body_max),
+        np.nan,
+    )
+    adj_low_clamped = np.where(
+        np.isfinite(adj_low_arr),
+        np.fmin(adj_low_arr, body_min),
+        np.nan,
     )
 
     result = pd.DataFrame(index=close_raw.index)
     result["close_raw"] = close_raw.astype(float)
     result["adj_factor"] = adj_factor.astype(float)
-    result["adj_open"] = (open_raw * adj_factor).astype(float)
-    result["adj_high"] = (high_raw * adj_factor).astype(float)
-    result["adj_low"] = (low_raw * adj_factor).astype(float)
+    result["adj_open"] = pd.Series(adj_open_arr, index=close_raw.index, dtype=float)
+    result["adj_high"] = pd.Series(adj_high_clamped, index=close_raw.index, dtype=float)
+    result["adj_low"] = pd.Series(adj_low_clamped, index=close_raw.index, dtype=float)
     result["adj_close"] = pd.Series(adj_close_final, index=close_raw.index, dtype=float)
     result["volume"] = volume_raw.astype(float)
     result["daily_change_pct"] = (

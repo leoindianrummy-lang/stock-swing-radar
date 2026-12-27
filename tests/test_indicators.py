@@ -123,6 +123,27 @@ def test_prepare_adjusted_ohlcv_handles_trailing_nan_adj_close() -> None:
     assert adj["daily_change_pct"].iloc[-1] == pytest.approx(2.0)
 
 
+def test_prepare_adjusted_ohlcv_clamps_inverted_ohlc_envelope() -> None:
+    """Upstream inverted bars (open > high or low > close) are defensively clamped while preserving NaN."""
+    dates = pd.bdate_range("2026-12-01", periods=2)
+    raw = pd.DataFrame(
+        {
+            "Open": [38.98, 40.0],
+            "High": [38.94, np.nan],
+            "Low": [39.10, np.nan],
+            "Close": [38.90, 40.5],
+            "Adj Close": [38.90, 40.5],
+            "Volume": [1000, 1200],
+        },
+        index=dates,
+    )
+    adj = prepare_adjusted_ohlcv(raw)
+    assert adj["adj_high"].iloc[0] == pytest.approx(38.98)
+    assert adj["adj_low"].iloc[0] == pytest.approx(38.90)
+    assert np.isnan(adj["adj_high"].iloc[1])
+    assert np.isnan(adj["adj_low"].iloc[1])
+
+
 def test_split_and_ex_dividend_day_no_false_crash_or_signals() -> None:
     """On a 2-for-1 split day (raw Close 200 -> 101, Adj Close 100 -> 101):
     - price_raw reflects actual unadjusted price (101)

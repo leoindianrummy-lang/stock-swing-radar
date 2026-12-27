@@ -962,6 +962,7 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 10px;
 }
@@ -1089,10 +1090,221 @@ body {
   display: none !important;
 }
 
+/* Holdings Filter, Badges, Editor & Marker Tooltips (v1.1.0) */
+.holding-filter-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 7px 11px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.holding-filter-btn:hover {
+  border-color: var(--accent);
+  background: var(--surface-elevated);
+}
+
+.holding-filter-btn.active {
+  border-color: var(--accent);
+  background: rgba(56, 189, 248, 0.16);
+  color: var(--accent);
+}
+
+.holding-count {
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-elevated);
+}
+
+.holding-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-marker-banner {
+  margin-bottom: 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.marker-banner-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+
+.marker-banner-date {
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.marker-banner-reason {
+  color: var(--text-muted);
+}
+
+.marker-history-bar {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.marker-history-label {
+  font-size: 11.5px;
+  color: var(--text-dim);
+}
+
+.marker-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.marker-pill:hover,
+.marker-pill.active {
+  border-color: var(--accent);
+  color: var(--text);
+  background: var(--surface-elevated);
+}
+
+.marker-pill-RISK_EXIT { border-color: rgba(244, 63, 94, 0.45); color: var(--c-exit); }
+.marker-pill-RIGHT_BUY { border-color: rgba(16, 185, 129, 0.45); color: var(--c-right); }
+.marker-pill-LEFT_BUY { border-color: rgba(14, 165, 233, 0.45); color: var(--c-left); }
+.marker-pill-TAKE_PROFIT { border-color: rgba(245, 158, 11, 0.45); color: var(--c-tp); }
+
+.holding-editor-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.holding-live-summary {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.holding-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.holding-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.holding-input {
+  width: 135px;
+  font-variant-numeric: tabular-nums;
+}
+
+.holding-form-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.primary-btn {
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.primary-btn:hover {
+  opacity: 0.9;
+}
+
+.danger-btn {
+  color: var(--c-exit);
+  border-color: rgba(244, 63, 94, 0.35);
+}
+
+.danger-btn:hover {
+  border-color: var(--c-exit);
+}
+
+.holdings-io-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.holdings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.holding-row-item {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.holding-row-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 @media (max-width: 780px) {
   .app-shell { padding: 14px 12px 32px; }
   .regime-strip { grid-template-columns: 1fr; }
   .control-input { width: 100%; }
+  .holding-field { width: 100%; }
+  .holding-input { width: 100%; }
+  .holding-form-actions { margin-left: 0; width: 100%; }
   .chart-container { height: 280px; }
   .modal-backdrop { padding: 8px; }
 }
