@@ -13,8 +13,10 @@ from core.models import BenchmarkSpec, HoldingInfo, MarketConfig
 from core.signals import (
     FLAG_DATA_STALE,
     FLAG_EARNINGS_SOON,
+    FLAG_FETCH_FAILED,
     FLAG_MARKET_WEAK,
     FLAG_OVERBOUGHT_RUN,
+    FLAG_WEEKLY_UPTREND,
     REGIME_CAUTION,
     REGIME_NORMAL,
     REGIME_RISK_OFF,
@@ -24,6 +26,7 @@ from core.signals import (
     STATE_RISK_EXIT,
     STATE_TAKE_PROFIT,
     STATE_WATCH_PULLBACK,
+    compute_sector_summary,
     evaluate_benchmarks,
     evaluate_stock_signals,
     scale_atr_to_raw,
@@ -611,3 +614,82 @@ def test_hk_style_and_us_style_v21_knobs_comprehensive() -> None:
     assert rb_markers
     assert "量比" in rb_markers[-1]["reason"]
     assert "RSI(14)" in rb_markers[-1]["reason"]
+
+
+def test_weekly_uptrend_flag_and_sector_summary_ranking() -> None:
+    cfg = _make_config()
+
+    # Neutral stock with weekly_uptrend=True receives FLAG_WEEKLY_UPTREND.
+    up_closes = list(np.linspace(90.0, 120.0, 220))
+    ev_up = evaluate_stock_signals(
+        _make_ind_df(up_closes),
+        "growth_cyclical",
+        cfg,
+        weekly_uptrend=True,
+    )
+    assert ev_up.state != STATE_RISK_EXIT
+    assert FLAG_WEEKLY_UPTREND in ev_up.flags
+
+    # RISK_EXIT suppresses FLAG_WEEKLY_UPTREND to avoid contradictory green resonance badge.
+    crash_closes = list(np.linspace(120.0, 110.0, 218)) + [95.0, 94.0]
+    ev_exit = evaluate_stock_signals(
+        _make_ind_df(crash_closes),
+        "growth_cyclical",
+        cfg,
+        weekly_uptrend=True,
+    )
+    assert ev_exit.state == STATE_RISK_EXIT
+    assert FLAG_WEEKLY_UPTREND not in ev_exit.flags
+
+    # compute_sector_summary ranks sectors by avg_rs_20_pct desc and ignores FETCH_FAILED items.
+    sample_items = [
+        {
+            "ticker": "A1",
+            "sector": "弱势板块",
+            "state": STATE_RISK_EXIT,
+            "flags": [],
+            "metrics": {"rs_20_pct": -5.0, "rs_60_pct": -10.0},
+        },
+        {
+            "ticker": "A2",
+            "sector": "弱势板块",
+            "state": STATE_NEUTRAL,
+            "flags": [FLAG_FETCH_FAILED],
+            "metrics": {"rs_20_pct": 50.0, "rs_60_pct": 50.0},
+        },
+        {
+            "ticker": "B1",
+            "sector": "主线科技",
+            "state": STATE_RIGHT_BUY,
+            "flags": [FLAG_WEEKLY_UPTREND],
+            "metrics": {"rs_20_pct": 6.0, "rs_60_pct": 12.0},
+        },
+        {
+            "ticker": "B2",
+            "sector": "主线科技",
+            "state": STATE_NEUTRAL,
+            "flags": [],
+            "metrics": {"rs_20_pct": 2.0, "rs_60_pct": 4.0},
+        },
+        {
+            "ticker": "C1",
+            "sector": "震荡消费",
+            "state": STATE_LEFT_BUY,
+            "flags": [FLAG_WEEKLY_UPTREND],
+            "metrics": {"rs_20_pct": 0.5, "rs_60_pct": -1.0},
+        },
+    ]
+    summary = compute_sector_summary(sample_items)
+    assert [row["sector"] for row in summary] == ["主线科技", "震荡消费", "弱势板块"]
+    assert summary[0]["avg_rs_20_pct"] == pytest.approx(4.0)
+    assert summary[0]["avg_rs_60_pct"] == pytest.approx(8.0)
+    assert summary[0]["strength_tier"] == "STRONG"
+    assert summary[0]["weekly_uptrend_count"] == 1
+    assert summary[0]["actionable_buy_count"] == 1
+
+    assert summary[1]["strength_tier"] == "NEUTRAL"
+    assert summary[2]["avg_rs_20_pct"] == pytest.approx(-5.0)
+    assert summary[2]["valid_count"] == 1
+    assert summary[2]["count"] == 2
+    assert summary[2]["strength_tier"] == "WEAK"
+    assert summary[2]["risk_exit_count"] == 1

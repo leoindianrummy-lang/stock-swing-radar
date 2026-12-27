@@ -31,7 +31,8 @@ def _opt_round(value: float | None, ndigits: int) -> float | None:
         return None
     if not math.isfinite(fval):
         return None
-    return round(fval, ndigits)
+    rounded = round(fval, ndigits)
+    return 0.0 if rounded == 0.0 else rounded
 
 
 @dataclass(frozen=True)
@@ -293,6 +294,9 @@ class MetricsSnapshot:
     dd_60_pct: float | None = None
     vol_ratio: float | None = None
     bias_ma20_pct: float | None = None
+    rs_20_pct: float | None = None
+    rs_60_pct: float | None = None
+    weekly_ma20: float | None = None
 
     def to_dict(self) -> dict[str, float | None]:
         return {
@@ -308,6 +312,9 @@ class MetricsSnapshot:
             "dd_60_pct": _opt_round(self.dd_60_pct, 2),
             "vol_ratio": _opt_round(self.vol_ratio, 2),
             "bias_ma20_pct": _opt_round(self.bias_ma20_pct, 2),
+            "rs_20_pct": _opt_round(self.rs_20_pct, 2),
+            "rs_60_pct": _opt_round(self.rs_60_pct, 2),
+            "weekly_ma20": _opt_round(self.weekly_ma20, 4),
         }
 
 

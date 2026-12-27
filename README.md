@@ -3,7 +3,7 @@
 面向波段交易者的**美港股板块龙头技术面回调与买卖点辅助工具**，采用 **“同仓、分治”** 架构：
 
 - **每日自动扫描（代码与数据解耦）**：GitHub Actions 在港股收盘后（北京时间 16:30）与美股收盘后（自动适配冬夏令时）定时拉取数据，并以**单提交孤立 `data` 分支**保存快照与冷却状态（`main` 代码分支零历史膨胀、永不冲突），自动合并发布至 GitHub Pages，零服务器成本。
-- **交互式 K 线看板**：静态单页部署在 GitHub Pages（内置本地 TradingView Lightweight Charts，支持离线/内网服务器直接部署），支持美/港股切换、大盘状态灯、按信号/板块/我的持仓筛选、**近 5 年日/周/月交互式 K 线** + **`MA5/10/20/30/60/120/200`** + **历史买卖点/离场点标注（悬停或点击历史信号直接展示当天触发原因）** + **纯浏览器本地持仓成本/自定义止损/ATR 止损画线（含 JSON 导出/导入备份，不上传服务器）** + **近 5 年历史信号胜率/回撤体检**。
+- **交互式 K 线看板**：静态单页部署在 GitHub Pages（内置本地 TradingView Lightweight Charts，支持离线/内网服务器直接部署，Pages 发布自动注入 `?v=<commit>` 静态资源版本号，避免新版页面命中旧版 CSS/JS 缓存），支持美/港股切换、大盘状态灯、**按 20 日相对大盘强弱 (`RS20`) 自动排序的板块筛选栏**、**日/周线多头共振标签 (`周线多头`)**、按信号/板块/我的持仓筛选、**近 5 年日/周/月交互式 K 线** + **`MA5/10/20/30/60/120/200`** + **历史买卖点/离场点标注（悬停或点击历史信号直接展示当天触发原因）** + **纯浏览器本地持仓成本/自定义止损/ATR 止损画线（含 JSON 导出/导入备份，不上传服务器）** + **近 5 年历史信号胜率/回撤体检**。
 - **低打扰手机推送**：支持钉钉群机器人（关键词 / 加签）、企业微信群机器人、Server酱（Turbo / Server酱³）、Bark，3 个交易日防刷屏冷却，新买点/风控离场可立即突破冷却，无信号不打扰。
 - **`core/` 零市场硬编码**：所有市场差异（交易日历、币种、时区、阈值、风控组与专属元数据）均通过 `markets/{market}/config.json` 与 `adapter.py` 注入。
 
@@ -32,7 +32,8 @@ stock-swing-radar/
 │   └── hk/                     # 港股 36 只板块龙头股票池、配置与适配器
 ├── scripts/
 │   ├── scan.py                 # 唯一 CLI 扫描入口
-│   └── sync_data_branch.py     # 单提交孤立 data 分支快照/状态同步与 Pages 发布守卫
+│   ├── backtest_report.py      # 美/港全池 5 年历史信号胜率与板块 RS 强弱体检 CLI
+│   └── sync_data_branch.py     # 单提交孤立 data 分支同步、Pages 发布守卫与静态资源版本号注入
 ├── state/                      # 各市场推送去重冷却状态
 ├── public/                     # 静态看板 + 基线数据快照（线上自动扫描结果存放在孤立 data 分支，发布 Pages 时自动合并）
 │   ├── index.html
@@ -88,7 +89,10 @@ python -m venv .venv
 .\.venv\Scripts\python -m scripts.scan --market us --dry-run --force
 .\.venv\Scripts\python -m scripts.scan --market hk --dry-run --force
 
-# 4. 本地浏览器打开交互式看板
+# 4. 生成美/港全池 5 年历史胜率与板块 RS 强弱体检报告（可选）
+.\.venv\Scripts\python -m scripts.backtest_report --market all
+
+# 5. 本地浏览器打开交互式看板
 .\.venv\Scripts\python -m http.server 8000 --directory public
 # 访问 http://127.0.0.1:8000
 ```
@@ -144,6 +148,8 @@ python -m venv .venv
   - `dd_60_pct`：`(adj_close / rolling_60_max_high_adj - 1) * 100`
   - `vol_ratio`：当日成交量 / 前 20 个有效非零成交日均值（严格排除当日与零成交量日）
   - `bias_ma20_pct`：`(adj_close / ma20 - 1) * 100`
+  - `rs_20_pct` / `rs_60_pct`：在严格对齐的共同交易日上，个股相对该市场主基准指数（美股 `SPY`、港股 `2800.HK`）近 20 / 60 个交易日的几何超额强弱百分比，并按板块聚合排序（`sector_summary`）
+  - `weekly_ma20` 与 `WEEKLY_UPTREND`（`周线多头`）：按周五收盘重采样周线，当周线收盘 `>= weekly_ma20`、周线 `MA20` 近 3 周走平向上且 `weekly_ma10 >= weekly_ma20 * 0.99`（且当前未处于 `RISK_EXIT`）时自动附加共振标签
 - **互斥主状态优先级（v2.1 美/港分治参数，零 `core/` 硬编码，全部通过 `markets/{us,hk}/config.json` 注入）**：
   1. `RISK_EXIT`（风控离场）：美股采用“连续 2 日 `< MA200 * 0.97` 且 `MA60 < MA200`”过滤牛市短线假跌破；港股采用“连续 3 日 `< MA200 * 0.97` 且 `MA20 < MA60`”；或触发持仓止损。图表标注引入“重新站回 MA200 才重新武装”机制。
   2. `TAKE_PROFIT`（右侧移动止盈）：先走出主升浪远离 `MA60` 并进入超买区（期间挂 `OVERBOUGHT_RUN`「高位强势·盯止盈线」标签让利润奔跑）；**美股跌破 `MA20` 止盈**（扛过强势洗盘），**港股跌破 `MA10` 止盈**（贴合港股冲高回落）。

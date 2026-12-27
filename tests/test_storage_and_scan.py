@@ -640,3 +640,50 @@ def test_us_adapter_prefetch_market_meta_concurrent_and_cached(
     assert len(slow_calls) <= 3
     for s in stocks[:6]:
         assert slow_adapter.build_market_meta(s, price_raw=100.0, offline=False)["earnings_date"] is None
+
+
+def test_build_failed_item_forwards_adj_factor_to_holding_stop() -> None:
+    from core.models import HoldingInfo
+    from scripts.scan import _build_failed_item
+
+    us_cfg = MarketConfig.from_dict(
+        json.loads((REPO_ROOT / "markets/us/config.json").read_text(encoding="utf-8"))
+    )
+    adapter = USMarketAdapter(us_cfg)
+    stock = StockSpec("NVDA", "英伟达", "半导体与AI硬件", "growth_cyclical", {"adr": False})
+    holding = HoldingInfo(avg_cost=100.0, shares=10)
+
+    # Carry-forward with adj_factor=0.5 scales adj ATR(4.0) -> raw ATR(8.0) -> atr_stop = 100 - 2*8 = 84.0.
+    prev_with_factor = {
+        "ticker": "NVDA",
+        "price_raw": 102.0,
+        "adj_factor": 0.5,
+        "daily_change_pct": 0.5,
+        "metrics": {"atr_14": 4.0},
+        "market_meta": {"adr": False, "earnings_date": None},
+    }
+    failed_scaled = _build_failed_item(
+        stock=stock,
+        market_slug="us",
+        error="timeout",
+        prev_item=prev_with_factor,
+        market_weak=False,
+        adapter=adapter,
+        base_holding=holding,
+        config=us_cfg,
+    )
+    assert failed_scaled["holding"]["atr_stop"] == pytest.approx(84.0)
+
+    # Legacy snapshot without adj_factor falls back safely to unscaled atr_14 -> atr_stop = 100 - 2*4 = 92.0.
+    prev_no_factor = {k: v for k, v in prev_with_factor.items() if k != "adj_factor"}
+    failed_fallback = _build_failed_item(
+        stock=stock,
+        market_slug="us",
+        error="timeout",
+        prev_item=prev_no_factor,
+        market_weak=False,
+        adapter=adapter,
+        base_holding=holding,
+        config=us_cfg,
+    )
+    assert failed_fallback["holding"]["atr_stop"] == pytest.approx(92.0)

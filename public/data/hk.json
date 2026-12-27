@@ -2,8 +2,9 @@
   "schema_version": "0.1",
   "market": "HK",
   "currency": "HKD",
+  "primary_benchmark": "2800.HK",
   "holding_atr_stop_mult": 2.0,
-  "generated_at_utc": "2026-12-27T03:18:51Z",
+  "generated_at_utc": "2026-12-27T03:48:48Z",
   "as_of": "2026-12-24",
   "regime": "RISK_OFF",
   "benchmarks": [
@@ -26,6 +27,129 @@
       "below_ma60": true,
       "as_of": "2026-12-24",
       "fetch_failed": false
+    }
+  ],
+  "sector_summary": [
+    {
+      "sector": "创新药与CXO",
+      "count": 4,
+      "valid_count": 4,
+      "avg_rs_20_pct": 13.49,
+      "avg_rs_60_pct": 17.8,
+      "weekly_uptrend_count": 2,
+      "actionable_buy_count": 0,
+      "risk_exit_count": 0,
+      "strength_tier": "STRONG"
+    },
+    {
+      "sector": "AI硬件",
+      "count": 2,
+      "valid_count": 2,
+      "avg_rs_20_pct": 5.62,
+      "avg_rs_60_pct": -46.73,
+      "weekly_uptrend_count": 0,
+      "actionable_buy_count": 0,
+      "risk_exit_count": 2,
+      "strength_tier": "STRONG"
+    },
+    {
+      "sector": "科技互联网",
+      "count": 6,
+      "valid_count": 6,
+      "avg_rs_20_pct": 4.98,
+      "avg_rs_60_pct": -5.58,
+      "weekly_uptrend_count": 0,
+      "actionable_buy_count": 0,
+      "risk_exit_count": 6,
+      "strength_tier": "STRONG"
+    },
+    {
+      "sector": "新能源与智驾",
+      "count": 3,
+      "valid_count": 3,
+      "avg_rs_20_pct": 4.93,
+      "avg_rs_60_pct": 0.11,
+      "weekly_uptrend_count": 0,
+      "actionable_buy_count": 0,
+      "risk_exit_count": 2,
+      "strength_tier": "STRONG"
+    },
+    {
+      "sector": "黄金与有色资源",
+      "count": 2,
+      "valid_count": 2,
+      "avg_rs_20_pct": 4.66,
+      "avg_rs_60_pct": -13.22,
+      "weekly_uptrend_count": 0,
+      "actionable_buy_count": 0,
+      "risk_exit_count": 2,
+      "strength_tier": "STRONG"
+    },
+    {
+      "sector": "高股息红利",
+      "count": 5,
+      "valid_count": 5,
+      "avg_rs_20_pct": 0.78,
+      "avg_rs_60_pct": 8.96,
+      "weekly_uptrend_count": 2,
+      "actionable_buy_count": 0,
+      "risk_exit_count": 1,
+      "strength_tier": "NEUTRAL"
+    },
+    {
+      "sector": "旅游与免税",
+      "count": 3,
+      "valid_count": 3,
+      "avg_rs_20_pct": 0.42,
+      "avg_rs_60_pct": 15.05,
+      "weekly_uptrend_count": 1,
+      "actionable_buy_count": 0,
+      "risk_exit_count": 1,
+      "strength_tier": "NEUTRAL"
+    },
+    {
+      "sector": "国产半导体",
+      "count": 2,
+      "valid_count": 2,
+      "avg_rs_20_pct": -0.63,
+      "avg_rs_60_pct": -26.38,
+      "weekly_uptrend_count": 0,
+      "actionable_buy_count": 0,
+      "risk_exit_count": 1,
+      "strength_tier": "NEUTRAL"
+    },
+    {
+      "sector": "机器人",
+      "count": 2,
+      "valid_count": 2,
+      "avg_rs_20_pct": -1.37,
+      "avg_rs_60_pct": -8.69,
+      "weekly_uptrend_count": 0,
+      "actionable_buy_count": 0,
+      "risk_exit_count": 0,
+      "strength_tier": "NEUTRAL"
+    },
+    {
+      "sector": "新消费与蓝筹",
+      "count": 4,
+      "valid_count": 4,
+      "avg_rs_20_pct": -2.32,
+      "avg_rs_60_pct": 12.45,
+      "weekly_uptrend_count": 3,
+      "actionable_buy_count": 0,
+      "risk_exit_count": 1,
+      "strength_tier": "WEAK"
+    },
+    {
+      "sector": "金融与保险",
+      "count": 3,
+      "valid_count": 3,
+      "avg_rs_20_pct": -2.66,
+      "avg_rs_60_pct": -3.72,
+      "weekly_uptrend_count": 0,
+      "actionable_buy_count": 0,
+      "risk_exit_count": 2,
+      "strength_tier": "WEAK"
     }
   ],
   "items": [
@@ -58,7 +182,10 @@
         "atr_14": 10.5154,
         "dd_60_pct": -16.98,
         "vol_ratio": null,
-        "bias_ma20_pct": 3.24
+        "bias_ma20_pct": 3.24,
+        "rs_20_pct": 2.9,
+        "rs_60_pct": -11.89,
+        "weekly_ma20": 399.81
       },
       "market_meta": {
         "lot_size": 100,
@@ -83,7 +210,7 @@
         {
           "time": "2023-02-28",
           "state": "LEFT_BUY",
-          "price": 331.4623,
+          "price": 331.4622,
           "reason": "60日回撤 -17.52% 落在左侧区间 [-20.0%, -10.0%]；回踩MA60支撑: 偏离 0.48% <= 2.0% (MA60=333.06)；情绪充分降温: RSI(14)=36.54 <= 38.0 且无恐慌长阴砸盘"
         },
         {
@@ -198,7 +325,10 @@
         "atr_14": 3.0098,
         "dd_60_pct": -26.1,
         "vol_ratio": null,
-        "bias_ma20_pct": -1.3
+        "bias_ma20_pct": -1.3,
+        "rs_20_pct": -0.32,
+        "rs_60_pct": -16.11,
+        "weekly_ma20": 100.375
       },
       "market_meta": {
         "lot_size": 100,
@@ -356,7 +486,10 @@
         "atr_14": 2.7717,
         "dd_60_pct": -13.98,
         "vol_ratio": null,
-        "bias_ma20_pct": 4.57
+        "bias_ma20_pct": 4.57,
+        "rs_20_pct": 12.43,
+        "rs_60_pct": 7.25,
+        "weekly_ma20": 73.56
       },
       "market_meta": {
         "lot_size": 100,
@@ -484,7 +617,10 @@
         "atr_14": 0.9264,
         "dd_60_pct": -20.54,
         "vol_ratio": null,
-        "bias_ma20_pct": 1.25
+        "bias_ma20_pct": 1.25,
+        "rs_20_pct": -8.12,
+        "rs_60_pct": 5.33,
+        "weekly_ma20": 26.597
       },
       "market_meta": {
         "lot_size": 200,
@@ -666,7 +802,10 @@
         "atr_14": 5.4815,
         "dd_60_pct": -14.7,
         "vol_ratio": null,
-        "bias_ma20_pct": 4.91
+        "bias_ma20_pct": 4.91,
+        "rs_20_pct": 7.99,
+        "rs_60_pct": 0.33,
+        "weekly_ma20": 182.2301
       },
       "market_meta": {
         "lot_size": 100,
@@ -685,7 +824,7 @@
         {
           "time": "2023-02-06",
           "state": "TAKE_PROFIT",
-          "price": 137.4258,
+          "price": 137.4257,
           "reason": "右侧移动止盈触发: 收盘 137.43 跌破短期趋势保护线 MA10 (140.03)；当前 RSI(14)=58.68"
         },
         {
@@ -812,7 +951,10 @@
         "atr_14": 1.0562,
         "dd_60_pct": -25.11,
         "vol_ratio": null,
-        "bias_ma20_pct": 8.18
+        "bias_ma20_pct": 8.18,
+        "rs_20_pct": 15.01,
+        "rs_60_pct": -18.38,
+        "weekly_ma20": 27.996
       },
       "market_meta": {
         "lot_size": 100,
@@ -989,7 +1131,10 @@
         "atr_14": 2.5527,
         "dd_60_pct": -29.37,
         "vol_ratio": null,
-        "bias_ma20_pct": -13.03
+        "bias_ma20_pct": -13.03,
+        "rs_20_pct": -5.93,
+        "rs_60_pct": -22.09,
+        "weekly_ma20": 56.215
       },
       "market_meta": {
         "lot_size": 500,
@@ -1171,7 +1316,10 @@
         "atr_14": 5.0643,
         "dd_60_pct": -38.77,
         "vol_ratio": null,
-        "bias_ma20_pct": -9.5
+        "bias_ma20_pct": -9.5,
+        "rs_20_pct": 4.66,
+        "rs_60_pct": -30.66,
+        "weekly_ma20": 90.18
       },
       "market_meta": {
         "lot_size": 1000,
@@ -1371,7 +1519,10 @@
         "atr_14": 1.1073,
         "dd_60_pct": -47.92,
         "vol_ratio": null,
-        "bias_ma20_pct": 2.85
+        "bias_ma20_pct": 2.85,
+        "rs_20_pct": 13.4,
+        "rs_60_pct": -42.17,
+        "weekly_ma20": 25.64
       },
       "market_meta": {
         "lot_size": 2000,
@@ -1565,7 +1716,10 @@
         "atr_14": 1.6883,
         "dd_60_pct": -61.99,
         "vol_ratio": null,
-        "bias_ma20_pct": -9.95
+        "bias_ma20_pct": -9.95,
+        "rs_20_pct": -2.17,
+        "rs_60_pct": -51.28,
+        "weekly_ma20": 35.4272
       },
       "market_meta": {
         "lot_size": 500,
@@ -1761,7 +1915,10 @@
         "atr_14": 0.242,
         "dd_60_pct": -23.3,
         "vol_ratio": null,
-        "bias_ma20_pct": 1.93
+        "bias_ma20_pct": 1.93,
+        "rs_20_pct": 5.66,
+        "rs_60_pct": -8.15,
+        "weekly_ma20": 5.3878
       },
       "market_meta": {
         "lot_size": 660,
@@ -1840,7 +1997,10 @@
         "atr_14": 2.5251,
         "dd_60_pct": -18.97,
         "vol_ratio": null,
-        "bias_ma20_pct": -2.63
+        "bias_ma20_pct": -2.63,
+        "rs_20_pct": -8.39,
+        "rs_60_pct": -9.23,
+        "weekly_ma20": 51.5008
       },
       "market_meta": {
         "lot_size": 100,
@@ -1913,7 +2073,10 @@
         "atr_14": 2.2883,
         "dd_60_pct": -26.55,
         "vol_ratio": null,
-        "bias_ma20_pct": 0.84
+        "bias_ma20_pct": 0.84,
+        "rs_20_pct": -4.82,
+        "rs_60_pct": -20.77,
+        "weekly_ma20": 72.27
       },
       "market_meta": {
         "lot_size": 100,
@@ -2073,7 +2236,10 @@
         "atr_14": 1.8484,
         "dd_60_pct": -3.45,
         "vol_ratio": null,
-        "bias_ma20_pct": 6.89
+        "bias_ma20_pct": 6.89,
+        "rs_20_pct": 11.28,
+        "rs_60_pct": 15.14,
+        "weekly_ma20": 45.948
       },
       "market_meta": {
         "lot_size": 100,
@@ -2249,7 +2415,10 @@
         "atr_14": 1.6699,
         "dd_60_pct": -6.07,
         "vol_ratio": null,
-        "bias_ma20_pct": 9.93
+        "bias_ma20_pct": 9.93,
+        "rs_20_pct": 8.34,
+        "rs_60_pct": 5.96,
+        "weekly_ma20": 38.885
       },
       "market_meta": {
         "lot_size": 100,
@@ -2421,7 +2590,10 @@
         "atr_14": 9.3622,
         "dd_60_pct": -5.28,
         "vol_ratio": null,
-        "bias_ma20_pct": 1.92
+        "bias_ma20_pct": 1.92,
+        "rs_20_pct": 4.17,
+        "rs_60_pct": 16.05,
+        "weekly_ma20": 325.81
       },
       "market_meta": {
         "lot_size": 50,
@@ -2559,6 +2731,7 @@
         "未触发右侧买点: 当日非强势收阳；MA5未拐头向上；量比 N/A < 1.20"
       ],
       "flags": [
+        "WEEKLY_UPTREND",
         "MARKET_WEAK"
       ],
       "metrics": {
@@ -2573,7 +2746,10 @@
         "atr_14": 0.8997,
         "dd_60_pct": -3.42,
         "vol_ratio": null,
-        "bias_ma20_pct": 0.2
+        "bias_ma20_pct": 0.2,
+        "rs_20_pct": 0.02,
+        "rs_60_pct": 35.82,
+        "weekly_ma20": 37.3942
       },
       "market_meta": {
         "lot_size": 100,
@@ -2652,7 +2828,7 @@
         {
           "time": "2026-01-20",
           "state": "RIGHT_BUY",
-          "price": 39.016,
+          "price": 39.0161,
           "reason": "近10日内曾出现 WATCH_PULLBACK (2026-01-16) 且其后未触发风控退出；站上 MA20 (38.04) 且短期均线拐头向上；量价与动能确认: 量比 1.92 >= 1.20，RSI(14)=59.8 >= 54，MA20乖离 +2.58% <= 3.0%"
         },
         {
@@ -2737,7 +2913,10 @@
         "atr_14": 1.2577,
         "dd_60_pct": -16.79,
         "vol_ratio": null,
-        "bias_ma20_pct": -1.96
+        "bias_ma20_pct": -1.96,
+        "rs_20_pct": -2.94,
+        "rs_60_pct": -6.71,
+        "weekly_ma20": 43.9306
       },
       "market_meta": {
         "lot_size": 100,
@@ -2859,7 +3038,10 @@
         "atr_14": 4.0509,
         "dd_60_pct": -8.72,
         "vol_ratio": null,
-        "bias_ma20_pct": 3.31
+        "bias_ma20_pct": 3.31,
+        "rs_20_pct": -0.71,
+        "rs_60_pct": -0.38,
+        "weekly_ma20": 144.845
       },
       "market_meta": {
         "lot_size": 200,
@@ -3062,6 +3244,7 @@
         "未达左侧超卖降温门槛: RSI(14)=48.58 > 38.0"
       ],
       "flags": [
+        "WEEKLY_UPTREND",
         "MARKET_WEAK"
       ],
       "metrics": {
@@ -3076,7 +3259,10 @@
         "atr_14": 1.7446,
         "dd_60_pct": -5.57,
         "vol_ratio": null,
-        "bias_ma20_pct": -1.46
+        "bias_ma20_pct": -1.46,
+        "rs_20_pct": -4.61,
+        "rs_60_pct": 19.63,
+        "weekly_ma20": 76.3468
       },
       "market_meta": {
         "lot_size": 200,
@@ -3220,6 +3406,7 @@
         "未触发右侧买点: 近10日内未出现 WATCH_PULLBACK/LEFT_BUY"
       ],
       "flags": [
+        "WEEKLY_UPTREND",
         "MARKET_WEAK"
       ],
       "metrics": {
@@ -3234,7 +3421,10 @@
         "atr_14": 1.7813,
         "dd_60_pct": 0.0,
         "vol_ratio": null,
-        "bias_ma20_pct": 3.76
+        "bias_ma20_pct": 3.76,
+        "rs_20_pct": 0.28,
+        "rs_60_pct": 20.15,
+        "weekly_ma20": 98.2252
       },
       "market_meta": {
         "lot_size": 100,
@@ -3346,6 +3536,7 @@
         "未达左侧超卖降温门槛: RSI(14)=49.06 > 41.0"
       ],
       "flags": [
+        "WEEKLY_UPTREND",
         "MARKET_WEAK"
       ],
       "metrics": {
@@ -3360,7 +3551,10 @@
         "atr_14": 2.5707,
         "dd_60_pct": -8.32,
         "vol_ratio": null,
-        "bias_ma20_pct": -0.02
+        "bias_ma20_pct": -0.02,
+        "rs_20_pct": -4.23,
+        "rs_60_pct": 10.41,
+        "weekly_ma20": 105.0238
       },
       "market_meta": {
         "lot_size": 500,
@@ -3606,6 +3800,7 @@
         "未触发右侧买点: 近10日内未出现 WATCH_PULLBACK/LEFT_BUY"
       ],
       "flags": [
+        "WEEKLY_UPTREND",
         "MARKET_WEAK"
       ],
       "metrics": {
@@ -3620,7 +3815,10 @@
         "atr_14": 7.2702,
         "dd_60_pct": -1.87,
         "vol_ratio": null,
-        "bias_ma20_pct": 2.39
+        "bias_ma20_pct": 2.39,
+        "rs_20_pct": 7.56,
+        "rs_60_pct": 35.5,
+        "weekly_ma20": 233.77
       },
       "market_meta": {
         "lot_size": 100,
@@ -3778,7 +3976,10 @@
         "atr_14": 2.9608,
         "dd_60_pct": -14.82,
         "vol_ratio": null,
-        "bias_ma20_pct": -3.28
+        "bias_ma20_pct": -3.28,
+        "rs_20_pct": 1.21,
+        "rs_60_pct": -4.13,
+        "weekly_ma20": 91.3675
       },
       "market_meta": {
         "lot_size": 500,
@@ -3997,7 +4198,10 @@
         "atr_14": 7.7164,
         "dd_60_pct": -7.94,
         "vol_ratio": null,
-        "bias_ma20_pct": 4.45
+        "bias_ma20_pct": 4.45,
+        "rs_20_pct": 5.95,
+        "rs_60_pct": 5.8,
+        "weekly_ma20": 195.4764
       },
       "market_meta": {
         "lot_size": 100,
@@ -4160,6 +4364,7 @@
       ],
       "flags": [
         "OVERBOUGHT_RUN",
+        "WEEKLY_UPTREND",
         "MARKET_WEAK"
       ],
       "metrics": {
@@ -4174,7 +4379,10 @@
         "atr_14": 1.6566,
         "dd_60_pct": -1.22,
         "vol_ratio": null,
-        "bias_ma20_pct": 15.15
+        "bias_ma20_pct": 15.15,
+        "rs_20_pct": 39.25,
+        "rs_60_pct": 34.02,
+        "weekly_ma20": 29.78
       },
       "market_meta": {
         "lot_size": 100,
@@ -4332,7 +4540,10 @@
         "atr_14": 0.8603,
         "dd_60_pct": -26.43,
         "vol_ratio": null,
-        "bias_ma20_pct": -0.27
+        "bias_ma20_pct": -0.27,
+        "rs_20_pct": 6.78,
+        "rs_60_pct": -14.87,
+        "weekly_ma20": 30.333
       },
       "market_meta": {
         "lot_size": 500,
@@ -4520,7 +4731,10 @@
         "atr_14": 0.573,
         "dd_60_pct": -21.01,
         "vol_ratio": null,
-        "bias_ma20_pct": -0.41
+        "bias_ma20_pct": -0.41,
+        "rs_20_pct": 2.54,
+        "rs_60_pct": -11.57,
+        "weekly_ma20": 20.0555
       },
       "market_meta": {
         "lot_size": 500,
@@ -4672,7 +4886,10 @@
         "atr_14": 6.4083,
         "dd_60_pct": -9.77,
         "vol_ratio": null,
-        "bias_ma20_pct": -0.53
+        "bias_ma20_pct": -0.53,
+        "rs_20_pct": 0.0,
+        "rs_60_pct": -0.39,
+        "weekly_ma20": 379.3666
       },
       "market_meta": {
         "lot_size": 100,
@@ -4704,7 +4921,7 @@
           "time": "2023-01-16",
           "state": "TAKE_PROFIT",
           "price": 321.8496,
-          "reason": "右侧移动止盈触发: 收盘 321.85 跌破短期趋势保护线 MA10 (322.51)；当前 RSI(14)=62.45"
+          "reason": "右侧移动止盈触发: 收盘 321.85 跌破短期趋势保护线 MA10 (322.50)；当前 RSI(14)=62.45"
         },
         {
           "time": "2023-02-06",
@@ -4745,7 +4962,7 @@
         {
           "time": "2024-10-09",
           "state": "TAKE_PROFIT",
-          "price": 303.0039,
+          "price": 303.004,
           "reason": "右侧移动止盈触发: 收盘 303.00 跌破短期趋势保护线 MA10 (315.09)；当前 RSI(14)=59.31"
         },
         {
@@ -4872,7 +5089,10 @@
         "atr_14": 2.6695,
         "dd_60_pct": -21.89,
         "vol_ratio": null,
-        "bias_ma20_pct": -1.42
+        "bias_ma20_pct": -1.42,
+        "rs_20_pct": -7.07,
+        "rs_60_pct": -16.01,
+        "weekly_ma20": 144.3626
       },
       "market_meta": {
         "lot_size": 400,
@@ -5061,7 +5281,10 @@
         "atr_14": 0.9177,
         "dd_60_pct": -5.88,
         "vol_ratio": null,
-        "bias_ma20_pct": 0.02
+        "bias_ma20_pct": 0.02,
+        "rs_20_pct": -0.92,
+        "rs_60_pct": 5.23,
+        "weekly_ma20": 52.1865
       },
       "market_meta": {
         "lot_size": 500,
@@ -5152,7 +5375,7 @@
         {
           "time": "2025-07-31",
           "state": "TAKE_PROFIT",
-          "price": 50.1763,
+          "price": 50.1764,
           "reason": "右侧移动止盈触发: 收盘 50.18 跌破短期趋势保护线 MA10 (50.87)；当前 RSI(14)=56.52"
         },
         {
@@ -5241,6 +5464,7 @@
         "未触发右侧买点: 当日非强势收阳；MA20乖离 +4.62% > 3.0%（防追高）；量比 N/A < 1.20"
       ],
       "flags": [
+        "WEEKLY_UPTREND",
         "MARKET_WEAK"
       ],
       "metrics": {
@@ -5255,7 +5479,10 @@
         "atr_14": 0.2281,
         "dd_60_pct": -0.53,
         "vol_ratio": null,
-        "bias_ma20_pct": 4.62
+        "bias_ma20_pct": 4.62,
+        "rs_20_pct": 1.15,
+        "rs_60_pct": 19.15,
+        "weekly_ma20": 9.667
       },
       "market_meta": {
         "lot_size": 1000,
@@ -5447,6 +5674,7 @@
         "未触发右侧买点: 当日非强势收阳；MA20乖离 +4.05% > 3.0%（防追高）；量比 N/A < 1.20"
       ],
       "flags": [
+        "WEEKLY_UPTREND",
         "MARKET_WEAK"
       ],
       "metrics": {
@@ -5461,7 +5689,10 @@
         "atr_14": 0.1676,
         "dd_60_pct": -2.44,
         "vol_ratio": null,
-        "bias_ma20_pct": 4.05
+        "bias_ma20_pct": 4.05,
+        "rs_20_pct": 0.81,
+        "rs_60_pct": 14.55,
+        "weekly_ma20": 7.5488
       },
       "market_meta": {
         "lot_size": 1000,
@@ -5679,7 +5910,10 @@
         "atr_14": 0.48,
         "dd_60_pct": -12.72,
         "vol_ratio": null,
-        "bias_ma20_pct": 1.84
+        "bias_ma20_pct": 1.84,
+        "rs_20_pct": 2.29,
+        "rs_60_pct": -0.48,
+        "weekly_ma20": 23.0779
       },
       "market_meta": {
         "lot_size": 1000,
@@ -5910,7 +6144,10 @@
         "atr_14": 1.0675,
         "dd_60_pct": -5.86,
         "vol_ratio": null,
-        "bias_ma20_pct": 5.18
+        "bias_ma20_pct": 5.18,
+        "rs_20_pct": 1.94,
+        "rs_60_pct": 3.64,
+        "weekly_ma20": 42.2343
       },
       "market_meta": {
         "lot_size": 500,
@@ -6135,7 +6372,10 @@
         "atr_14": 0.7874,
         "dd_60_pct": -3.06,
         "vol_ratio": null,
-        "bias_ma20_pct": 1.75
+        "bias_ma20_pct": 1.75,
+        "rs_20_pct": -2.31,
+        "rs_60_pct": 7.94,
+        "weekly_ma20": 79.1097
       },
       "market_meta": {
         "lot_size": 500,

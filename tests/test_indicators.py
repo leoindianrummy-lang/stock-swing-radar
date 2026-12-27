@@ -9,7 +9,9 @@ import pytest
 from core.indicators import (
     build_chart_series,
     compute_indicators,
+    compute_relative_strength,
     compute_vol_ratio,
+    compute_weekly_trend,
     flatten_ohlcv_columns,
     prepare_adjusted_ohlcv,
 )
@@ -214,3 +216,57 @@ def test_vol_ratio_excludes_current_day_and_skips_zero_volume_days() -> None:
     assert np.isnan(vr.iloc[11])
     # Day 19 (only 19 prior valid days) still lacks 20 prior valid days -> NaN.
     assert np.isnan(vr.iloc[21])
+
+
+def test_compute_relative_strength_aligned_geometric() -> None:
+    common_dates = pd.bdate_range("2026-01-02", periods=65)
+    # Stock climbs linearly from 100 to 132 (+32%); benchmark climbs 100 to 110 (+10%).
+    s_vals = np.linspace(100.0, 132.0, 65)
+    b_vals = np.linspace(100.0, 110.0, 65)
+
+    # Inject misaligned extra holiday dates on both sides plus an invalid NaN row.
+    stock_series = pd.Series(s_vals, index=common_dates)
+    stock_series.loc[pd.Timestamp("2026-01-01")] = 99.0  # stock-only date
+    bench_series = pd.Series(b_vals, index=common_dates)
+    bench_series.loc[pd.Timestamp("2026-04-10")] = 115.0  # benchmark-only future date
+    stock_series = stock_series.sort_index()
+    bench_series = bench_series.sort_index()
+
+    rs = compute_relative_strength(stock_series, bench_series, windows=(20, 60))
+    expected_20 = ((s_vals[-1] / b_vals[-1]) / (s_vals[-21] / b_vals[-21]) - 1.0) * 100.0
+    expected_60 = ((s_vals[-1] / b_vals[-1]) / (s_vals[-61] / b_vals[-61]) - 1.0) * 100.0
+    assert rs[20] == pytest.approx(expected_20, rel=1e-9)
+    assert rs[60] == pytest.approx(expected_60, rel=1e-9)
+
+    # Short history (<21 common points) safely yields None for both windows.
+    short_rs = compute_relative_strength(stock_series.iloc[:15], bench_series.iloc[:15])
+    assert short_rs == {20: None, 60: None}
+
+
+def test_compute_weekly_trend_uptrend_and_downtrend() -> None:
+    dates = pd.bdate_range("2026-01-02", periods=160)  # ~32 weeks
+
+    up_df = pd.DataFrame({"adj_close": np.linspace(80.0, 140.0, 160)}, index=dates)
+    up_info = compute_weekly_trend(up_df)
+    assert up_info["weekly_uptrend"] is True
+    assert up_info["weekly_ma20"] is not None
+    assert up_info["weekly_ma20_slope_pct"] is not None
+    assert up_info["weekly_ma20_slope_pct"] > 0
+
+    down_df = pd.DataFrame({"adj_close": np.linspace(140.0, 80.0, 160)}, index=dates)
+    down_info = compute_weekly_trend(down_df)
+    assert down_info["weekly_uptrend"] is False
+    assert down_info["weekly_ma20"] is not None
+    assert down_info["weekly_ma20_slope_pct"] is not None
+    assert down_info["weekly_ma20_slope_pct"] < 0
+
+    short_df = pd.DataFrame({"adj_close": np.linspace(80.0, 95.0, 80)}, index=dates[:80])
+    short_info = compute_weekly_trend(short_df)
+    assert short_info["weekly_ma20"] is None
+    assert short_info["weekly_uptrend"] is None
+
+    # 21-week history computes weekly_ma20 but lacks 3-week slope window -> weekly_uptrend stays None.
+    mid_df = pd.DataFrame({"adj_close": np.linspace(80.0, 105.0, 105)}, index=dates[:105])
+    mid_info = compute_weekly_trend(mid_df)
+    assert mid_info["weekly_ma20"] is not None
+    assert mid_info["weekly_uptrend"] is None

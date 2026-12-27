@@ -40,7 +40,9 @@ html[data-theme="light"] {
   --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
 
   --c-exit-bg: rgba(244, 63, 94, 0.1);
-  --c-right-bg: rgba(16, 185, 129, 0.1);
+  --c-right: #059669;
+  --c-right-bg: rgba(5, 150, 105, 0.12);
+  --up: #059669;
   --c-left-bg: rgba(14, 165, 233, 0.1);
   --c-tp-bg: rgba(245, 158, 11, 0.12);
   --c-watch-bg: rgba(139, 92, 246, 0.1);
@@ -360,6 +362,9 @@ body {
 }
 
 .sector-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   border: 1px solid var(--border);
   background: transparent;
   color: var(--text-muted);
@@ -369,6 +374,22 @@ body {
   font-weight: 500;
   cursor: pointer;
   transition: all 0.15s ease;
+}
+
+.sector-pill.sector-strong {
+  border-color: rgba(16, 185, 129, 0.36);
+  background: rgba(16, 185, 129, 0.06);
+}
+
+.sector-pill.sector-weak {
+  border-color: rgba(244, 63, 94, 0.34);
+  background: rgba(244, 63, 94, 0.05);
+}
+
+.sector-rs {
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .sector-pill:hover {
@@ -381,6 +402,11 @@ body {
   color: var(--bg);
   border-color: var(--text);
   font-weight: 600;
+}
+
+.sector-pill.active .sector-rs {
+  color: inherit;
+  opacity: 0.9;
 }
 
 .toolbar-controls {
@@ -663,6 +689,21 @@ body {
 .flag-chip.flag-severe {
   background: var(--c-exit-bg);
   color: var(--c-exit);
+}
+
+.flag-chip.flag-positive {
+  background: var(--c-right-bg);
+  color: var(--c-right);
+}
+
+.rs-chip {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
 }
 
 .bt-chip {

@@ -9,9 +9,11 @@ import subprocess
 import pytest
 
 from scripts.sync_data_branch import (
+    main as sync_main,
     publish_to_data_branch,
     restore_from_data_branch,
     should_deploy_pages,
+    stamp_pages_assets,
 )
 
 
@@ -141,3 +143,49 @@ def test_orphan_data_branch_bootstrap_update_state_only_and_deploy_gate(tmp_path
     # 6) Real git/remote failure MUST raise RuntimeError (never silently misclassified as missing branch).
     with pytest.raises(RuntimeError, match="git ls-remote failed"):
         restore_from_data_branch(work, remote="nonexistent-remote", branch="data")
+
+
+def test_stamp_pages_assets_rewrites_version_and_rejects_bad_input(tmp_path: Path) -> None:
+    html = tmp_path / "index.html"
+    html.write_text(
+        '<!doctype html><html><head>'
+        '<link rel="stylesheet" href="./assets/styles.css" />'
+        '<script src="./assets/lightweight-charts.standalone.production.js?v=4.2.1"></script>'
+        '</head><body><script src="./assets/app.js"></script></body></html>',
+        encoding="utf-8",
+    )
+
+    assert stamp_pages_assets(html, "1.2.0") is True
+    content1 = html.read_text(encoding="utf-8")
+    assert 'href="./assets/styles.css?v=1.2.0"' in content1
+    assert 'src="./assets/app.js?v=1.2.0"' in content1
+    assert 'lightweight-charts.standalone.production.js?v=4.2.1' in content1
+
+    # Idempotent when already stamped with the same version.
+    assert stamp_pages_assets(html, "1.2.0") is False
+
+    # CLI subcommand replaces existing ?v=1.2.0 cleanly without duplicating query string.
+    rc = sync_main(["stamp-assets", "--html", str(html), "--version", "abc12345"])
+    assert rc == 0
+    content2 = html.read_text(encoding="utf-8")
+    assert 'href="./assets/styles.css?v=abc12345"' in content2
+    assert 'src="./assets/app.js?v=abc12345"' in content2
+    assert "?v=1.2.0" not in content2
+
+    with pytest.raises(ValueError):
+        stamp_pages_assets(html, '1.2.0" onclick="x')
+    with pytest.raises(ValueError):
+        stamp_pages_assets(html, "")
+
+    empty_html = tmp_path / "empty.html"
+    empty_html.write_text("<html><body>hello</body></html>", encoding="utf-8")
+    with pytest.raises(RuntimeError):
+        stamp_pages_assets(empty_html, "abc12345")
+
+    partial_html = tmp_path / "partial.html"
+    partial_html.write_text(
+        '<html><head><link rel="stylesheet" href="./assets/styles.css" /></head></html>',
+        encoding="utf-8",
+    )
+    with pytest.raises(RuntimeError, match="app.js"):
+        stamp_pages_assets(partial_html, "abc12345")

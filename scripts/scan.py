@@ -19,6 +19,8 @@ from core.calendar_guard import check_market_close_guard
 from core.indicators import (
     build_chart_series,
     compute_indicators,
+    compute_relative_strength,
+    compute_weekly_trend,
     prepare_adjusted_ohlcv,
 )
 from core.models import (
@@ -40,6 +42,7 @@ from core.signals import (
     FLAG_FETCH_FAILED,
     FLAG_MARKET_WEAK,
     STATE_NEUTRAL,
+    compute_sector_summary,
     evaluate_benchmarks,
     evaluate_stock_signals,
     scale_atr_to_raw,
@@ -393,6 +396,7 @@ def _build_failed_item(
                 _opt_float(carried_price),
                 _opt_float(carried_metrics.get("atr_14")),
                 config,
+                adj_factor=_opt_float(prev_item.get("adj_factor")),
             ),
             "chart_path": prev_item.get(
                 "chart_path", f"charts/{market_slug}/{stock.ticker}.json"
@@ -637,6 +641,15 @@ def run_scan(
     valid_stocks = [s for s in watchlist.stocks if s.ticker in stock_frames]
     adapter.prefetch_market_meta(valid_stocks, offline=(offline_fixture is not None))
 
+    primary_bench_ticker: str | None = None
+    primary_bench_close: pd.Series | None = None
+    for bench in watchlist.benchmarks:
+        b_df = benchmark_frames.get(bench.ticker)
+        if b_df is not None and not b_df.empty and "adj_close" in b_df.columns:
+            primary_bench_ticker = bench.ticker
+            primary_bench_close = b_df["adj_close"]
+            break
+
     items: list[dict[str, Any]] = []
     charts: dict[str, list[dict[str, Any]]] = {}
 
@@ -672,6 +685,9 @@ def run_scan(
         )
         earnings_date = adapter.extract_earnings_date(market_meta)
 
+        rs_map = compute_relative_strength(ind_df["adj_close"], primary_bench_close)
+        weekly_info = compute_weekly_trend(ind_df)
+
         evaluation = evaluate_stock_signals(
             ind_df=ind_df,
             risk_group_name=stock.risk_group,
@@ -680,6 +696,7 @@ def run_scan(
             market_weak=market_weak,
             earnings_date=earnings_date,
             expected_session=expected_session,
+            weekly_uptrend=weekly_info["weekly_uptrend"],
         )
 
         metrics = MetricsSnapshot(
@@ -695,6 +712,9 @@ def run_scan(
             dd_60_pct=_opt_float(last.get("dd_60_pct")),
             vol_ratio=_opt_float(last.get("vol_ratio")),
             bias_ma20_pct=_opt_float(last.get("bias_ma20_pct")),
+            rs_20_pct=rs_map.get(20),
+            rs_60_pct=rs_map.get(60),
+            weekly_ma20=weekly_info.get("weekly_ma20"),
         )
 
         charts[stock.ticker] = build_chart_series(ind_df, chart_days=config.chart_days)
@@ -726,15 +746,19 @@ def run_scan(
             }
         )
 
+    sector_summary = compute_sector_summary(items)
+
     snapshot: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,
         "market": config.market,
         "currency": config.currency,
+        "primary_benchmark": primary_bench_ticker,
         "holding_atr_stop_mult": config.signal_params.holding_atr_stop_mult,
         "generated_at_utc": effective_now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "as_of": as_of_str,
         "regime": regime,
         "benchmarks": benchmark_summaries,
+        "sector_summary": sector_summary,
         "items": items,
     }
 

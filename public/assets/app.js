@@ -21,6 +21,7 @@ const STATE_META = {
 const ACTIONABLE_STATES = new Set(["RISK_EXIT", "RIGHT_BUY", "LEFT_BUY", "TAKE_PROFIT"]);
 
 const FLAG_META = {
+  WEEKLY_UPTREND: { label: "周线多头", severe: false, positive: true },
   OVERBOUGHT_RUN: { label: "高位强势·盯止盈线", severe: false },
   MARKET_WEAK: { label: "大盘偏弱", severe: false },
   EARNINGS_SOON: { label: "财报临近", severe: false },
@@ -88,15 +89,21 @@ const appState = {
 const $ = (id) => document.getElementById(id);
 
 function fmtNum(val, digits = 2, fallback = "-") {
-  if (val === null || val === undefined || Number.isNaN(Number(val))) return fallback;
-  return Number(val).toFixed(digits);
+  if (val === null || val === undefined) return fallback;
+  const num = Number(val);
+  if (!Number.isFinite(num)) return fallback;
+  const rounded = Number(num.toFixed(digits));
+  return (rounded === 0 ? 0 : num).toFixed(digits);
 }
 
-function fmtPct(val, showPlus = true) {
-  if (val === null || val === undefined || Number.isNaN(Number(val))) return "-";
-  const num = Number(val);
+function fmtPct(val, showPlus = true, digits = 2) {
+  if (val === null || val === undefined) return "-";
+  let num = Number(val);
+  if (!Number.isFinite(num)) return "-";
+  const rounded = Number(num.toFixed(digits));
+  if (rounded === 0) num = 0;
   const sign = showPlus && num > 0 ? "+" : "";
-  return `${sign}${num.toFixed(2)}%`;
+  return `${sign}${num.toFixed(digits)}%`;
 }
 
 function fmtMoney(val, currency) {
@@ -120,11 +127,13 @@ function fmtSignedNum(val, digits = 2) {
   return `${sign}${num.toFixed(digits)}`;
 }
 
-function chgClass(val) {
+function chgClass(val, digits = 2) {
   if (val === null || val === undefined) return "chg-flat";
   const num = Number(val);
-  if (num > 0) return "chg-pos";
-  if (num < 0) return "chg-neg";
+  if (!Number.isFinite(num)) return "chg-flat";
+  const rounded = Number(num.toFixed(digits));
+  if (rounded > 0) return "chg-pos";
+  if (rounded < 0) return "chg-neg";
   return "chg-flat";
 }
 
@@ -308,6 +317,17 @@ function getFilteredItems(snapshot) {
   });
 
   filtered.sort((a, b) => {
+    if (appState.sortBy === "rs20") {
+      const ra = a.metrics?.rs_20_pct;
+      const rb = b.metrics?.rs_20_pct;
+      const va = typeof ra === "number" && Number.isFinite(ra) ? ra : -9999;
+      const vb = typeof rb === "number" && Number.isFinite(rb) ? rb : -9999;
+      if (vb !== va) return vb - va;
+      const r60a = a.metrics?.rs_60_pct;
+      const r60b = b.metrics?.rs_60_pct;
+      return (typeof r60b === "number" && Number.isFinite(r60b) ? r60b : -9999) -
+        (typeof r60a === "number" && Number.isFinite(r60a) ? r60a : -9999);
+    }
     if (appState.sortBy === "dd60") {
       return (a.metrics?.dd_60_pct ?? 999) - (b.metrics?.dd_60_pct ?? 999);
     }
@@ -412,16 +432,64 @@ function renderKpiStrip(snapshot) {
 
 function renderSectorPills(snapshot) {
   const items = snapshot?.items || [];
-  const sectors = ["ALL", ...new Set(items.map((it) => it.sector).filter(Boolean))];
+  const summaryList = Array.isArray(snapshot?.sector_summary) ? snapshot.sector_summary : [];
+  const summaryMap = new Map();
+  for (const row of summaryList) {
+    if (row && row.sector) summaryMap.set(row.sector, row);
+  }
+
+  const orderedSectors = [];
+  for (const row of summaryList) {
+    if (row && row.sector && !orderedSectors.includes(row.sector)) {
+      orderedSectors.push(row.sector);
+    }
+  }
+  for (const it of items) {
+    if (it.sector && !orderedSectors.includes(it.sector)) {
+      orderedSectors.push(it.sector);
+    }
+  }
+
+  const sectors = ["ALL", ...orderedSectors];
   if (!sectors.includes(appState.sectorFilter)) {
     appState.sectorFilter = "ALL";
   }
 
+  const bench = snapshot?.primary_benchmark || "基准指数";
+
   $("sector-pills").innerHTML = sectors
     .map((sec) => {
       const active = appState.sectorFilter === sec ? "active" : "";
-      const label = sec === "ALL" ? "全部板块" : sec;
-      return `<button class="sector-pill ${active}" data-sector="${escapeHtml(sec)}">${escapeHtml(label)}</button>`;
+      if (sec === "ALL") {
+        return `<button class="sector-pill ${active}" data-sector="ALL">全部板块</button>`;
+      }
+      const sum = summaryMap.get(sec);
+      const tierCls =
+        sum?.strength_tier === "STRONG"
+          ? "sector-strong"
+          : sum?.strength_tier === "WEAK"
+            ? "sector-weak"
+            : "";
+      const rs20 = sum?.avg_rs_20_pct;
+      const rsHtml =
+        typeof rs20 === "number" && Number.isFinite(rs20)
+          ? `<span class="sector-rs ${chgClass(rs20, 1)}">${fmtPct(rs20, true, 1)}</span>`
+          : "";
+      const tipParts = [];
+      if (sum) {
+        if (typeof rs20 === "number" && Number.isFinite(rs20)) {
+          tipParts.push(`近20日相对${bench}: ${fmtPct(rs20)}`);
+        }
+        if (typeof sum.avg_rs_60_pct === "number" && Number.isFinite(sum.avg_rs_60_pct)) {
+          tipParts.push(`60日: ${fmtPct(sum.avg_rs_60_pct)}`);
+        }
+        const denom = sum.valid_count ?? sum.count ?? 0;
+        tipParts.push(`周线多头 ${sum.weekly_uptrend_count ?? 0}/${denom}`);
+        if (sum.actionable_buy_count > 0) tipParts.push(`买点 ${sum.actionable_buy_count}`);
+        if (sum.risk_exit_count > 0) tipParts.push(`离场 ${sum.risk_exit_count}`);
+      }
+      const titleAttr = tipParts.length ? ` title="${escapeHtml(tipParts.join(" · "))}"` : "";
+      return `<button class="sector-pill ${tierCls} ${active}" data-sector="${escapeHtml(sec)}"${titleAttr}><span>${escapeHtml(sec)}</span>${rsHtml}</button>`;
     })
     .join("");
 }
@@ -430,8 +498,9 @@ function renderFlagChips(flags) {
   if (!flags || !flags.length) return "";
   return flags
     .map((f) => {
-      const m = FLAG_META[f] || { label: f, severe: false };
-      return `<span class="flag-chip ${m.severe ? "flag-severe" : ""}">${escapeHtml(m.label)}</span>`;
+      const m = FLAG_META[f] || { label: f, severe: false, positive: false };
+      const cls = m.severe ? "flag-severe" : m.positive ? "flag-positive" : "";
+      return `<span class="flag-chip ${cls}">${escapeHtml(m.label)}</span>`;
     })
     .join("");
 }
@@ -500,6 +569,12 @@ function renderItems(snapshot) {
         const stopTag = holding?.stop_breached
           ? '<span class="flag-chip flag-severe">触及持仓止损</span>'
           : "";
+        const bench = snapshot.primary_benchmark || "基准";
+        const rs20Val = m.rs_20_pct;
+        const rs20Tag =
+          typeof rs20Val === "number" && Number.isFinite(rs20Val)
+            ? `<span class="rs-chip ${chgClass(rs20Val, 1)}" title="相对 ${escapeHtml(bench)} 近20日超额强弱">RS20 ${fmtPct(rs20Val, true, 1)}</span>`
+            : "";
         return `<article class="stock-card border-${item.state}" data-ticker="${escapeHtml(item.ticker)}">
           <div class="card-head">
             <div>
@@ -512,6 +587,7 @@ function renderItems(snapshot) {
               <div class="card-tags">
                 <span class="mini-tag">${escapeHtml(item.sector)}</span>
                 <span class="mini-tag">${escapeHtml(RISK_GROUP_LABELS[item.risk_group] || item.risk_group)}</span>
+                ${rs20Tag}
               </div>
             </div>
             <span class="state-badge state-${item.state}">${st.label}</span>
@@ -561,6 +637,7 @@ function renderItems(snapshot) {
           <th>RSI(14)</th>
           <th>量比</th>
           <th>MA20乖离</th>
+          <th>RS20</th>
           <th>20日胜率</th>
           <th>补充信息</th>
         </tr>
@@ -581,16 +658,20 @@ function renderItems(snapshot) {
             const stopBadge = holding?.stop_breached
               ? ' <span class="flag-chip flag-severe">触及止损</span>'
               : "";
+            const wkBadge = (item.flags || []).includes("WEEKLY_UPTREND")
+              ? ' <span class="flag-chip flag-positive">周线多头</span>'
+              : "";
             return `<tr data-ticker="${escapeHtml(item.ticker)}">
               <td><strong>${escapeHtml(item.ticker)}</strong> <span class="card-name">${escapeHtml(item.name)}</span>${holdBadge}${stopBadge}</td>
               <td>${escapeHtml(item.sector)}</td>
-              <td><span class="state-badge state-${item.state}">${st.label}</span> ${item.state_changed ? '<span class="new-badge">新</span>' : ""}</td>
+              <td><span class="state-badge state-${item.state}">${st.label}</span> ${item.state_changed ? '<span class="new-badge">新</span>' : ""}${wkBadge}</td>
               <td><strong>${fmtNum(item.price_raw, 2)}</strong></td>
               <td class="${chgClass(item.daily_change_pct)}"><strong>${fmtPct(item.daily_change_pct)}</strong></td>
               <td>${fmtPct(m.dd_60_pct, false)}</td>
               <td>${fmtNum(m.rsi_14, 1)}</td>
               <td>${fmtNum(m.vol_ratio, 2)}</td>
               <td>${fmtPct(m.bias_ma20_pct)}</td>
+              <td class="${chgClass(m.rs_20_pct, 1)}"><strong>${fmtPct(m.rs_20_pct, true, 1)}</strong></td>
               <td>${wrText}</td>
               <td style="color:var(--text-muted)">${escapeHtml(formatMarketMetaSummary(item, currency))}</td>
             </tr>`;
@@ -776,6 +857,16 @@ function renderMetricsPanel(item, currency, snapshot = appState.snapshots[appSta
   const meta = item.market_meta || {};
   const holding = getEffectiveHolding(item, appState.market, snapshot);
 
+  const benchSuffix = snapshot?.primary_benchmark ? ` vs ${snapshot.primary_benchmark}` : "";
+  const hasWeeklyMa20 = m.weekly_ma20 !== null && m.weekly_ma20 !== undefined;
+  const weeklyTrendLabel = !hasWeeklyMa20
+    ? "样本不足"
+    : (item.flags || []).includes("WEEKLY_UPTREND")
+      ? "周线多头"
+      : item.state === "RISK_EXIT"
+        ? "风控优先"
+        : "非多头";
+
   const cells = [
     ["MA5", fmtNum(m.ma5, 2)],
     ["MA10", fmtNum(m.ma10, 2)],
@@ -789,6 +880,10 @@ function renderMetricsPanel(item, currency, snapshot = appState.snapshots[appSta
     ["60日回撤", fmtPct(m.dd_60_pct, false)],
     ["20日量比", fmtNum(m.vol_ratio, 2)],
     ["MA20乖离", fmtPct(m.bias_ma20_pct)],
+    [`RS(20)${benchSuffix}`, fmtPct(m.rs_20_pct)],
+    [`RS(60)${benchSuffix}`, fmtPct(m.rs_60_pct)],
+    ["周线 MA20", fmtNum(m.weekly_ma20, 2)],
+    ["周线趋势", weeklyTrendLabel],
   ];
 
   if ("lot_size" in meta) {

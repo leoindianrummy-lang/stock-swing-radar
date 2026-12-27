@@ -10,6 +10,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -19,6 +20,8 @@ from typing import Sequence
 SUPPORTED_MARKETS = ("us", "hk")
 DEFAULT_BOT_NAME = "github-actions[bot]"
 DEFAULT_BOT_EMAIL = "41898282+github-actions[bot]@users.noreply.github.com"
+_SAFE_VERSION_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+_STAMP_ASSET_RE = re.compile(r'(\./assets/(?:styles\.css|app\.js))(?:\?v=[^"\']*)?')
 
 
 def _run_git(
@@ -421,6 +424,44 @@ def _write_github_output(pairs: dict[str, str]) -> None:
             handle.write(f"{k}={v}\n")
 
 
+def stamp_pages_assets(html_path: Path, version: str) -> bool:
+    """Atomically stamp cache-busting ?v=<version> onto local styles.css & app.js in index.html."""
+    ver = version.strip()
+    if not _SAFE_VERSION_RE.match(ver):
+        raise ValueError(f"Invalid asset version string: {version!r}")
+    if not html_path.is_file():
+        raise FileNotFoundError(f"HTML file not found: {html_path}")
+
+    original = html_path.read_text(encoding="utf-8")
+    matched_assets: set[str] = set()
+
+    def _replace(match: re.Match[str]) -> str:
+        asset = match.group(1)
+        matched_assets.add(asset)
+        return f"{asset}?v={ver}"
+
+    updated = _STAMP_ASSET_RE.sub(_replace, original)
+    required_assets = {"./assets/styles.css", "./assets/app.js"}
+    missing = sorted(required_assets - matched_assets)
+    if missing:
+        raise RuntimeError(
+            f"Missing required local asset reference(s) {missing} in {html_path}"
+        )
+    if updated == original:
+        return False
+
+    fd, tmp_name = tempfile.mkstemp(dir=str(html_path.parent), suffix=".tmp")
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as handle:
+            handle.write(updated)
+        os.replace(tmp_path, html_path)
+    except Exception:
+        tmp_path.unlink(missing_ok=True)
+        raise
+    return True
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Sync scan snapshots with orphan data branch")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -446,6 +487,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_check.add_argument("--branch", default="data")
     p_check.add_argument("--restore-public-data", action="store_true")
     p_check.add_argument("--repo-root", type=Path, default=Path("."))
+
+    p_stamp = sub.add_parser(
+        "stamp-assets",
+        help="Stamp ?v=<version> onto styles.css and app.js in public/index.html before Pages upload",
+    )
+    p_stamp.add_argument("--html", type=Path, default=Path("public/index.html"))
+    p_stamp.add_argument("--version", required=True)
+    p_stamp.add_argument("--repo-root", type=Path, default=Path("."))
 
     args = parser.parse_args(argv)
     root = args.repo_root.resolve()
@@ -487,6 +536,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         print(f"check-deploy: should_deploy={deploy} ({reason})")
         _write_github_output({"should_deploy": "true" if deploy else "false"})
+        return 0
+
+    if args.cmd == "stamp-assets":
+        html_target = args.html if args.html.is_absolute() else (root / args.html)
+        changed = stamp_pages_assets(html_target, version=args.version)
+        print(f"stamp-assets: html={html_target} version={args.version} changed={changed}")
         return 0
 
     return 1

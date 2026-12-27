@@ -25,6 +25,7 @@ from core.signals import (
     FLAG_FETCH_FAILED,
     FLAG_MARKET_WEAK,
     FLAG_OVERBOUGHT_RUN,
+    FLAG_WEEKLY_UPTREND,
     STATE_LEFT_BUY,
     STATE_RIGHT_BUY,
     STATE_RISK_EXIT,
@@ -59,6 +60,7 @@ _REGIME_LABELS: dict[str, str] = {
 
 _FLAG_LABELS: dict[str, str] = {
     FLAG_OVERBOUGHT_RUN: "高位强势·盯止盈线",
+    FLAG_WEEKLY_UPTREND: "周线多头",
     FLAG_MARKET_WEAK: "大盘偏弱",
     FLAG_EARNINGS_SOON: "财报临近",
     FLAG_DATA_STALE: "数据滞后",
@@ -305,7 +307,7 @@ def format_markdown_alert(
                 for f in (item.get("flags") or [])
                 if f != FLAG_FETCH_FAILED
             ]
-            flag_str = f" | 风险: {', '.join(flags_cn)}" if flags_cn else ""
+            flag_str = f" | 标签: {', '.join(flags_cn)}" if flags_cn else ""
 
             meta = item.get("market_meta") or {}
             extra_parts: list[str] = []

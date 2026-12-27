@@ -419,6 +419,117 @@ def compute_indicators(adj_df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def compute_relative_strength(
+    stock_close: pd.Series | None,
+    benchmark_close: pd.Series | None,
+    windows: tuple[int, ...] = (20, 60),
+) -> dict[int, float | None]:
+    """Compute geometric relative strength (%) vs a benchmark on aligned trading dates.
+
+    RS_N = ((stock_t / bench_t) / (stock_{t-N} / bench_{t-N}) - 1) * 100, strictly lookahead-free.
+    """
+    result: dict[int, float | None] = {int(w): None for w in windows}
+    if (
+        stock_close is None
+        or benchmark_close is None
+        or stock_close.empty
+        or benchmark_close.empty
+    ):
+        return result
+
+    s_vals = pd.to_numeric(stock_close, errors="coerce")
+    b_vals = pd.to_numeric(benchmark_close, errors="coerce")
+    s_vals = s_vals[~s_vals.index.duplicated(keep="last")]
+    b_vals = b_vals[~b_vals.index.duplicated(keep="last")]
+    common_idx = s_vals.index.intersection(b_vals.index).sort_values()
+    if common_idx.empty:
+        return result
+
+    s_aligned = s_vals.loc[common_idx].to_numpy(dtype=float)
+    b_aligned = b_vals.loc[common_idx].to_numpy(dtype=float)
+    valid = (
+        np.isfinite(s_aligned)
+        & np.isfinite(b_aligned)
+        & (s_aligned > 0.0)
+        & (b_aligned > 0.0)
+    )
+    if not valid.any():
+        return result
+
+    ratio = s_aligned[valid] / b_aligned[valid]
+    n = len(ratio)
+    for raw_w in windows:
+        w = int(raw_w)
+        if w <= 0 or n <= w:
+            continue
+        base = ratio[-1 - w]
+        curr = ratio[-1]
+        if math.isfinite(base) and math.isfinite(curr) and base > 0.0:
+            val = (curr / base - 1.0) * 100.0
+            if math.isfinite(val):
+                result[w] = float(val)
+    return result
+
+
+def compute_weekly_trend(adj_df: pd.DataFrame | None) -> dict[str, Any]:
+    """Resample forward-adjusted daily closes to Friday-ending weekly bars and assess trend resonance."""
+    empty = {
+        "weekly_close": None,
+        "weekly_ma10": None,
+        "weekly_ma20": None,
+        "weekly_ma20_slope_pct": None,
+        "weekly_uptrend": None,
+    }
+    if adj_df is None or adj_df.empty or "adj_close" not in adj_df.columns:
+        return empty
+
+    close_series = pd.to_numeric(adj_df["adj_close"], errors="coerce").dropna()
+    close_series = close_series[np.isfinite(close_series) & (close_series > 0.0)]
+    if close_series.empty:
+        return empty
+
+    if not isinstance(close_series.index, pd.DatetimeIndex):
+        close_series.index = pd.to_datetime(close_series.index)
+    weekly_close = close_series.sort_index().resample("W-FRI").last().dropna()
+    if weekly_close.empty:
+        return empty
+
+    w_ma10 = weekly_close.rolling(window=10, min_periods=10).mean()
+    w_ma20 = weekly_close.rolling(window=20, min_periods=20).mean()
+
+    last_c = _clean_float(weekly_close.iloc[-1], 4)
+    last_m10 = _clean_float(w_ma10.iloc[-1], 4)
+    last_m20 = _clean_float(w_ma20.iloc[-1], 4)
+
+    slope_pct: float | None = None
+    weekly_uptrend: bool | None = None
+    if len(weekly_close) >= 23:
+        prev3_m20 = _clean_float(w_ma20.iloc[-4], 4)
+        if (
+            last_c is not None
+            and last_m10 is not None
+            and last_m20 is not None
+            and prev3_m20 is not None
+            and prev3_m20 > 0.0
+        ):
+            raw_slope = (last_m20 / prev3_m20 - 1.0) * 100.0
+            if math.isfinite(raw_slope):
+                slope_pct = round(raw_slope, 2)
+                weekly_uptrend = bool(
+                    last_c >= last_m20
+                    and last_m20 >= prev3_m20
+                    and last_m10 >= last_m20 * 0.99
+                )
+
+    return {
+        "weekly_close": last_c,
+        "weekly_ma10": last_m10,
+        "weekly_ma20": last_m20,
+        "weekly_ma20_slope_pct": slope_pct,
+        "weekly_uptrend": weekly_uptrend,
+    }
+
+
 def _clean_float(val: Any, ndigits: int = 4) -> float | None:
     if val is None:
         return None

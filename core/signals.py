@@ -33,6 +33,7 @@ FLAG_MARKET_WEAK = "MARKET_WEAK"
 FLAG_DATA_STALE = "DATA_STALE"
 FLAG_FETCH_FAILED = "FETCH_FAILED"
 FLAG_OVERBOUGHT_RUN = "OVERBOUGHT_RUN"
+FLAG_WEEKLY_UPTREND = "WEEKLY_UPTREND"
 
 REGIME_NORMAL = "NORMAL"
 REGIME_CAUTION = "CAUTION"
@@ -843,6 +844,7 @@ def evaluate_stock_signals(
     expected_session: date | None = None,
     history_window: int = 15,
     full_history: bool = True,
+    weekly_uptrend: bool | None = None,
 ) -> SignalEvaluation:
     """Sequentially evaluate trading days without lookahead, producing de-noised markers and backtest."""
     if ind_df is None or ind_df.empty:
@@ -957,6 +959,9 @@ def evaluate_stock_signals(
     if last_is_overbought and current_state != STATE_TAKE_PROFIT:
         flags.append(FLAG_OVERBOUGHT_RUN)
 
+    if weekly_uptrend is True and current_state != STATE_RISK_EXIT:
+        flags.append(FLAG_WEEKLY_UPTREND)
+
     if earnings_date:
         try:
             td_to_earnings = trading_days_between(
@@ -992,3 +997,75 @@ def evaluate_stock_signals(
         chart_markers=chart_markers,
         backtest=backtest,
     )
+
+
+def compute_sector_summary(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Aggregate per-sector relative strength (RS20/RS60), weekly resonance, and state counts."""
+    buckets: dict[str, list[dict[str, Any]]] = {}
+    for item in items:
+        sec = str(item.get("sector") or "未分类")
+        buckets.setdefault(sec, []).append(item)
+
+    summaries: list[dict[str, Any]] = []
+    for sector, sec_items in buckets.items():
+        rs20_vals: list[float] = []
+        rs60_vals: list[float] = []
+        valid_count = 0
+        weekly_up_count = 0
+        buy_count = 0
+        exit_count = 0
+
+        for it in sec_items:
+            flags = set(it.get("flags") or [])
+            if FLAG_FETCH_FAILED in flags:
+                continue
+            valid_count += 1
+            metrics = it.get("metrics") or {}
+            rs20 = _to_finite(metrics.get("rs_20_pct"))
+            rs60 = _to_finite(metrics.get("rs_60_pct"))
+            if rs20 is not None:
+                rs20_vals.append(rs20)
+            if rs60 is not None:
+                rs60_vals.append(rs60)
+            if FLAG_WEEKLY_UPTREND in flags:
+                weekly_up_count += 1
+            st = it.get("state")
+            if st in (STATE_LEFT_BUY, STATE_RIGHT_BUY):
+                buy_count += 1
+            elif st == STATE_RISK_EXIT:
+                exit_count += 1
+
+        avg_rs20 = round(sum(rs20_vals) / len(rs20_vals), 2) + 0.0 if rs20_vals else None
+        avg_rs60 = round(sum(rs60_vals) / len(rs60_vals), 2) + 0.0 if rs60_vals else None
+        if avg_rs20 is None:
+            tier = "UNKNOWN"
+        elif avg_rs20 >= 2.0:
+            tier = "STRONG"
+        elif avg_rs20 <= -2.0:
+            tier = "WEAK"
+        else:
+            tier = "NEUTRAL"
+
+        summaries.append(
+            {
+                "sector": sector,
+                "count": len(sec_items),
+                "valid_count": valid_count,
+                "avg_rs_20_pct": avg_rs20,
+                "avg_rs_60_pct": avg_rs60,
+                "weekly_uptrend_count": weekly_up_count,
+                "actionable_buy_count": buy_count,
+                "risk_exit_count": exit_count,
+                "strength_tier": tier,
+            }
+        )
+
+    summaries.sort(
+        key=lambda row: (
+            row["avg_rs_20_pct"] is None,
+            -(row["avg_rs_20_pct"] if row["avg_rs_20_pct"] is not None else -1e9),
+            -(row["avg_rs_60_pct"] if row["avg_rs_60_pct"] is not None else -1e9),
+            row["sector"],
+        )
+    )
+    return summaries

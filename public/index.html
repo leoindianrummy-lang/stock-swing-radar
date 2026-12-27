@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache" />
   <title>Stock Swing Radar · 美港股板块龙头波段雷达</title>
-  <link rel="stylesheet" href="./assets/styles.css" />
+  <link rel="stylesheet" href="./assets/styles.css?v=1.2.0" />
   <script
-    src="./assets/lightweight-charts.standalone.production.js"
+    src="./assets/lightweight-charts.standalone.production.js?v=4.2.1"
     onerror="this.onerror=null;this.src='https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js';"
   ></script>
 </head>
@@ -74,6 +75,7 @@
         </select>
         <select id="sort-select" class="control-select" aria-label="排序方式">
           <option value="priority">按信号优先级</option>
+          <option value="rs20">按20日相对强度 (RS20)</option>
           <option value="dd60">按60日回撤最深</option>
           <option value="rsi">按 RSI(14) 最低</option>
           <option value="change">按当日涨跌幅</option>
@@ -99,7 +101,7 @@
 
     <footer class="footer">
       <span>数据来源：Yahoo Finance 前复权日线（价格展示与港股每手门槛采用原始未复权收盘价）</span>
-      <span>仅供个人技术面辅助复盘，不构成任何投资建议</span>
+      <span><span id="app-version">v1.2.0</span> · 仅供个人技术面辅助复盘，不构成任何投资建议</span>
     </footer>
   </div>
 
@@ -249,7 +251,7 @@
           <p>走势平稳或暂未进入回调/破位区间，耐心等待即可；若带有 <code>高位强势·盯止盈线</code> 标签，说明处于主升浪运行中，持仓可上移止盈保护线。</p>
         </div>
         <div class="guide-note">
-          <strong>风险标签提醒：</strong>当出现 <code>大盘偏弱</code>（基准指数低于 MA60）或 <code>财报临近</code>（5 个交易日内发财报）时，建议降低单笔仓位或等待事件落地后再确认右侧信号。
+          <strong>共振与风险标签：</strong><code>周线多头</code>（绿色）表示周线收盘站上 20 周均线且周线趋势向上，与日线买点形成日/周共振更有参考价值；板块栏按近 <strong>20 日相对大盘强弱 (RS20)</strong> 自动从强到弱排序，方便优先筛选主线强势板块回调。当出现 <code>大盘偏弱</code>（基准指数低于 MA60）或 <code>财报临近</code>（5 个交易日内发财报）时，建议降低单笔仓位或等待事件落地后再确认右侧信号。
         </div>
       </div>
     </div>
@@ -278,6 +280,6 @@
     </div>
   </div>
 
-  <script src="./assets/app.js"></script>
+  <script src="./assets/app.js?v=1.2.0"></script>
 </body>
 </html>
