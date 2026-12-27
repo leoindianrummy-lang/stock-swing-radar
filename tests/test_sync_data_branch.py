@@ -129,16 +129,33 @@ def test_orphan_data_branch_bootstrap_update_state_only_and_deploy_gate(tmp_path
     # 5) Cross-clone non-fast-forward orphan update: work2 force-pushes new orphan commit, then work
     #    (which already holds older refs/remotes/origin/data) MUST force-fetch cleanly with '+' refspec!
     (work2 / "public/data/hk.json").write_text('{"as_of": "2026-12-25"}\n', encoding="utf-8")
+    (work2 / "public/data/charts/hk/0700.HK.json").write_text(
+        '[{"time":"2026-12-25","close":101}]\n', encoding="utf-8"
+    )
     r4 = publish_to_data_branch(work2, market="hk", run_id="1004")
     assert r4["published"] is True
     assert r4["public_data_changed"] is True
     assert _git(["rev-list", "--count", "refs/heads/data"], cwd=bare) == "1"
 
-    dep_1004, _ = should_deploy_pages(
-        work, event_name="workflow_run", run_id="1004", restore_public_data=True
+    # 5b) 3-way divergence regression: HEAD (main) has vA, data branch has vB, and fresh scan in
+    #     working tree writes vC for the same chart file. `git rm --cached -f` MUST succeed without
+    #     touching working tree files!
+    (work / "public/data/hk.json").write_text('{"as_of": "2026-12-26"}\n', encoding="utf-8")
+    (work / "public/data/charts/hk/0700.HK.json").write_text(
+        '[{"time":"2026-12-26","close":102}]\n', encoding="utf-8"
     )
-    assert dep_1004 is True
-    assert json.loads((work / "public/data/hk.json").read_text(encoding="utf-8"))["as_of"] == "2026-12-25"
+    r5 = publish_to_data_branch(work, market="hk", run_id="1005")
+    assert r5["published"] is True
+    assert r5["public_data_changed"] is True
+    assert (work / "public/data/charts/hk/0700.HK.json").is_file()
+    assert json.loads((work / "public/data/charts/hk/0700.HK.json").read_text(encoding="utf-8"))[0]["close"] == 102
+
+    dep_1005, _ = should_deploy_pages(
+        work, event_name="workflow_run", run_id="1005", restore_public_data=True
+    )
+    assert dep_1005 is True
+    assert json.loads((work / "public/data/hk.json").read_text(encoding="utf-8"))["as_of"] == "2026-12-26"
+    assert json.loads((work / "public/data/charts/hk/0700.HK.json").read_text(encoding="utf-8"))[0]["close"] == 102
 
     # 6) Real git/remote failure MUST raise RuntimeError (never silently misclassified as missing branch).
     with pytest.raises(RuntimeError, match="git ls-remote failed"):

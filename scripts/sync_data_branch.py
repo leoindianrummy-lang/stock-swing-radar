@@ -34,7 +34,7 @@ def _run_git(
     run_env = os.environ.copy()
     if env:
         run_env.update(env)
-    return subprocess.run(
+    res = subprocess.run(
         ["git", *args],
         cwd=str(cwd),
         env=run_env,
@@ -42,8 +42,14 @@ def _run_git(
         encoding="utf-8",
         errors="replace",
         capture_output=True,
-        check=check,
+        check=False,
     )
+    if check and res.returncode != 0:
+        detail = res.stderr.strip() or res.stdout.strip()
+        raise RuntimeError(
+            f"git {' '.join(args)} failed (exit {res.returncode}): {detail}"
+        )
+    return res
 
 
 def _fetch_remote_branch(repo_root: Path, remote: str, branch: str) -> str | None:
@@ -239,8 +245,11 @@ def publish_to_data_branch(
         charts_dir = repo_root / "public" / "data" / "charts" / market_slug
         allowed_charts = _expected_chart_names(repo_root, market_slug)
         if charts_dir.is_dir():
+            # -f is mandatory with --cached on a temporary index: when HEAD (main),
+            # old_tree (data branch), and working tree (fresh scan) all differ for a
+            # chart file, plain `git rm --cached` refuses with exit 1.
             _run_git(
-                ["rm", "--cached", "-r", "--ignore-unmatch", "--", chart_prefix],
+                ["rm", "--cached", "-f", "-r", "--ignore-unmatch", "--", chart_prefix],
                 cwd=repo_root,
                 env=idx_env,
                 check=True,
