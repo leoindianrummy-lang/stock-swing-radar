@@ -7,7 +7,7 @@ on:
       - "public/**"
       - ".github/workflows/deploy-pages.yml"
   workflow_run:
-    workflows: ["Scan US Market", "Scan HK Market", "Scan CN Market"]
+    workflows: ["Scan US Market", "Scan HK Market", "Scan CN Market", "Scan All Markets"]
     types: [completed]
   workflow_dispatch:
 
@@ -16,16 +16,13 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
   build:
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure' }}
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'timed_out' }}
     runs-on: ubuntu-latest
     outputs:
       should_deploy: ${{ steps.changes.outputs.should_deploy }}
+      public_data_tree: ${{ steps.changes.outputs.public_data_tree }}
     steps:
       - name: Checkout code branch
         uses: actions/checkout@v4
@@ -64,11 +61,34 @@ jobs:
   deploy:
     needs: build
     if: ${{ needs.build.outputs.should_deploy == 'true' }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
+      - name: Verify artifact is not superseded by a newer public/data tree
+        id: freshness
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_DATA_TREE: ${{ needs.build.outputs.public_data_tree }}
+        run: |
+          if [ -z "${BUILD_DATA_TREE}" ]; then
+            echo "fresh=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          LATEST_MSG="$(gh api "repos/${GITHUB_REPOSITORY}/commits/data" --jq '.commit.message' 2>/dev/null || true)"
+          LATEST_TREE="$(printf '%s\n' "${LATEST_MSG}" | awk -F': ' '/^public-data-tree:/ {print $2; exit}' | tr -d '\r')"
+          if [ -n "${LATEST_TREE}" ] && [ "${LATEST_TREE}" != "${BUILD_DATA_TREE}" ]; then
+            echo "::notice::Pages artifact built from superseded public/data tree ${BUILD_DATA_TREE} (latest is ${LATEST_TREE}); skipping stale deploy to prevent rollback."
+            echo "fresh=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "fresh=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Deploy to GitHub Pages
         id: deployment
+        if: ${{ steps.freshness.outputs.fresh == 'true' }}
         uses: actions/deploy-pages@v4

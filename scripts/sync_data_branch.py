@@ -10,11 +10,13 @@ import argparse
 import json
 import os
 from pathlib import Path
+import random
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from typing import Sequence
 
 SUPPORTED_MARKETS = ("us", "hk", "cn")
@@ -241,6 +243,19 @@ def _expected_chart_names(repo_root: Path, market: str) -> set[str] | None:
         return None
 
 
+def _is_retryable_push_conflict(stderr: str, stdout: str) -> bool:
+    combined = f"{stderr}\n{stdout}".lower()
+    tokens = (
+        "stale info",
+        "non-fast-forward",
+        "fetch first",
+        "cannot lock ref",
+        "reference already exists",
+        "[rejected]",
+    )
+    return any(tok in combined for tok in tokens)
+
+
 def publish_to_data_branch(
     repo_root: Path,
     *,
@@ -249,119 +264,132 @@ def publish_to_data_branch(
     branch: str = "data",
     run_id: str | None = None,
     push: bool = True,
+    max_push_retries: int = 5,
+    retry_backoff_base: float = 1.0,
 ) -> dict[str, object]:
-    """Assemble an orphan single-commit tree for `data` and push if changed."""
+    """Assemble an orphan single-commit tree for `data` and push atomically with CAS retry."""
     market_slug = market.strip().lower()
     if market_slug not in SUPPORTED_MARKETS:
         raise ValueError(f"Unsupported market: {market}")
 
-    old_commit = _fetch_remote_branch(repo_root, remote, branch)
-    old_tree = _get_tree_sha(repo_root, f"{old_commit}^{{tree}}") if old_commit else None
-    old_public_data_tree = (
-        _get_tree_sha(repo_root, f"{old_commit}:public/data") if old_commit else None
-    )
-    old_trailers: dict[str, str] = {}
-    if old_commit:
-        old_msg = _run_git(["show", "-s", "--format=%B", old_commit], cwd=repo_root, check=True).stdout
-        old_trailers = parse_commit_trailers(old_msg)
-
-    with tempfile.TemporaryDirectory(prefix="ssr-data-index-") as tmp_dir:
-        tmp_index = Path(tmp_dir) / "index"
-        idx_env = {"GIT_INDEX_FILE": str(tmp_index)}
-
-        if old_tree:
-            _run_git(["read-tree", old_tree], cwd=repo_root, env=idx_env, check=True)
-        else:
-            # First-ever bootstrap: seed both markets from current working tree.
-            _stage_tree_files(repo_root, idx_env, repo_root / "public" / "data", "public/data")
-            _stage_tree_files(repo_root, idx_env, repo_root / "state", "state")
-
-        snap_file = repo_root / "public" / "data" / f"{market_slug}.json"
-        if snap_file.is_file():
-            _stage_file_into_index(repo_root, idx_env, snap_file, f"public/data/{market_slug}.json")
-
-        # Clear stale chart entries only when the local market charts directory is present.
-        chart_prefix = f"public/data/charts/{market_slug}"
-        charts_dir = repo_root / "public" / "data" / "charts" / market_slug
-        allowed_charts = _expected_chart_names(repo_root, market_slug)
-        if charts_dir.is_dir():
-            # -f is mandatory with --cached on a temporary index: when HEAD (main),
-            # old_tree (data branch), and working tree (fresh scan) all differ for a
-            # chart file, plain `git rm --cached` refuses with exit 1.
-            _run_git(
-                ["rm", "--cached", "-f", "-r", "--ignore-unmatch", "--", chart_prefix],
-                cwd=repo_root,
-                env=idx_env,
-                check=True,
-            )
-            for chart_file in sorted(charts_dir.glob("*.json")):
-                if allowed_charts is not None and chart_file.name not in allowed_charts:
-                    continue
-                _stage_file_into_index(
-                    repo_root,
-                    idx_env,
-                    chart_file,
-                    f"{chart_prefix}/{chart_file.name}",
-                )
-
-        state_file = repo_root / "state" / f"{market_slug}_notify_state.json"
-        if state_file.is_file():
-            _stage_file_into_index(
-                repo_root,
-                idx_env,
-                state_file,
-                f"state/{market_slug}_notify_state.json",
-            )
-
-        new_tree = _run_git(["write-tree"], cwd=repo_root, env=idx_env, check=True).stdout.strip()
-        new_public_data_tree = _get_tree_sha(repo_root, f"{new_tree}:public/data")
-
-    if old_tree and new_tree == old_tree:
-        print(f"No data or state changes for {market_slug}; skipping push to {remote}/{branch}.")
-        return {
-            "published": False,
-            "public_data_changed": False,
-            "commit": old_commit,
-        }
-
-    public_data_changed = (
-        old_public_data_tree is None or new_public_data_tree != old_public_data_tree
-    )
-    cleaned_run_id = str(run_id).strip() if run_id and str(run_id).strip() else ""
-    last_public_data_run_id = (
-        cleaned_run_id
-        if public_data_changed
-        else old_trailers.get("last-public-data-run-id", "")
-    )
-    msg_lines = [
-        f"chore({market_slug}): update swing scan snapshot",
-        "",
-        f"market: {market_slug}",
-        f"public-data-changed: {'true' if public_data_changed else 'false'}",
-    ]
-    if cleaned_run_id:
-        msg_lines.append(f"workflow-run-id: {cleaned_run_id}")
-    if last_public_data_run_id:
-        msg_lines.append(f"last-public-data-run-id: {last_public_data_run_id}")
-    if new_public_data_tree:
-        msg_lines.append(f"public-data-tree: {new_public_data_tree}")
-    commit_msg = "\n".join(msg_lines) + "\n"
-
+    attempts = max(1, int(max_push_retries)) if push else 1
     bot_env = {
         "GIT_AUTHOR_NAME": os.environ.get("GIT_AUTHOR_NAME", DEFAULT_BOT_NAME),
         "GIT_AUTHOR_EMAIL": os.environ.get("GIT_AUTHOR_EMAIL", DEFAULT_BOT_EMAIL),
         "GIT_COMMITTER_NAME": os.environ.get("GIT_COMMITTER_NAME", DEFAULT_BOT_NAME),
         "GIT_COMMITTER_EMAIL": os.environ.get("GIT_COMMITTER_EMAIL", DEFAULT_BOT_EMAIL),
     }
-    # Orphan commit (no -p parent) keeps the data branch at strictly 1 commit forever.
-    new_commit = _run_git(
-        ["commit-tree", new_tree, "-m", commit_msg],
-        cwd=repo_root,
-        env=bot_env,
-        check=True,
-    ).stdout.strip()
 
-    if push:
+    for attempt in range(1, attempts + 1):
+        old_commit = _fetch_remote_branch(repo_root, remote, branch)
+        old_tree = _get_tree_sha(repo_root, f"{old_commit}^{{tree}}") if old_commit else None
+        old_public_data_tree = (
+            _get_tree_sha(repo_root, f"{old_commit}:public/data") if old_commit else None
+        )
+        old_trailers: dict[str, str] = {}
+        if old_commit:
+            old_msg = _run_git(["show", "-s", "--format=%B", old_commit], cwd=repo_root, check=True).stdout
+            old_trailers = parse_commit_trailers(old_msg)
+
+        with tempfile.TemporaryDirectory(prefix="ssr-data-index-") as tmp_dir:
+            tmp_index = Path(tmp_dir) / "index"
+            idx_env = {"GIT_INDEX_FILE": str(tmp_index)}
+
+            if old_tree:
+                _run_git(["read-tree", old_tree], cwd=repo_root, env=idx_env, check=True)
+            else:
+                # First-ever bootstrap: seed all markets from current working tree.
+                _stage_tree_files(repo_root, idx_env, repo_root / "public" / "data", "public/data")
+                _stage_tree_files(repo_root, idx_env, repo_root / "state", "state")
+
+            snap_file = repo_root / "public" / "data" / f"{market_slug}.json"
+            if snap_file.is_file():
+                _stage_file_into_index(repo_root, idx_env, snap_file, f"public/data/{market_slug}.json")
+
+            # Clear stale chart entries only when the local market charts directory is present.
+            chart_prefix = f"public/data/charts/{market_slug}"
+            charts_dir = repo_root / "public" / "data" / "charts" / market_slug
+            allowed_charts = _expected_chart_names(repo_root, market_slug)
+            if charts_dir.is_dir():
+                # -f is mandatory with --cached on a temporary index: when HEAD (main),
+                # old_tree (data branch), and working tree (fresh scan) all differ for a
+                # chart file, plain `git rm --cached` refuses with exit 1.
+                _run_git(
+                    ["rm", "--cached", "-f", "-r", "--ignore-unmatch", "--", chart_prefix],
+                    cwd=repo_root,
+                    env=idx_env,
+                    check=True,
+                )
+                for chart_file in sorted(charts_dir.glob("*.json")):
+                    if allowed_charts is not None and chart_file.name not in allowed_charts:
+                        continue
+                    _stage_file_into_index(
+                        repo_root,
+                        idx_env,
+                        chart_file,
+                        f"{chart_prefix}/{chart_file.name}",
+                    )
+
+            state_file = repo_root / "state" / f"{market_slug}_notify_state.json"
+            if state_file.is_file():
+                _stage_file_into_index(
+                    repo_root,
+                    idx_env,
+                    state_file,
+                    f"state/{market_slug}_notify_state.json",
+                )
+
+            new_tree = _run_git(["write-tree"], cwd=repo_root, env=idx_env, check=True).stdout.strip()
+            new_public_data_tree = _get_tree_sha(repo_root, f"{new_tree}:public/data")
+
+        if old_tree and new_tree == old_tree:
+            print(f"No data or state changes for {market_slug}; skipping push to {remote}/{branch}.")
+            return {
+                "published": False,
+                "public_data_changed": False,
+                "commit": old_commit,
+                "attempts": attempt,
+            }
+
+        public_data_changed = (
+            old_public_data_tree is None or new_public_data_tree != old_public_data_tree
+        )
+        cleaned_run_id = str(run_id).strip() if run_id and str(run_id).strip() else ""
+        last_public_data_run_id = (
+            cleaned_run_id
+            if public_data_changed
+            else old_trailers.get("last-public-data-run-id", "")
+        )
+        msg_lines = [
+            f"chore({market_slug}): update swing scan snapshot",
+            "",
+            f"market: {market_slug}",
+            f"public-data-changed: {'true' if public_data_changed else 'false'}",
+        ]
+        if cleaned_run_id:
+            msg_lines.append(f"workflow-run-id: {cleaned_run_id}")
+        if last_public_data_run_id:
+            msg_lines.append(f"last-public-data-run-id: {last_public_data_run_id}")
+        if new_public_data_tree:
+            msg_lines.append(f"public-data-tree: {new_public_data_tree}")
+        commit_msg = "\n".join(msg_lines) + "\n"
+
+        # Orphan commit (no -p parent) keeps the data branch at strictly 1 commit forever.
+        new_commit = _run_git(
+            ["commit-tree", new_tree, "-m", commit_msg],
+            cwd=repo_root,
+            env=bot_env,
+            check=True,
+        ).stdout.strip()
+
+        if not push:
+            return {
+                "published": True,
+                "public_data_changed": public_data_changed,
+                "commit": new_commit,
+                "attempts": attempt,
+            }
+
         refspec = f"{new_commit}:refs/heads/{branch}"
         if old_commit:
             push_args = [
@@ -372,17 +400,35 @@ def publish_to_data_branch(
             ]
         else:
             push_args = ["push", remote, refspec]
-        _run_git(push_args, cwd=repo_root, check=True)
-        print(
-            f"Published orphan commit {new_commit[:8]} to {remote}/{branch} "
-            f"(public_data_changed={public_data_changed})."
-        )
+        push_res = _run_git(push_args, cwd=repo_root, check=False)
+        if push_res.returncode == 0:
+            print(
+                f"Published orphan commit {new_commit[:8]} to {remote}/{branch} "
+                f"(public_data_changed={public_data_changed}, attempt={attempt})."
+            )
+            return {
+                "published": True,
+                "public_data_changed": public_data_changed,
+                "commit": new_commit,
+                "attempts": attempt,
+            }
 
-    return {
-        "published": True,
-        "public_data_changed": public_data_changed,
-        "commit": new_commit,
-    }
+        if attempt < attempts and _is_retryable_push_conflict(push_res.stderr, push_res.stdout):
+            print(
+                f"Concurrent push conflict on {remote}/{branch} for {market_slug} "
+                f"(attempt {attempt}/{attempts}); re-fetching and retrying...",
+                file=sys.stderr,
+            )
+            if retry_backoff_base > 0:
+                time.sleep(retry_backoff_base * attempt + random.uniform(0.0, 0.4))
+            continue
+
+        raise subprocess.CalledProcessError(
+            push_res.returncode,
+            ["git", *push_args],
+            output=push_res.stdout,
+            stderr=push_res.stderr,
+        )
 
 
 def parse_commit_trailers(message: str) -> dict[str, str]:
@@ -403,7 +449,7 @@ def parse_commit_trailers(message: str) -> dict[str, str]:
     return trailers
 
 
-def should_deploy_pages(
+def _resolve_deploy_decision(
     repo_root: Path,
     *,
     event_name: str,
@@ -411,9 +457,14 @@ def should_deploy_pages(
     remote: str = "origin",
     branch: str = "data",
     restore_public_data: bool = False,
-) -> tuple[bool, str]:
-    """Determine whether deploy-pages workflow should proceed, optionally restoring public/data atomically."""
+) -> tuple[bool, str, str]:
+    """Resolve (should_deploy, reason, public_data_tree_sha) against one atomic fetch of `data`."""
     commit_sha = _fetch_remote_branch(repo_root, remote, branch)
+    public_data_tree = (
+        _get_tree_sha(repo_root, f"{commit_sha}:public/data") or ""
+        if commit_sha
+        else ""
+    )
     if event_name != "workflow_run":
         if restore_public_data and commit_sha:
             restore_from_data_branch(
@@ -423,10 +474,10 @@ def should_deploy_pages(
                 include_state=False,
                 commit_sha=commit_sha,
             )
-        return True, f"event '{event_name}' always deploys"
+        return True, f"event '{event_name}' always deploys", public_data_tree
 
     if not commit_sha:
-        return False, f"remote branch {remote}/{branch} does not exist"
+        return False, f"remote branch {remote}/{branch} does not exist", ""
 
     body = _run_git(["show", "-s", "--format=%B", commit_sha], cwd=repo_root, check=True).stdout
     trailers = parse_commit_trailers(body)
@@ -439,6 +490,7 @@ def should_deploy_pages(
             return (
                 False,
                 f"last public/data update on {branch} belongs to run {last_data_run_id or 'unknown'}, not {target_id}",
+                public_data_tree,
             )
         if restore_public_data:
             restore_from_data_branch(
@@ -448,10 +500,18 @@ def should_deploy_pages(
                 include_state=False,
                 commit_sha=commit_sha,
             )
-        return True, f"detected public/data update on {branch} ({commit_sha[:8]}) for run {target_id}"
+        return (
+            True,
+            f"detected public/data update on {branch} ({commit_sha[:8]}) for run {target_id}",
+            public_data_tree,
+        )
 
     if not data_changed:
-        return False, f"latest {branch} commit marked public-data-changed=false (state-only update)"
+        return (
+            False,
+            f"latest {branch} commit marked public-data-changed=false (state-only update)",
+            public_data_tree,
+        )
 
     if restore_public_data:
         restore_from_data_branch(
@@ -461,7 +521,28 @@ def should_deploy_pages(
             include_state=False,
             commit_sha=commit_sha,
         )
-    return True, f"detected public/data update on {branch} ({commit_sha[:8]})"
+    return True, f"detected public/data update on {branch} ({commit_sha[:8]})", public_data_tree
+
+
+def should_deploy_pages(
+    repo_root: Path,
+    *,
+    event_name: str,
+    run_id: str | None = None,
+    remote: str = "origin",
+    branch: str = "data",
+    restore_public_data: bool = False,
+) -> tuple[bool, str]:
+    """Determine whether deploy-pages workflow should proceed, optionally restoring public/data atomically."""
+    deploy, reason, _ = _resolve_deploy_decision(
+        repo_root,
+        event_name=event_name,
+        run_id=run_id,
+        remote=remote,
+        branch=branch,
+        restore_public_data=restore_public_data,
+    )
+    return deploy, reason
 
 
 def _write_github_output(pairs: dict[str, str]) -> None:
@@ -575,7 +656,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     if args.cmd == "check-deploy":
-        deploy, reason = should_deploy_pages(
+        deploy, reason, public_data_tree = _resolve_deploy_decision(
             root,
             event_name=args.event_name,
             run_id=args.run_id or None,
@@ -583,8 +664,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             branch=args.branch,
             restore_public_data=args.restore_public_data,
         )
-        print(f"check-deploy: should_deploy={deploy} ({reason})")
-        _write_github_output({"should_deploy": "true" if deploy else "false"})
+        print(f"check-deploy: should_deploy={deploy} tree={public_data_tree[:8] if public_data_tree else '-'} ({reason})")
+        _write_github_output(
+            {
+                "should_deploy": "true" if deploy else "false",
+                "public_data_tree": public_data_tree,
+            }
+        )
         return 0
 
     if args.cmd == "stamp-assets":

@@ -17,6 +17,7 @@ stock-swing-radar/
 │   ├── scan-us.yml             # 美股收盘扫描（自动适配冬夏令时）
 │   ├── scan-hk.yml             # 港股收盘扫描（北京时间 16:30）
 │   ├── scan-cn.yml             # A股收盘扫描（北京时间 15:30）
+│   ├── scan-all.yml            # 手动一键顺序刷新美/港/A三市场（无需逐个点击）
 │   ├── weekly-digest.yml       # 每周六 09:30 美/港/A股板块轮动与下周财报预警周报
 │   └── deploy-pages.yml        # build → deploy 两段式发布 public/ 到 GitHub Pages
 ├── core/                       # 市场无关核心引擎（零 US/HK/CN 硬编码）
@@ -74,7 +75,7 @@ stock-swing-radar/
    - `DASHBOARD_URL`：填入你的 GitHub Pages 网址（如 `https://你的用户名.github.io/stock-swing-radar/`），推送消息里会自动附带一键直达 K 线看板的链接。
    - `NOTIFY_ON_EMPTY`：默认不配置（无新增信号时不打扰）；设为 `true` 则每天收盘都发一条静默汇报。
 
-> 提示：配置完后，可在 GitHub 仓库 **Actions** 页面点击 `Scan US Market` 或 `Scan HK Market` → **Run workflow** 手动试跑一次（可勾选 `force` 跳过收盘时间检查）。
+> 提示：配置完后，可在 GitHub 仓库 **Actions** 页面直接点击 **`Scan All Markets`** → **Run workflow** 一键顺序刷新美/港/A 三个市场（或分别点击 `Scan US Market` / `Scan HK Market` / `Scan CN Market` 并发单独刷新；请尽量避开每日定时收盘跑批窗口同时触发强制全量刷新）。
 
 ---
 

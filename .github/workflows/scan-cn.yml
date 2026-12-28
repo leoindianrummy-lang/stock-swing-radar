@@ -21,7 +21,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: swing-radar-data
+  group: swing-radar-scan-cn
   cancel-in-progress: false
 
 jobs:

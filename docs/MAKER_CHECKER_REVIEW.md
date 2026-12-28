@@ -74,12 +74,12 @@
 - [ ] **冷却状态真实性**：未配置外部推送通道时**不得**写入 `last_notified_*` 消耗 3 日冷却；仅真实投递成功后才更新冷却时间。
 - [ ] **通道健壮性与限长**：企业微信/Server酱/Bark 严格校验 HTTP 状态与 JSON 业务码（HTTP 200 非 JSON 判失败）；遵守各渠道单条载荷上限（如企业微信 Markdown `<= 4096` UTF-8 字节安全分片/截断）。
 - [ ] **推送失败可观测且不丢数据**：全部通道推送失败时，不丢失已落盘快照，保留重试状态，并通过明确非零退出码让 CI 告警，不得静默返回 `0`。
-- [ ] **GitHub Actions 安全与幂等**（`scan-us.yml` / `scan-hk.yml` / `deploy-pages.yml`）：
+- [ ] **GitHub Actions 安全与幂等**（`scan-us.yml` / `scan-hk.yml` / `scan-cn.yml` / `scan-all.yml` / `deploy-pages.yml`）：
   - `workflow_dispatch` 开启 `dry_run: true` 时**严禁**执行 `git commit / push`；
   - `inputs.*` 经 `env:` 注入，无 `${{ inputs.* }}` 直接拼接进 Shell 命令的风险；
-  - `actions/checkout` 配置 `fetch-depth: 0` 避免 `git pull --rebase` 失败；
+  - 单提交孤立 `data` 分支配合 `actions/checkout` `fetch-depth: 1` 与显式 `fetch --depth=1` + `--force-with-lease` CAS 重试安全并发更新，且三市场各自独立 `concurrency.group` 互不取消；
   - 美股冬夏令时双 cron 具备同交易日幂等跳过逻辑，不重复拉取、不重复提交；
-  - 数据无变更时不触发无谓的 GitHub Pages 空部署。
+  - 数据无变更时不触发无谓的 GitHub Pages 空部署，且 `deploy` 阶段具备 `public-data-tree` 新鲜度校验防止乱序构建回滚线上快照。
 
 ### 维度 E：静态看板 DOM、JS 交互、CSS 布局与离线资源（Frontend & Assets）
 - [ ] **DOM 与选择器一致**：`public/assets/app.js` 引用的全部元素 ID、选择器与 `public/index.html` 严格匹配；无未定义或废弃的死 CSS 类名。

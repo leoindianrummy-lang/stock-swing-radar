@@ -23,12 +23,13 @@ permissions:
   contents: write
 
 concurrency:
-  group: swing-radar-data
+  group: swing-radar-scan-us
   cancel-in-progress: false
 
 jobs:
   scan-us:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout code branch
         uses: actions/checkout@v4

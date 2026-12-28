@@ -256,3 +256,266 @@ def test_restore_from_data_branch_preserves_new_market_baseline_until_published(
     (work / "public/data/cn.json").unlink()
     assert restore_from_data_branch(work, remote="origin", branch="data", include_state=True) is True
     assert json.loads((work / "public/data/cn.json").read_text(encoding="utf-8"))["as_of"] == "2026-12-26"
+
+
+def test_publish_to_data_branch_retries_on_concurrent_cas_conflict_without_losing_other_market(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import scripts.sync_data_branch as sdb
+
+    bare = tmp_path / "origin.git"
+    work_us = tmp_path / "work_us"
+    work_hk = tmp_path / "work_hk"
+    _git(["init", "--bare", str(bare)], cwd=tmp_path)
+    _git(["clone", str(bare), str(work_us)], cwd=tmp_path)
+    _git(["config", "user.name", "Tester"], cwd=work_us)
+    _git(["config", "user.email", "tester@example.com"], cwd=work_us)
+
+    # Seed main & initial data branch with both US and HK v1.
+    for sub in ("public/data/charts/us", "public/data/charts/hk", "state"):
+        (work_us / sub).mkdir(parents=True)
+    (work_us / "public/data/us.json").write_text('{"v":1,"m":"us"}', encoding="utf-8")
+    (work_us / "public/data/charts/us/NVDA.json").write_text('[{"t":1}]', encoding="utf-8")
+    (work_us / "public/data/hk.json").write_text('{"v":1,"m":"hk"}', encoding="utf-8")
+    (work_us / "public/data/charts/hk/0700.HK.json").write_text('[{"t":1}]', encoding="utf-8")
+    (work_us / "state/us_notify_state.json").write_text("{}", encoding="utf-8")
+    (work_us / "state/hk_notify_state.json").write_text("{}", encoding="utf-8")
+    _git(["add", "-A"], cwd=work_us)
+    _git(["commit", "-m", "seed"], cwd=work_us)
+    _git(["push", "origin", "HEAD"], cwd=work_us)
+
+    # Bootstrap data branch.
+    pub0 = publish_to_data_branch(work_us, market="us", remote="origin", branch="data", run_id="1")
+    assert pub0["published"] is True
+
+    # Clone a second runner for HK simultaneously.
+    _git(["clone", str(bare), str(work_hk)], cwd=tmp_path)
+    _git(["config", "user.name", "Tester"], cwd=work_hk)
+    _git(["config", "user.email", "tester@example.com"], cwd=work_hk)
+
+    # Both runners prepare fresh scans concurrently.
+    (work_us / "public/data/us.json").write_text('{"v":2,"m":"us"}', encoding="utf-8")
+    (work_hk / "public/data/hk.json").write_text('{"v":2,"m":"hk"}', encoding="utf-8")
+
+    # Intercept HK's FIRST `git push` call to simulate US landing a concurrent push right before HK pushes!
+    real_run_git = sdb._run_git
+    injected = {"done": False}
+
+    def _racy_run_git(args: list[str], **kwargs):  # type: ignore[no-untyped-def]
+        if (
+            not injected["done"]
+            and args
+            and args[0] == "push"
+            and kwargs.get("cwd") == work_hk
+        ):
+            injected["done"] = True
+            # US pushes v2 to origin/data while HK still holds v1 lease!
+            pub_us = publish_to_data_branch(
+                work_us,
+                market="us",
+                remote="origin",
+                branch="data",
+                run_id="200",
+                retry_backoff_base=0.0,
+            )
+            assert pub_us["published"] is True
+        return real_run_git(args, **kwargs)
+
+    monkeypatch.setattr(sdb, "_run_git", _racy_run_git)
+
+    # HK must hit --force-with-lease conflict on attempt 1, re-fetch US v2, merge HK v2, and succeed on attempt 2!
+    pub_hk = publish_to_data_branch(
+        work_hk,
+        market="hk",
+        remote="origin",
+        branch="data",
+        run_id="201",
+        max_push_retries=3,
+        retry_backoff_base=0.0,
+    )
+    assert injected["done"] is True
+    assert pub_hk["published"] is True
+    assert pub_hk["attempts"] == 2
+
+    # Verify final single orphan commit on origin/data contains BOTH US v2 and HK v2,
+    # with valid trailers and check-deploy emitting the exact public_data_tree!
+    verify_clone = tmp_path / "verify"
+    _git(["clone", str(bare), str(verify_clone)], cwd=tmp_path)
+    assert restore_from_data_branch(verify_clone, remote="origin", branch="data", include_state=True) is True
+    assert json.loads((verify_clone / "public/data/us.json").read_text(encoding="utf-8"))["v"] == 2
+    assert json.loads((verify_clone / "public/data/hk.json").read_text(encoding="utf-8"))["v"] == 2
+    log_count = _git(["rev-list", "--count", "origin/data"], cwd=verify_clone)
+    assert log_count == "1"
+    msg = _git(["show", "-s", "--format=%B", "origin/data"], cwd=verify_clone)
+    trailers = sdb.parse_commit_trailers(msg)
+    assert trailers["last-public-data-run-id"] == "201"
+    assert trailers["public-data-changed"] == "true"
+
+    gh_out = tmp_path / "gh_output.txt"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(gh_out))
+    assert (
+        sync_main(
+            [
+                "check-deploy",
+                "--event-name",
+                "workflow_run",
+                "--run-id",
+                "201",
+                "--repo-root",
+                str(verify_clone),
+            ]
+        )
+        == 0
+    )
+    out_text = gh_out.read_text(encoding="utf-8")
+    assert "should_deploy=true" in out_text
+    assert f"public_data_tree={trailers['public-data-tree']}" in out_text
+
+    # Edge case 1: State-only update colliding with concurrent public/data push preserves
+    # public_data_changed=False AND adopts the winning commit's last-public-data-run-id.
+    (work_us / "public/data/us.json").write_text('{"v":3,"m":"us"}', encoding="utf-8")
+    (work_hk / "state/hk_notify_state.json").write_text('{"0700.HK":{"last_seen_date":"2026-12-27"}}', encoding="utf-8")
+    state_race_done = {"done": False}
+
+    def _state_racy_git(args: list[str], **kwargs):  # type: ignore[no-untyped-def]
+        if (
+            not state_race_done["done"]
+            and args
+            and args[0] == "push"
+            and kwargs.get("cwd") == work_hk
+        ):
+            state_race_done["done"] = True
+            publish_to_data_branch(
+                work_us,
+                market="us",
+                remote="origin",
+                branch="data",
+                run_id="300",
+                retry_backoff_base=0.0,
+            )
+        return real_run_git(args, **kwargs)
+
+    monkeypatch.setattr(sdb, "_run_git", _state_racy_git)
+    pub_hk_state = publish_to_data_branch(
+        work_hk,
+        market="hk",
+        remote="origin",
+        branch="data",
+        run_id="301",
+        max_push_retries=3,
+        retry_backoff_base=0.0,
+    )
+    assert pub_hk_state["published"] is True
+    assert pub_hk_state["public_data_changed"] is False
+    assert pub_hk_state["attempts"] == 2
+    _git(["fetch", "--depth=1", "origin", "data"], cwd=verify_clone)
+    trailers_state = sdb.parse_commit_trailers(_git(["show", "-s", "--format=%B", "FETCH_HEAD"], cwd=verify_clone))
+    assert trailers_state["last-public-data-run-id"] == "300"
+    assert trailers_state["public-data-changed"] == "false"
+
+    # Edge case 2: Non-retryable [remote rejected] fails fast on attempt #1 without retrying.
+    (work_hk / "public/data/hk.json").write_text('{"v":4,"m":"hk"}', encoding="utf-8")
+    push_calls = {"n": 0}
+
+    def _remote_rejected_git(args: list[str], **kwargs):  # type: ignore[no-untyped-def]
+        if args and args[0] == "push":
+            push_calls["n"] += 1
+            return subprocess.CompletedProcess(
+                ["git", *args],
+                1,
+                stdout="",
+                stderr=" ! [remote rejected] abc -> data (protected branch hook declined)\nerror: failed to push some refs to 'origin'\n",
+            )
+        return real_run_git(args, **kwargs)
+
+    monkeypatch.setattr(sdb, "_run_git", _remote_rejected_git)
+    with pytest.raises(subprocess.CalledProcessError):
+        publish_to_data_branch(
+            work_hk,
+            market="hk",
+            remote="origin",
+            branch="data",
+            run_id="400",
+            max_push_retries=4,
+            retry_backoff_base=0.0,
+        )
+    assert push_calls["n"] == 1
+
+    # Edge case 3: Exhausting retries on persistent [rejected] raises CalledProcessError after max_push_retries.
+    retry_calls = {"n": 0}
+
+    def _always_conflict_git(args: list[str], **kwargs):  # type: ignore[no-untyped-def]
+        if args and args[0] == "push":
+            retry_calls["n"] += 1
+            return subprocess.CompletedProcess(
+                ["git", *args],
+                1,
+                stdout="",
+                stderr=" ! [rejected] abc -> data (stale info)\n",
+            )
+        return real_run_git(args, **kwargs)
+
+    monkeypatch.setattr(sdb, "_run_git", _always_conflict_git)
+    with pytest.raises(subprocess.CalledProcessError):
+        publish_to_data_branch(
+            work_hk,
+            market="hk",
+            remote="origin",
+            branch="data",
+            run_id="401",
+            max_push_retries=3,
+            retry_backoff_base=0.0,
+        )
+    assert retry_calls["n"] == 3
+
+
+def test_publish_to_data_branch_concurrent_first_bootstrap_race(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import scripts.sync_data_branch as sdb
+
+    bare = tmp_path / "origin_boot.git"
+    w1 = tmp_path / "w1"
+    w2 = tmp_path / "w2"
+    _git(["init", "--bare", str(bare)], cwd=tmp_path)
+    _git(["clone", str(bare), str(w1)], cwd=tmp_path)
+    _git(["config", "user.name", "Tester"], cwd=w1)
+    _git(["config", "user.email", "tester@example.com"], cwd=w1)
+    for sub in ("public/data/charts/us", "public/data/charts/cn", "state"):
+        (w1 / sub).mkdir(parents=True)
+    (w1 / "public/data/us.json").write_text('{"v":1}', encoding="utf-8")
+    (w1 / "public/data/cn.json").write_text('{"v":1}', encoding="utf-8")
+    (w1 / "state/us_notify_state.json").write_text("{}", encoding="utf-8")
+    (w1 / "state/cn_notify_state.json").write_text("{}", encoding="utf-8")
+    _git(["add", "-A"], cwd=w1)
+    _git(["commit", "-m", "seed"], cwd=w1)
+    _git(["push", "origin", "HEAD"], cwd=w1)
+
+    _git(["clone", str(bare), str(w2)], cwd=tmp_path)
+    _git(["config", "user.name", "Tester"], cwd=w2)
+    _git(["config", "user.email", "tester@example.com"], cwd=w2)
+    (w1 / "public/data/us.json").write_text('{"v":2,"m":"us"}', encoding="utf-8")
+    (w2 / "public/data/cn.json").write_text('{"v":2,"m":"cn"}', encoding="utf-8")
+
+    real_run_git = sdb._run_git
+    raced = {"done": False}
+
+    def _boot_race(args: list[str], **kwargs):  # type: ignore[no-untyped-def]
+        if not raced["done"] and args and args[0] == "push" and kwargs.get("cwd") == w2:
+            raced["done"] = True
+            publish_to_data_branch(w1, market="us", remote="origin", branch="data", run_id="10", retry_backoff_base=0.0)
+        return real_run_git(args, **kwargs)
+
+    monkeypatch.setattr(sdb, "_run_git", _boot_race)
+    res2 = publish_to_data_branch(w2, market="cn", remote="origin", branch="data", run_id="11", max_push_retries=3, retry_backoff_base=0.0)
+    assert raced["done"] is True
+    assert res2["published"] is True
+    assert res2["attempts"] == 2
+
+    v = tmp_path / "v"
+    _git(["clone", str(bare), str(v)], cwd=tmp_path)
+    assert restore_from_data_branch(v, remote="origin", branch="data", include_state=True) is True
+    assert json.loads((v / "public/data/us.json").read_text(encoding="utf-8"))["v"] == 2
+    assert json.loads((v / "public/data/cn.json").read_text(encoding="utf-8"))["v"] == 2

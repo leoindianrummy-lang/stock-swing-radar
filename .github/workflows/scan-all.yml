@@ -1,0 +1,112 @@
+name: Scan All Markets
+
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "跳过交易日与收盘缓冲校验（手动一键刷新建议勾选；请避开 15:30/16:30/04:35/05:35 定时跑批窗口）"
+        required: false
+        default: true
+        type: boolean
+      dry_run:
+        description: "演练模式 (跳过外部推送、不改状态文件且不提交仓库)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: swing-radar-scan-all
+  cancel-in-progress: false
+
+jobs:
+  scan-all:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout code branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Scan and publish US, HK, and CN sequentially
+        env:
+          WECHAT_WORK_WEBHOOK_URL: ${{ secrets.WECHAT_WORK_WEBHOOK_URL }}
+          DINGTALK_WEBHOOK_URL: ${{ secrets.DINGTALK_WEBHOOK_URL }}
+          DINGTALK_SECRET: ${{ secrets.DINGTALK_SECRET }}
+          SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+          BARK_URL: ${{ secrets.BARK_URL }}
+          DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
+          NOTIFY_ON_EMPTY: ${{ vars.NOTIFY_ON_EMPTY }}
+          INPUT_FORCE: ${{ inputs.force }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          FAILED_MARKETS=""
+          PUBLISH_FAILED_MARKETS=""
+          NOTIFY_FAILED_MARKETS=""
+          for MARKET in us hk cn; do
+            echo "================ [${MARKET}] Restoring & scanning ================"
+            set +e
+            python -m scripts.sync_data_branch restore --remote origin --branch data
+            RESTORE_RC=$?
+            set -e
+            if [ "${RESTORE_RC}" -ne 0 ]; then
+              echo "::error::[${MARKET}] restore from data branch failed with exit code ${RESTORE_RC}; skipping market to avoid stale state"
+              FAILED_MARKETS="${FAILED_MARKETS} ${MARKET}"
+              continue
+            fi
+
+            ARGS="--market ${MARKET}"
+            if [ "${INPUT_FORCE}" = "true" ]; then
+              ARGS="$ARGS --force"
+            fi
+            if [ "${INPUT_DRY_RUN}" = "true" ]; then
+              ARGS="$ARGS --dry-run"
+            fi
+            set +e
+            python -m scripts.scan $ARGS
+            RC=$?
+            set -e
+            if [ "${RC}" -eq 0 ] || [ "${RC}" -eq 3 ]; then
+              if [ "${INPUT_DRY_RUN}" != "true" ]; then
+                set +e
+                python -m scripts.sync_data_branch publish --market "${MARKET}" --remote origin --branch data --run-id "${GITHUB_RUN_ID}"
+                PUB_RC=$?
+                set -e
+                if [ "${PUB_RC}" -ne 0 ]; then
+                  echo "::error::[${MARKET}] publish to data branch failed with exit code ${PUB_RC}"
+                  PUBLISH_FAILED_MARKETS="${PUBLISH_FAILED_MARKETS} ${MARKET}"
+                fi
+              fi
+              if [ "${RC}" -eq 3 ]; then
+                NOTIFY_FAILED_MARKETS="${NOTIFY_FAILED_MARKETS} ${MARKET}"
+              fi
+            else
+              echo "::error::[${MARKET}] scan failed with exit code ${RC}"
+              FAILED_MARKETS="${FAILED_MARKETS} ${MARKET}"
+            fi
+          done
+
+          if [ -n "${FAILED_MARKETS}" ]; then
+            echo "::error::Batch scan failed for:${FAILED_MARKETS}"
+            exit 1
+          fi
+          if [ -n "${PUBLISH_FAILED_MARKETS}" ]; then
+            echo "::error::Publishing to data branch failed for:${PUBLISH_FAILED_MARKETS}"
+            exit 1
+          fi
+          if [ -n "${NOTIFY_FAILED_MARKETS}" ]; then
+            echo "::error::Snapshots published, but all external notification channels failed for:${NOTIFY_FAILED_MARKETS}"
+            exit 1
+          fi
