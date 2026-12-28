@@ -218,6 +218,51 @@
       "lot_size_verified": true
     },
     {
+      "ticker": "600111.SS",
+      "name": "北方稀土",
+      "sector": "稀土与战略小金属",
+      "risk_group": "growth_cyclical",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "000831.SZ",
+      "name": "中国稀土",
+      "sector": "稀土与战略小金属",
+      "risk_group": "growth_cyclical",
+      "board": "深市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "600549.SS",
+      "name": "厦门钨业",
+      "sector": "稀土与战略小金属",
+      "risk_group": "growth_cyclical",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "002155.SZ",
+      "name": "湖南黄金",
+      "sector": "稀土与战略小金属",
+      "risk_group": "growth_cyclical",
+      "board": "深市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
+      "ticker": "601600.SS",
+      "name": "中国铝业",
+      "sector": "稀土与战略小金属",
+      "risk_group": "growth_cyclical",
+      "board": "沪市主板",
+      "lot_size": 100,
+      "lot_size_verified": true
+    },
+    {
       "ticker": "600519.SS",
       "name": "贵州茅台",
       "sector": "消费与白电白马",
