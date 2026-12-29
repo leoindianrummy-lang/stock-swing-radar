@@ -1071,6 +1071,12 @@ def test_v230_shallow_ma20_bounce_triggers_right_buy_and_respects_guards() -> No
     assert ev_on.signal_subtype == SUBTYPE_TREND_PULLBACK
     assert any("顺势回踩 MA20" in r for r in ev_on.reasons)
     assert ev_on.chart_markers and ev_on.chart_markers[-1].get("subtype") == SUBTYPE_TREND_PULLBACK
+    assert ev_on.backtest["trend_pullback"]["signals_total"] >= 1
+    assert (
+        ev_on.backtest["trend_pullback"]["signals_total"]
+        + ev_on.backtest["right_reversal"]["signals_total"]
+        == ev_on.backtest["right_buy"]["signals_total"]
+    )
 
     # 3. Earnings-soon guard STILL downgrades shallow MA20 bounce to WATCH_PULLBACK without PULLBACK_READY.
     from core.signals import FLAG_PULLBACK_READY
@@ -1137,6 +1143,12 @@ def test_v230_shallow_ma20_bounce_triggers_right_buy_and_respects_guards() -> No
     ev_classic = evaluate_stock_signals(ind_classic, "defensive", cfg_on)
     assert ev_classic.state == STATE_RIGHT_BUY
     assert ev_classic.signal_subtype == SUBTYPE_RIGHT_REVERSAL
+    assert ev_classic.backtest["right_reversal"]["signals_total"] >= 1
+    assert (
+        ev_classic.backtest["trend_pullback"]["signals_total"]
+        + ev_classic.backtest["right_reversal"]["signals_total"]
+        == ev_classic.backtest["right_buy"]["signals_total"]
+    )
 
     # (f) SignalParams.from_dict rejects non-finite or invalid shallow thresholds.
     from core.models import SignalParams

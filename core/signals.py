@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date
 import logging
 import math
-from typing import Any
+from typing import Any, Sequence
 
 import numpy as np
 import pandas as pd
@@ -1093,6 +1093,7 @@ def compute_signal_backtest(
     full_state_history: list[tuple[str, str]],
     min_spacing_days: int = 12,
     *,
+    subtype_history: Sequence[str | None] | None = None,
     take_profit_cooldown_days: int | None = None,
     risk_exit_cooldown_days: int | None = None,
     risk_exit_rearm_ma200_mult: float = 1.0,
@@ -1105,8 +1106,16 @@ def compute_signal_backtest(
             "lookback_bars": n,
             "left_buy": _summarize_entries([], [], []),
             "right_buy": _summarize_entries([], [], []),
+            "right_reversal": _summarize_entries([], [], []),
+            "trend_pullback": _summarize_entries([], [], []),
             "all_buys": _summarize_entries([], [], []),
         }
+
+    if subtype_history is not None and len(subtype_history) != len(full_state_history):
+        raise ValueError(
+            "subtype_history length must match full_state_history length "
+            f"({len(subtype_history)} != {len(full_state_history)})"
+        )
 
     offset = n - len(full_state_history)
     events = _extract_denoised_events(
@@ -1124,6 +1133,19 @@ def compute_signal_backtest(
 
     left_indices = [bar_i for bar_i, _, st in events if st == STATE_LEFT_BUY]
     right_indices = [bar_i for bar_i, _, st in events if st == STATE_RIGHT_BUY]
+    right_reversal_indices: list[int] = []
+    trend_pullback_indices: list[int] = []
+    for bar_i in right_indices:
+        rel_i = bar_i - offset
+        ev_subtype = (
+            subtype_history[rel_i]
+            if subtype_history is not None and 0 <= rel_i < len(subtype_history)
+            else None
+        )
+        if ev_subtype == SUBTYPE_TREND_PULLBACK:
+            trend_pullback_indices.append(bar_i)
+        else:
+            right_reversal_indices.append(bar_i)
     all_buy_indices: list[int] = []
     last_all = -10_000
     for bar_i, _, st in events:
@@ -1155,6 +1177,8 @@ def compute_signal_backtest(
         "lookback_bars": n,
         "left_buy": _eval_bucket(left_indices),
         "right_buy": _eval_bucket(right_indices),
+        "right_reversal": _eval_bucket(right_reversal_indices),
+        "trend_pullback": _eval_bucket(trend_pullback_indices),
         "all_buys": _eval_bucket(all_buy_indices),
     }
 
@@ -1342,6 +1366,7 @@ def evaluate_stock_signals(
         ind_df,
         state_history,
         min_spacing_days=marker_cooldown,
+        subtype_history=subtype_history,
         take_profit_cooldown_days=params.take_profit_cooldown_trading_days,
         risk_exit_cooldown_days=params.risk_exit_cooldown_trading_days,
         risk_exit_rearm_ma200_mult=params.risk_exit_rearm_ma200_mult,
@@ -1535,9 +1560,20 @@ def compute_pool_backtest_summary(
     """Compute sample-weighted pool, sector, and stock backtest + RS audit summary."""
     valid_items = [it for it in items if FLAG_FETCH_FAILED not in (it.get("flags") or [])]
 
+    has_subtype_buckets = bool(valid_items) and all(
+        isinstance(it.get("backtest"), dict)
+        and isinstance(it["backtest"].get("right_reversal"), dict)
+        and isinstance(it["backtest"].get("trend_pullback"), dict)
+        for it in valid_items
+    )
+    bucket_keys = (
+        ("left_buy", "right_buy", "right_reversal", "trend_pullback", "all_buys")
+        if has_subtype_buckets
+        else ("left_buy", "right_buy", "all_buys")
+    )
     pool_buckets = {
         key: _aggregate_backtest_bucket(valid_items, key)
-        for key in ("left_buy", "right_buy", "all_buys")
+        for key in bucket_keys
     }
 
     sector_base = sector_summary if sector_summary is not None else compute_sector_summary(items)

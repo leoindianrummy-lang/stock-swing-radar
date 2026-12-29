@@ -1035,7 +1035,7 @@ async function openDetailModal(ticker) {
     : "<li>当前已直接触发高优先级状态，无额外未满足项。</li>";
 
   // Backtest
-  renderBacktestPanel(item.backtest);
+  renderBacktestPanel(item, snapshot);
 
   // Local holding & note editors + Metrics
   populateHoldingEditor(item, snapshot);
@@ -1092,15 +1092,131 @@ async function openDetailModal(ticker) {
   }
 }
 
-function renderBacktestPanel(backtest) {
+function hasSubtypePoolBuckets(pool) {
+  if (!pool || typeof pool !== "object") return false;
+  const rev = pool.right_reversal;
+  const tp = pool.trend_pullback;
+  if (!rev || typeof rev !== "object" || !tp || typeof tp !== "object") return false;
+  const rightTotal = Number(pool.right_buy?.signals_total || 0);
+  const subTotal = Number(rev.signals_total || 0) + Number(tp.signals_total || 0);
+  return subTotal === rightTotal;
+}
+
+function formatBacktestCountLabel(bucket) {
+  const total = Number(bucket?.signals_total ?? 0);
+  const eval20 = Number(bucket?.evaluated_20d ?? 0);
+  if (total <= 0) return { text: "0 次", title: "" };
+  if (eval20 < total) {
+    return {
+      text: `共 ${total} 次 · 满20日 ${eval20} 次`,
+      title: "含近 20 个交易日内尚未满期的新触发信号，仅满期样本计入胜率",
+    };
+  }
+  return { text: `${total} 次`, title: "" };
+}
+
+function formatPoolBriefWinRate(bucket) {
+  const n20 = Number(bucket?.evaluated_20d ?? 0);
+  if (!n20 || bucket?.win_rate_20d_pct === null || bucket?.win_rate_20d_pct === undefined) {
+    return "样本不足";
+  }
+  return `${fmtNum(bucket.win_rate_20d_pct, 1)}% (${n20}次)`;
+}
+
+function renderBacktestPanel(item, snapshot = appState.snapshots[appState.market]) {
   const el = $("modal-backtest");
   const barsEl = $("modal-backtest-bars");
   const titleEl = $("modal-backtest-title");
+  const benchEl = $("modal-backtest-bench");
+  const backtest = item?.backtest;
+
   if (!backtest || !backtest.lookback_bars) {
+    if (benchEl) {
+      benchEl.className = "bt-bench-bar hidden";
+      benchEl.innerHTML = "";
+    }
     if (titleEl) titleEl.textContent = "历史信号体检（无未来函数回溯）";
     barsEl.textContent = "";
     el.innerHTML = `<div class="bt-card">暂无历史回溯统计</div>`;
     return;
+  }
+
+  const summary = snapshot ? getOrComputePoolSummary(snapshot, 3) : null;
+  const pool = summary?.pool || null;
+  const minSamples = Number(summary?.min_samples ?? 3);
+
+  if (benchEl) {
+    const marketCode = escapeHtml(snapshot?.market || appState.market.toUpperCase());
+    const subtypePoolReady = hasSubtypePoolBuckets(pool);
+    let activeTarget = null;
+    if (item?.state === "RIGHT_BUY" && item?.signal_subtype === "TREND_PULLBACK") {
+      activeTarget =
+        subtypePoolReady && pool?.trend_pullback
+          ? { key: "trend_pullback", label: "顺势回踩", tone: "right" }
+          : { key: "right_buy", label: "右侧买点", tone: "right" };
+    } else if (item?.state === "RIGHT_BUY") {
+      activeTarget =
+        subtypePoolReady && pool?.right_reversal
+          ? { key: "right_reversal", label: "经典右买", tone: "right" }
+          : { key: "right_buy", label: "右侧买点", tone: "right" };
+    } else if (item?.state === "LEFT_BUY") {
+      activeTarget = { key: "left_buy", label: "左侧买点", tone: "left" };
+    }
+
+    if (pool && activeTarget) {
+      const b = pool[activeTarget.key] || {};
+      const n10 = Number(b.evaluated_10d ?? 0);
+      const n20 = Number(b.evaluated_20d ?? 0);
+      const has10 =
+        n10 > 0 && b.win_rate_10d_pct !== null && b.win_rate_10d_pct !== undefined;
+      const has20 =
+        n20 > 0 && b.win_rate_20d_pct !== null && b.win_rate_20d_pct !== undefined;
+      const stat10 = has10
+        ? `${fmtNum(b.win_rate_10d_pct, 1)}% / ${fmtPct(b.avg_return_10d_pct)}`
+        : "样本不足";
+      const stat20 = has20
+        ? `${fmtNum(b.win_rate_20d_pct, 1)}% / ${fmtPct(b.avg_return_20d_pct)}`
+        : "样本不足";
+      const statMdd =
+        b.avg_max_dd_20d_pct !== null && b.avg_max_dd_20d_pct !== undefined
+          ? fmtPct(b.avg_max_dd_20d_pct, false)
+          : "-";
+      benchEl.className = `bt-bench-bar bt-bench-active bt-bench-${activeTarget.tone}`;
+      benchEl.innerHTML = `
+        <div class="bt-bench-head">
+          <span class="bt-bench-badge">${marketCode} 全池参考</span>
+          <strong>当前命中「${activeTarget.label}」大样本表现</strong>
+          <span class="bt-bench-count">满20日 ${n20} 次</span>
+        </div>
+        <div class="bt-bench-stats">
+          <span class="bt-bench-stat"><span>10日</span><strong>${stat10}</strong></span>
+          <span class="bt-bench-stat"><span>20日</span><strong>${stat20}</strong></span>
+          <span class="bt-bench-stat"><span>20日均回撤</span><strong>${statMdd}</strong></span>
+        </div>
+      `;
+    } else if (pool && Number(pool.all_buys?.evaluated_20d ?? 0) > 0) {
+      const parts = subtypePoolReady
+        ? [
+            `<span>左买 <strong>${formatPoolBriefWinRate(pool.left_buy)}</strong></span>`,
+            `<span>经典右买 <strong>${formatPoolBriefWinRate(pool.right_reversal)}</strong></span>`,
+            `<span>顺势回踩 <strong>${formatPoolBriefWinRate(pool.trend_pullback)}</strong></span>`,
+          ]
+        : [
+            `<span>左买 <strong>${formatPoolBriefWinRate(pool.left_buy)}</strong></span>`,
+            `<span>右买 <strong>${formatPoolBriefWinRate(pool.right_buy)}</strong></span>`,
+            `<span>全部合并 <strong>${formatPoolBriefWinRate(pool.all_buys)}</strong></span>`,
+          ];
+      benchEl.className = "bt-bench-bar bt-bench-neutral";
+      benchEl.innerHTML = `
+        <div class="bt-bench-head">
+          <span class="bt-bench-badge bt-bench-badge-muted">${marketCode} 全池 20日基准</span>
+        </div>
+        <div class="bt-bench-stats">${parts.join("")}</div>
+      `;
+    } else {
+      benchEl.className = "bt-bench-bar hidden";
+      benchEl.innerHTML = "";
+    }
   }
 
   const approxYears = Math.max(1, Math.round(backtest.lookback_bars / 250));
@@ -1115,11 +1231,44 @@ function renderBacktestPanel(backtest) {
   el.innerHTML = cards
     .map((c) => {
       const s = backtest[c.key] || {};
+      const eval10 = Number(s.evaluated_10d ?? 0);
+      const eval20 = Number(s.evaluated_20d ?? 0);
+      const low10 = eval10 > 0 && eval10 < minSamples;
+      const low20 = eval20 > 0 && eval20 < minSamples;
+      const isLowSample = low20 || (eval20 === 0 && low10);
+      const cls10 = low10 ? ' class="bt-val-muted"' : "";
+      const cls20 = low20 ? ' class="bt-val-muted"' : "";
+      const cnt = formatBacktestCountLabel(s);
+      const lowTagHtml = isLowSample
+        ? `<span class="bt-low-tag" title="有效样本少于 ${minSamples} 次，单股胜率易受偶然行情影响，建议结合上方全池大样本参考">样本偏少</span>`
+        : "";
+      const eval10Suffix = eval10 > 0 && eval10 !== eval20 ? ` (${eval10}次)` : "";
+
+      let subFootHtml = "";
+      if (c.key === "right_buy" && Number(s.signals_total ?? 0) > 0) {
+        const revObj = backtest.right_reversal;
+        const tpObj = backtest.trend_pullback;
+        if (revObj && typeof revObj === "object" && tpObj && typeof tpObj === "object") {
+          const revTot = Number(revObj.signals_total ?? 0);
+          const tpTot = Number(tpObj.signals_total ?? 0);
+          if (revTot + tpTot === Number(s.signals_total ?? 0)) {
+            subFootHtml = `<div class="bt-subfoot">构成：经典右买 ${revTot} 次 · 顺势回踩 ${tpTot} 次</div>`;
+          }
+        }
+      }
+
       return `<div class="bt-card">
-        <div class="bt-title"><span>${c.title}</span><span>${s.signals_total ?? 0} 次</span></div>
-        <div class="bt-row"><span>10日胜率 / 均益</span><strong>${s.evaluated_10d ? `${fmtNum(s.win_rate_10d_pct, 1)}% / ${fmtPct(s.avg_return_10d_pct)}` : "样本不足"}</strong></div>
-        <div class="bt-row"><span>20日胜率 / 均益</span><strong>${s.evaluated_20d ? `${fmtNum(s.win_rate_20d_pct, 1)}% / ${fmtPct(s.avg_return_20d_pct)}` : "样本不足"}</strong></div>
-        <div class="bt-row"><span>20日平均最大回撤</span><strong>${s.avg_max_dd_20d_pct !== null && s.avg_max_dd_20d_pct !== undefined ? fmtPct(s.avg_max_dd_20d_pct, false) : "-"}</strong></div>
+        <div class="bt-title">
+          <span>${c.title}</span>
+          <span class="bt-title-meta">
+            <span${cnt.title ? ` title="${escapeHtml(cnt.title)}"` : ""}>${cnt.text}</span>
+            ${lowTagHtml}
+          </span>
+        </div>
+        <div class="bt-row"><span>10日胜率 / 均益</span><strong${cls10}>${eval10 ? `${fmtNum(s.win_rate_10d_pct, 1)}% / ${fmtPct(s.avg_return_10d_pct)}${eval10Suffix}` : "样本不足"}</strong></div>
+        <div class="bt-row"><span>20日胜率 / 均益</span><strong${cls20}>${eval20 ? `${fmtNum(s.win_rate_20d_pct, 1)}% / ${fmtPct(s.avg_return_20d_pct)}` : "样本不足"}</strong></div>
+        <div class="bt-row"><span>20日平均最大回撤</span><strong${cls20}>${s.avg_max_dd_20d_pct !== null && s.avg_max_dd_20d_pct !== undefined ? fmtPct(s.avg_max_dd_20d_pct, false) : "-"}</strong></div>
+        ${subFootHtml}
       </div>`;
     })
     .join("");
@@ -2169,9 +2318,25 @@ function getOrComputePoolSummary(snapshot, minSamples = 3) {
   }
   const items = Array.isArray(snapshot?.items) ? snapshot.items : [];
   const validItems = items.filter((it) => !(it.flags || []).includes("FETCH_FAILED"));
+  const hasSubtypes =
+    validItems.length > 0 &&
+    validItems.every(
+      (it) =>
+        it.backtest &&
+        typeof it.backtest.right_reversal === "object" &&
+        it.backtest.right_reversal !== null &&
+        typeof it.backtest.trend_pullback === "object" &&
+        it.backtest.trend_pullback !== null
+    );
   const pool = {
     left_buy: _aggregateBacktestBucketJs(validItems, "left_buy"),
     right_buy: _aggregateBacktestBucketJs(validItems, "right_buy"),
+    ...(hasSubtypes
+      ? {
+          right_reversal: _aggregateBacktestBucketJs(validItems, "right_reversal"),
+          trend_pullback: _aggregateBacktestBucketJs(validItems, "trend_pullback"),
+        }
+      : {}),
     all_buys: _aggregateBacktestBucketJs(validItems, "all_buys"),
   };
 
@@ -2270,20 +2435,35 @@ function renderPoolAuditModal(snapshot) {
   const bucketCards = [
     { key: "left_buy", title: "左侧买点 (LEFT_BUY)" },
     { key: "right_buy", title: "右侧买点 (RIGHT_BUY)" },
-    { key: "all_buys", title: "全部买点合并 (ALL_BUYS)" },
+    { key: "all_buys", title: "全部买点合并" },
   ];
 
-  const poolCardsHtml = bucketCards
-    .map((c) => {
-      const b = summary.pool?.[c.key] || {};
-      return `<div class="bt-card">
-        <div class="bt-title"><span>${c.title}</span><span>${b.signals_total ?? 0} 次</span></div>
-        <div class="bt-row"><span>10日胜率 / 均益</span><strong>${b.evaluated_10d ? `${fmtNum(b.win_rate_10d_pct, 1)}% / ${fmtPct(b.avg_return_10d_pct)}` : "样本不足"}</strong></div>
-        <div class="bt-row"><span>20日胜率 / 均益</span><strong>${b.evaluated_20d ? `${fmtNum(b.win_rate_20d_pct, 1)}% / ${fmtPct(b.avg_return_20d_pct)} (${b.evaluated_20d}次)` : "样本不足"}</strong></div>
-        <div class="bt-row"><span>20日平均最大回撤</span><strong>${b.avg_max_dd_20d_pct !== null && b.avg_max_dd_20d_pct !== undefined ? fmtPct(b.avg_max_dd_20d_pct, false) : "-"}</strong></div>
-      </div>`;
-    })
-    .join("");
+  const renderPoolBucketCard = (c, extraCls = "") => {
+    const b = summary.pool?.[c.key] || {};
+    const cnt = formatBacktestCountLabel(b);
+    const n10 = Number(b.evaluated_10d ?? 0);
+    const n20 = Number(b.evaluated_20d ?? 0);
+    const n10Suffix = n10 > 0 && n10 !== n20 ? ` (${n10}次)` : "";
+    return `<div class="bt-card${extraCls ? ` ${extraCls}` : ""}">
+      <div class="bt-title"><span>${c.title}</span><span${cnt.title ? ` title="${escapeHtml(cnt.title)}"` : ""}>${cnt.text}</span></div>
+      <div class="bt-row"><span>10日胜率 / 均益</span><strong>${n10 ? `${fmtNum(b.win_rate_10d_pct, 1)}% / ${fmtPct(b.avg_return_10d_pct)}${n10Suffix}` : "样本不足"}</strong></div>
+      <div class="bt-row"><span>20日胜率 / 均益</span><strong>${n20 ? `${fmtNum(b.win_rate_20d_pct, 1)}% / ${fmtPct(b.avg_return_20d_pct)} (${n20}次)` : "样本不足"}</strong></div>
+      <div class="bt-row"><span>20日平均最大回撤</span><strong>${b.avg_max_dd_20d_pct !== null && b.avg_max_dd_20d_pct !== undefined ? fmtPct(b.avg_max_dd_20d_pct, false) : "-"}</strong></div>
+    </div>`;
+  };
+
+  const poolCardsHtml = bucketCards.map((c) => renderPoolBucketCard(c)).join("");
+
+  const subtypeCardsHtml = hasSubtypePoolBuckets(summary.pool)
+    ? `<div class="backtest-subtype-grid">
+        ${[
+          { key: "right_reversal", title: "↳ 经典右买 (RIGHT_REVERSAL)" },
+          { key: "trend_pullback", title: "↳ 顺势回踩 (TREND_PULLBACK)" },
+        ]
+          .map((c) => renderPoolBucketCard(c, "bt-card-subtype"))
+          .join("")}
+      </div>`
+    : "";
 
   const sectors = summary.sectors || [];
   const sectorRowsHtml = sectors
@@ -2367,6 +2547,7 @@ function renderPoolAuditModal(snapshot) {
     <div class="detail-box pool-audit-section">
       <h3>1. 市场总览（近 5 年无未来函数回溯，按样本数加权）</h3>
       <div class="backtest-grid">${poolCardsHtml}</div>
+      ${subtypeCardsHtml}
     </div>
 
     <div class="detail-box pool-audit-section">

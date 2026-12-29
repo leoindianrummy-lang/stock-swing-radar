@@ -140,6 +140,8 @@ def test_backtest_report_weighted_aggregation_and_cli(
 
     report_text = format_backtest_report(summary, top_n=5)
     assert "[US] 全池回测与板块强弱体检报告" in report_text
+    assert "RIGHT_REV" not in report_text
+    assert "TREND_PB" not in report_text
     assert "强势主线" in report_text
     assert "AAA" in report_text
     assert "BBB(2次)" in report_text
@@ -207,3 +209,164 @@ def test_backtest_report_weighted_aggregation_and_cli(
     assert row["rs_60_pct"] == 0.0 and not str(row["rs_60_pct"]).startswith("-")
     assert row["win_rate_20d_pct"] == 0.0 and not str(row["win_rate_20d_pct"]).startswith("-")
     assert row["avg_max_dd_20d_pct"] is None
+    assert "right_reversal" not in edge_summary["pool"]
+    assert "trend_pullback" not in edge_summary["pool"]
+
+
+def test_subtype_backtest_partition_and_pool_aggregation() -> None:
+    import pandas as pd
+    from core.signals import (
+        STATE_NEUTRAL,
+        STATE_RIGHT_BUY,
+        SUBTYPE_RIGHT_REVERSAL,
+        SUBTYPE_TREND_PULLBACK,
+        compute_signal_backtest,
+    )
+
+    # Build 65 trading days with two denoised RIGHT_BUY events (>12 bars apart):
+    # - idx 5: RIGHT_REVERSAL @ 100 -> idx 15 = 95 (-5%), idx 25 = 90 (-10%), min low in [6..25] = 88 (-12%)
+    # - idx 30: TREND_PULLBACK @ 100 -> idx 40 = 108 (+8%), idx 50 = 112 (+12%), min low in [31..50] = 98 (-2%)
+    # - idx 60: TREND_PULLBACK @ 110 (immature: <10 and <20 bars left -> signals_total+=1, evaluated=0)
+    dates = pd.bdate_range("2025-01-02", periods=65)
+    closes = [100.0] * 65
+    lows = [99.0] * 65
+    for k in range(6, 26):
+        closes[k] = 95.0 if k <= 15 else 90.0
+        lows[k] = 88.0 if k == 20 else closes[k] - 1.0
+    for k in range(31, 51):
+        closes[k] = 108.0 if k <= 40 else 112.0
+        lows[k] = 98.0 if k == 32 else closes[k] - 1.0
+    for k in range(51, 65):
+        closes[k] = 110.0
+        lows[k] = 109.0
+
+    ind_df = pd.DataFrame(
+        {
+            "adj_close": closes,
+            "adj_low": lows,
+            "ma60": [95.0] * 65,
+            "ma200": [90.0] * 65,
+        },
+        index=dates,
+    )
+    state_history = [(d.strftime("%Y-%m-%d"), STATE_NEUTRAL) for d in dates]
+    subtype_history: list[str | None] = [None] * 65
+    state_history[5] = (dates[5].strftime("%Y-%m-%d"), STATE_RIGHT_BUY)
+    subtype_history[5] = SUBTYPE_RIGHT_REVERSAL
+    state_history[30] = (dates[30].strftime("%Y-%m-%d"), STATE_RIGHT_BUY)
+    subtype_history[30] = SUBTYPE_TREND_PULLBACK
+    state_history[60] = (dates[60].strftime("%Y-%m-%d"), STATE_RIGHT_BUY)
+    subtype_history[60] = SUBTYPE_TREND_PULLBACK
+
+    bt = compute_signal_backtest(
+        ind_df,
+        state_history,
+        min_spacing_days=12,
+        subtype_history=subtype_history,
+    )
+    assert bt["right_buy"]["signals_total"] == 3
+    assert bt["right_buy"]["evaluated_20d"] == 2
+    assert bt["right_buy"]["win_rate_20d_pct"] == pytest.approx(50.0)
+    assert bt["right_reversal"]["signals_total"] == 1
+    assert bt["right_reversal"]["evaluated_20d"] == 1
+    assert bt["right_reversal"]["win_rate_20d_pct"] == pytest.approx(0.0)
+    assert bt["right_reversal"]["avg_return_20d_pct"] == pytest.approx(-10.0)
+    assert bt["right_reversal"]["avg_max_dd_20d_pct"] == pytest.approx(-12.0)
+    assert bt["trend_pullback"]["signals_total"] == 2
+    assert bt["trend_pullback"]["evaluated_10d"] == 1
+    assert bt["trend_pullback"]["evaluated_20d"] == 1
+    assert bt["trend_pullback"]["win_rate_20d_pct"] == pytest.approx(100.0)
+    assert bt["trend_pullback"]["avg_return_20d_pct"] == pytest.approx(12.0)
+    assert bt["trend_pullback"]["avg_max_dd_20d_pct"] == pytest.approx(-2.0)
+
+    # Mismatched subtype_history length raises ValueError instead of silent misclassification.
+    with pytest.raises(ValueError, match="subtype_history length"):
+        compute_signal_backtest(ind_df, state_history, min_spacing_days=12, subtype_history=subtype_history[:-1])
+
+    # Immature 20d event where 10d HAS matured (10 <= remaining bars < 20): evaluated_10d == 1, evaluated_20d == 0.
+    state_10_only = [(d.strftime("%Y-%m-%d"), STATE_NEUTRAL) for d in dates]
+    sub_10_only: list[str | None] = [None] * 65
+    state_10_only[50] = (dates[50].strftime("%Y-%m-%d"), STATE_RIGHT_BUY)  # 14 bars left: 10d matures, 20d does not
+    sub_10_only[50] = SUBTYPE_TREND_PULLBACK
+    bt_10_only = compute_signal_backtest(ind_df, state_10_only, min_spacing_days=12, subtype_history=sub_10_only)
+    assert bt_10_only["trend_pullback"]["signals_total"] == 1
+    assert bt_10_only["trend_pullback"]["evaluated_10d"] == 1
+    assert bt_10_only["trend_pullback"]["evaluated_20d"] == 0
+    assert bt_10_only["trend_pullback"]["win_rate_20d_pct"] is None
+
+    # Legacy caller omitting subtype_history defaults all RIGHT_BUY events to right_reversal.
+    bt_legacy = compute_signal_backtest(ind_df, state_history, min_spacing_days=12)
+    assert bt_legacy["right_reversal"]["signals_total"] == 3
+    assert bt_legacy["trend_pullback"]["signals_total"] == 0
+
+    # Pool summary sample-weighted aggregation across subtype buckets ignores FETCH_FAILED.
+    items = [
+        {
+            "ticker": "STK1",
+            "name": "龙头一",
+            "sector": "科技",
+            "state": STATE_RIGHT_BUY,
+            "flags": [],
+            "metrics": {"rs_20_pct": 4.0, "rs_60_pct": 8.0},
+            "backtest": bt,
+        },
+        {
+            "ticker": "STK2",
+            "name": "龙头二",
+            "sector": "科技",
+            "state": STATE_NEUTRAL,
+            "flags": [],
+            "metrics": {"rs_20_pct": 2.0, "rs_60_pct": 5.0},
+            "backtest": {
+                "lookback_bars": 65,
+                "left_buy": {"signals_total": 0, "evaluated_10d": 0, "win_rate_10d_pct": None, "avg_return_10d_pct": None, "evaluated_20d": 0, "win_rate_20d_pct": None, "avg_return_20d_pct": None, "avg_max_dd_20d_pct": None},
+                "right_buy": {"signals_total": 3, "evaluated_10d": 3, "win_rate_10d_pct": 66.7, "avg_return_10d_pct": 2.0, "evaluated_20d": 3, "win_rate_20d_pct": 66.7, "avg_return_20d_pct": 4.0, "avg_max_dd_20d_pct": -4.0},
+                "right_reversal": {"signals_total": 0, "evaluated_10d": 0, "win_rate_10d_pct": None, "avg_return_10d_pct": None, "evaluated_20d": 0, "win_rate_20d_pct": None, "avg_return_20d_pct": None, "avg_max_dd_20d_pct": None},
+                "trend_pullback": {"signals_total": 3, "evaluated_10d": 3, "win_rate_10d_pct": 66.7, "avg_return_10d_pct": 2.0, "evaluated_20d": 3, "win_rate_20d_pct": 66.7, "avg_return_20d_pct": 4.0, "avg_max_dd_20d_pct": -4.0},
+                "all_buys": {"signals_total": 3, "evaluated_10d": 3, "win_rate_10d_pct": 66.7, "avg_return_10d_pct": 2.0, "evaluated_20d": 3, "win_rate_20d_pct": 66.7, "avg_return_20d_pct": 4.0, "avg_max_dd_20d_pct": -4.0},
+            },
+        },
+        {
+            "ticker": "FAIL1",
+            "name": "失败股",
+            "sector": "科技",
+            "state": STATE_NEUTRAL,
+            "flags": ["FETCH_FAILED"],
+            "metrics": {},
+            "backtest": {},
+        },
+    ]
+    pool_sum = compute_pool_backtest_summary(items, min_samples=3)
+    tp = pool_sum["pool"]["trend_pullback"]
+    rev = pool_sum["pool"]["right_reversal"]
+    assert tp["signals_total"] == 5
+    assert tp["evaluated_20d"] == 4
+    # Weighted WR = (1*100.0 + 3*66.7)/4 = 300.1/4 = 75.025 -> 75.0
+    assert tp["win_rate_20d_pct"] == pytest.approx(75.0)
+    # Weighted avg ret = (1*12.0 + 3*4.0)/4 = 6.0
+    assert tp["avg_return_20d_pct"] == pytest.approx(6.0)
+    assert rev["signals_total"] == 1
+    assert rev["evaluated_20d"] == 1
+
+    # Partially migrated valid item (missing one subtype key or non-dict value) fails closed.
+    partial_items = [
+        items[0],
+        {
+            **items[1],
+            "backtest": {
+                k: v for k, v in items[1]["backtest"].items() if k != "trend_pullback"
+            },
+        },
+    ]
+    partial_sum = compute_pool_backtest_summary(partial_items, min_samples=3)
+    assert "trend_pullback" not in partial_sum["pool"]
+    assert "right_reversal" not in partial_sum["pool"]
+
+    # CLI report prints RIGHT_REV and TREND_PB breakdown lines.
+    cli_sum = build_market_backtest_summary(
+        {"market": "HK", "as_of": "2026-12-29", "regime": "CAUTION", "primary_benchmark": "2800.HK", "items": items},
+        min_samples=3,
+    )
+    txt = format_backtest_report(cli_sum, top_n=5)
+    assert "RIGHT_REV" in txt
+    assert "TREND_PB" in txt

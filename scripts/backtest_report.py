@@ -60,8 +60,12 @@ def format_backtest_report(summary: dict[str, Any], *, top_n: int = 10) -> str:
     labels = [
         ("left_buy", "LEFT_BUY"),
         ("right_buy", "RIGHT_BUY"),
-        ("all_buys", "ALL_BUYS"),
     ]
+    if "right_reversal" in summary["pool"]:
+        labels.append(("right_reversal", "  RIGHT_REV"))
+    if "trend_pullback" in summary["pool"]:
+        labels.append(("trend_pullback", "  TREND_PB"))
+    labels.append(("all_buys", "ALL_BUYS"))
     for key, label in labels:
         b = summary["pool"][key]
         lines.append(
