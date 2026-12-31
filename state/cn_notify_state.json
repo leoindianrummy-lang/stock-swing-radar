@@ -1,0 +1,254 @@
+{
+  "600900.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "600025.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "601985.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL",
+    "last_notified_date": "2026-12-25",
+    "last_notified_state": "RIGHT_BUY"
+  },
+  "600886.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "WATCH_PULLBACK",
+    "last_notified_date": "2026-12-30",
+    "last_notified_state": "RIGHT_BUY"
+  },
+  "600036.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "601288.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "601166.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "601328.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "601225.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "601857.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "600028.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "600547.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-30",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "600519.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "000651.SZ": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "600660.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "600406.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "300750.SZ": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-30",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "600031.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "300760.SZ": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "600276.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-30",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "002371.SZ": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-30",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "300308.SZ": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-30",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "688041.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "WATCH_PULLBACK"
+  },
+  "601728.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "601601.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "600030.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL",
+    "last_notified_date": "2026-12-25",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "300059.SZ": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-30",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "601816.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "600018.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "601006.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "601919.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "002352.SZ": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "600309.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-30",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "603993.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-30",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "000858.SZ": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "600690.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "600887.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "601766.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "002028.SZ": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-30",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "300124.SZ": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "002050.SZ": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "600760.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL",
+    "last_notified_date": "2026-12-25",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "600150.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "000538.SZ": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "688271.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "688012.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "WATCH_PULLBACK"
+  },
+  "601138.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-30",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "002463.SZ": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-30",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "600111.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-31",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "000831.SZ": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-31",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "600549.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-31",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "002155.SZ": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-31",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "601600.SS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-31",
+    "last_notified_state": "RISK_EXIT"
+  }
+}

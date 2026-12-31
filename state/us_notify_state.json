@@ -1,0 +1,246 @@
+{
+  "NVDA": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-30",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "AVGO": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "AMD": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "MU": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-29",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "TSM": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-30",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "ASML": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-30",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "ANET": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "MSFT": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "GOOGL": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-30",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "AMZN": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "META": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "PLTR": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "ORCL": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-30",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "CRWD": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "AAPL": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "WATCH_PULLBACK"
+  },
+  "TSLA": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "NFLX": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-30",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "CAT": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-30",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "GE": {
+    "last_seen_date": "2026-12-24",
+    "last_seen_state": "NEUTRAL"
+  },
+  "GEV": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-30",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "CEG": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "VRT": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-30",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "JPM": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-30",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "V": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "UNH": {
+    "last_seen_date": "2026-12-24",
+    "last_seen_state": "NEUTRAL"
+  },
+  "GILD": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "LLY": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "WATCH_PULLBACK"
+  },
+  "WMT": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "WATCH_PULLBACK"
+  },
+  "KO": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "WATCH_PULLBACK"
+  },
+  "PG": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "COST": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "WATCH_PULLBACK"
+  },
+  "XOM": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "CVX": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RIGHT_BUY",
+    "last_notified_date": "2026-12-31",
+    "last_notified_state": "RIGHT_BUY"
+  },
+  "NEM": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "WATCH_PULLBACK"
+  },
+  "FCX": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-30",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "ETN": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-30",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "MRK": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "WATCH_PULLBACK"
+  },
+  "KLAC": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-30",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "SPOT": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "MCD": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "BKNG": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-30",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "VST": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "HWM": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "RTX": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "LMT": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "LIN": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "WATCH_PULLBACK"
+  },
+  "EQIX": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "NEE": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "WATCH_PULLBACK"
+  },
+  "GS": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-30",
+    "last_notified_state": "RISK_EXIT"
+  },
+  "BRK-B": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "ISRG": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "NEUTRAL"
+  },
+  "AEM": {
+    "last_seen_date": "2026-12-31",
+    "last_seen_state": "RISK_EXIT",
+    "last_notified_date": "2026-12-30",
+    "last_notified_state": "RISK_EXIT"
+  }
+}
